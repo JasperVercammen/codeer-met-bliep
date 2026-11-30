@@ -656,7 +656,9 @@ const curFn=()=>mode==="draw"?fns.draw:fns[li];
 const level=()=>LEVELS[li];
 const rel=()=>mode==="level"&&!!level().turn;
 const hasFn=()=>mode==="draw"||!!level().func;
-const unlocked=i=>i===0||!!LEVELS[i].daily||!!progress[LEVELS[i-1].id]||!!progress[LEVELS[i].id];
+let allOpen=false;
+try{allOpen=localStorage.getItem("bliep-alles")==="1"}catch(e){}
+const unlocked=i=>allOpen||i===0||!!LEVELS[i].daily||!!progress[LEVELS[i-1].id]||!!progress[LEVELS[i].id];
 
 /* ---------- geluid ---------- */
 let actx=null;
@@ -1311,6 +1313,24 @@ $("#example").addEventListener("click",()=>{
 
 addEventListener("resize",sizeBoard);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#win").hidden)$("#again").click()});
+function toggleAllOpen(){
+  allOpen=!allOpen;
+  try{localStorage.setItem("bliep-alles",allOpen?"1":"0")}catch(e){}
+  renderLevels();
+  if(allOpen){[523,659,784,1047,1319].forEach((f,i)=>beep(f,.1,"square",.04,i*.08));say("Geheime code! Alle werelden zijn nu open. Doe de code nog een keer om ze weer op slot te doen.","good")}
+  else{[784,523].forEach((f,i)=>beep(f,.12,"triangle",.04,i*.1));say("Alle werelden zijn weer op slot. Speel ze een voor een vrij!")}
+}
+let logoTaps=[];
+document.querySelector(".brand svg").addEventListener("click",()=>{
+  const now=Date.now();logoTaps=logoTaps.filter(t=>now-t<2500);logoTaps.push(now);
+  if(logoTaps.length>=7){logoTaps=[];toggleAllOpen()}
+});
+let typed="";
+addEventListener("keydown",e=>{
+  if(e.key.length!==1)return;
+  typed=(typed+e.key.toLowerCase()).slice(-5);
+  if(typed==="bliep"){typed="";toggleAllOpen()}
+});
 goLevel(li);
 requestAnimationFrame(frame);
 })();
