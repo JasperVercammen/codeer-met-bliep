@@ -44,7 +44,7 @@ html,body{background:var(--space);color:var(--text)}
 body{
   font-family:var(--body);font-size:16px;line-height:1.45;
 }
-.app{max-width:1180px;margin:0 auto;padding-block:18px 40px;
+.app{max-width:1180px;margin:0 auto;padding-block:18px 120px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
   display:flex;flex-direction:column;gap:16px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -144,12 +144,22 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dragging{opacity:.3}
 .ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 12px 26px rgba(29,43,58,.3);margin:0}
 #dropline{position:fixed;left:0;top:0;height:6px;border-radius:3px;background:var(--acc);z-index:59;pointer-events:none;box-shadow:0 0 0 2px #fff}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.controls{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;align-items:stretch;gap:6px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#0b1030f2;border-top:3px solid var(--edge)}
+@media (min-width:861px){.controls{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(1148px,calc(100% - 32px));padding:10px 14px;border:3px solid var(--edge);border-radius:18px;background-color:var(--paper);background-image:var(--rivets);box-shadow:0 6px 0 var(--edge),0 12px 30px #000a;justify-content:center;gap:10px}}
 .btn{border:2px solid var(--edge);border-radius:8px;padding:10px 16px;font-weight:800;background:#3a4552;box-shadow:0 3px 0 var(--edge)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
-.btn.go{background:var(--acc);color:#fff;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;font-size:1.2rem;padding:6px 26px}
-.btn.go.stop{background:#d93a2b}
-.btn.hintbtn{background:#4a4220;color:#ffe08a}
+.controls .btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:58px;padding:4px 6px;border-radius:14px;font-size:.72rem;line-height:1.1}
+.controls .btn svg{width:26px;height:26px;flex:none}
+#run{flex:0 1 220px;min-width:84px;flex-direction:row;gap:8px;background:var(--green);color:#fff;font:800 1.45rem var(--display)}
+#run.stop{background:#d93a2b}
+#run .i-stop,#run.stop .i-play{display:none}
+#run.stop .i-stop{display:block}
+#hint{background:#4a4220;color:#ffe08a}
+#speed{color:#c9d2dc}
+#speed[aria-pressed="true"]{background:#4a3a20;color:var(--sun)}
+#clear{margin-left:auto;background:#3a2530;color:#ff9b8a}
+@media (min-width:861px){#run{flex:0 0 220px}#clear{margin-left:28px}}
+@media (max-width:480px){.controls{gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}.controls .btn{min-width:44px;padding:4px 2px;font-size:.66rem}#run{min-width:76px;gap:6px;font-size:1.25rem}}
 @media (prefers-reduced-motion:reduce){.chip,.loop-head{transition:none}}
 /* Schermen: titel, missiecentrum, sterrenkaart, winst */
 body:not(.playing) .app{display:none}
@@ -319,12 +329,12 @@ body:not(.playing) .app{display:none}
           <div class="program fn" id="fnprog" data-target="fn"></div>
         </div>
         <div class="controls">
-          <button class="btn go" id="run">Start</button>
-          <button class="btn hintbtn" id="hint">Hint</button>
-          <button class="btn" id="undo">Stap terug</button>
-          <button class="btn" id="clear">Alles wissen</button>
-          <button class="btn" id="speed">Snelheid: normaal</button>
-          <button class="btn" id="example" hidden>Voorbeeld</button>
+          <button class="btn" id="run"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l15 8.5-15 8.5z" fill="currentColor"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><span class="lbl">Start</span></button>
+          <button class="btn" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
+          <button class="btn" id="undo" aria-label="Stap terug"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Terug</button>
+          <button class="btn" id="speed" aria-pressed="false" aria-label="Snelheid: normaal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span class="lbl">Normaal</span></button>
+          <button class="btn" id="example" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Voorbeeld</button>
+          <button class="btn" id="clear" aria-label="Alles wissen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button>
         </div>
       </div>
     </div>
@@ -1163,7 +1173,7 @@ function mark(st){
   [st.n.id,...st.chain].forEach(id=>{const el=elFor(id);if(el)el.classList.add("run")});
 }
 function setRunning(on){
-  running=on;const b=$("#run");b.textContent=on?"Stop":"Start";b.classList.toggle("stop",on);
+  running=on;const b=$("#run");b.querySelector(".lbl").textContent=on?"Stop":"Start";b.classList.toggle("stop",on);
   if(!on)mark(null);
 }
 function doStep(n){
@@ -1261,7 +1271,7 @@ $("#hint").addEventListener("click",()=>{
     say(`Met ${L.best} blokken krijg je 3 sterren. ${base} Klik nog een keer op Hint als je de oplossing wilt zien.`,"hint");hintStep=1;
   }else say("Oplossing: "+L.howto,"hint");
 });
-$("#speed").addEventListener("click",()=>{fast=!fast;$("#speed").textContent="Snelheid: "+(fast?"snel":"normaal")});
+$("#speed").addEventListener("click",()=>{fast=!fast;const b=$("#speed");b.querySelector(".lbl").textContent=fast?"Snel":"Normaal";b.setAttribute("aria-pressed",fast);b.setAttribute("aria-label","Snelheid: "+(fast?"snel":"normaal"))});
 $("#sound").addEventListener("click",()=>{soundOn=!soundOn;$("#sound").textContent="Geluid: "+(soundOn?"aan":"uit");$("#sound").setAttribute("aria-pressed",soundOn)});
 
 /* ---------- borden, levels & modi ---------- */
@@ -1613,9 +1623,9 @@ back.onclick=()=>{
 G.onWin=info=>show("win",info);
 G.onUnlock=()=>{if(screen==="menu"||screen==="map")show(screen,{focus:curLevel()})};
 document.addEventListener("click",e=>{
-  if(!e.target.closest("#run")||$("#run").textContent!=="Start")return;
+  if(!e.target.closest("#run")||$("#run .lbl").textContent!=="Start")return;
   const b=$("#board").getBoundingClientRect();
-  if(b.top<0||b.bottom>innerHeight)scrollTo({top:$(".stage>.card").getBoundingClientRect().top+scrollY-10,behavior:"smooth"});
+  if(b.top<0||b.bottom>innerHeight-$(".controls").offsetHeight)scrollTo({top:$(".stage>.card").getBoundingClientRect().top+scrollY-10,behavior:"smooth"});
 },true);
 const click=()=>G.beep(600,.06,"triangle",.05);
 function logoTaps(el){let taps=[];el.addEventListener("click",e=>{e.stopPropagation();const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);if(taps.length>=7){taps=[];G.toggleAllOpen()}})}
