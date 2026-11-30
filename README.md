@@ -16,18 +16,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="820" alt="Het level Drie torens: Bliep beklimt torens met een toverblok en herhaal-blokken">
+  <img src="docs/screenshot.png" width="820" alt="Het missiecentrum: de sterrenreis langs de planeten, de missies van vandaag en het tekenblad">
 </p>
 
 ## Hoe werkt het?
+
+Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs zes planeten. Tik op een missie en de raket vliegt erheen.
 
 Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
 
 Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
 
-## Zes werelden, 42 levels
+## Zes planeten, 42 missies
 
-| Wereld | Wat je doet | Wat je leert |
+| Planeet | Wat je doet | Wat je leert |
 | --- | --- | --- |
 | 1. **Stappen** | Pijlen en het herhaal-blok | Volgorde en lussen |
 | 2. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
@@ -38,10 +40,11 @@ Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, z
 
 ## Elke dag 3 nieuwe uitdagingen
 
-Bovenaan staan elke dag een **makkelijke**, een **gemiddelde** en een **moeilijke** uitdaging. Ze worden gemaakt op basis van de datum, dus iedereen krijgt dezelfde. Speel je meerdere dagen na elkaar, dan groeit je **reeks**.
+In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en een **moeilijke** missie. Ze worden gemaakt op basis van de datum, dus iedereen krijgt dezelfde. Speel je meerdere dagen na elkaar, dan groeit je **reeks**.
 
 ## Nog meer
 
+- **Rangen**: met elke ster klim je van Ruimtecadet tot Melkweglegende.
 - **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
 - **Hint**: de eerste klik geeft een tip, de tweede toont de oplossing.
 - **Slepen**: verplaats blokken of zet ze ertussen, ook op een tablet.
@@ -51,17 +54,17 @@ Bovenaan staan elke dag een **makkelijke**, een **gemiddelde** en een **moeilijk
 Bliep werkt als app op je beginscherm, ook zonder internet.
 
 - **iPad of iPhone**: open de site in Safari, tik op *Deel* en kies *Zet op beginscherm*.
-- **Android of Chrome op de computer**: klik op de knop *Installeer app* bovenaan, of kies *Installeren* in het browsermenu.
+- **Android of Chrome op de computer**: kies *Zet Bliep op je beginscherm* in het missiecentrum, of *Installeren* in het browsermenu.
 
 ## Voor ouders
 
-- **Privacy**: geen account, geen tracking, geen reclame. Voortgang wordt alleen in de eigen browser bewaard.
+- **Privacy**: geen account, geen tracking, geen reclame. Voortgang en naam worden alleen in de eigen browser bewaard.
 - **Tip**: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.
 
 <details>
 <summary>Geheime code: alle werelden openen</summary>
 
-Tik 7 keer snel op het Bliep-logo linksboven, of typ <code>bliep</code> op het toetsenbord. Doe het nog een keer om de werelden weer op slot te doen. Sterren moet je nog altijd zelf verdienen.
+Tik 7 keer snel op het Bliep-logo, of typ <code>bliep</code> op het toetsenbord. Doe het nog een keer om de werelden weer op slot te doen. Sterren moet je nog altijd zelf verdienen.
 
 </details>
 
@@ -77,7 +80,7 @@ Open daarna http://localhost:8000.
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | Het spel: levels, blokken, uitvoering en tekenen |
+| `index.html` | Het spel: levels, blokken, uitvoering, tekenen en de schermen (titel, missiecentrum, sterrenkaart) |
 | `sw.js` | Service worker voor offline spelen |
 | `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `icons/` | App-iconen |

@@ -1,4 +1,4 @@
-const VERSION = "bliep-v1";
+const VERSION = "bliep-v2";
 const CORE = [
   "./",
   "index.html",
