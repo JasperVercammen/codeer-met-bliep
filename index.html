@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codeer met Bliep</title>
+<meta name="description" content="Codeer met Bliep: een gratis Nederlandstalig spel waarin kinderen leren programmeren met blokken. Herhalen, functies, als-dan, variabelen en elke dag 3 nieuwe uitdagingen.">
+<meta property="og:title" content="Codeer met Bliep">
+<meta property="og:description" content="Leer programmeren met robot Bliep. Gratis, in het Nederlands, zonder account.">
+<meta name="theme-color" content="#e2f4ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+</style>
+<style>
+/* Layout: speelbord links als "werkbank", blokken + programma rechts; stapelt op telefoon */
+:root{
+  --mint:#e2f4ef; --mint-dot:#c9e8df; --ink:#1d2b3a; --ink-soft:#4a5b6b;
+  --paper:#ffffff; --line:#cfe6df;
+  --sun:#ffc93c; --coral:#ff6b57; --blue:#3d7bff; --indigo:#5560e8; --orange:#ff9f1c; --pink:#e84fa0; --green:#2bb673;
+  --teal:#13a08f; --lemon:#ffd84d; --purple:#8b5cf6; --leaf:#2f9e57; --sky:#0e8fb8;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--mint);color:var(--ink)}
+body{
+  font-family:var(--body);font-size:16px;line-height:1.45;
+  background-image:radial-gradient(var(--mint-dot) 1.4px, transparent 1.6px);
+  background-size:22px 22px;
+}
+.app{max-width:1180px;margin:0 auto;padding-block:18px 40px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{flex:none}
+.brand h1{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;margin:0;letter-spacing:-.5px}
+.brand h1 span{color:var(--coral)}
+.brand p{margin:2px 0 0;color:var(--ink-soft);font-weight:700;font-size:.95rem}
+.tabs{display:flex;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px;gap:4px;box-shadow:0 3px 0 var(--ink)}
+.tab{border:0;background:transparent;border-radius:999px;padding:8px 18px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+.tab[aria-selected="true"]{background:var(--sun)}
+.iconbtn{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 var(--ink)}
+.iconbtn:active,.tab:active{transform:translateY(1px)}
+
+.levelbar{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end}
+.world{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wname{font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1}
+.wname em{font-style:normal;color:var(--ink-soft);font-weight:700}
+.wlv{display:flex;gap:6px;flex-wrap:wrap}
+.lv{width:42px;height:50px;border-radius:14px;border:2px solid var(--ink);background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;
+  font-family:var(--display);font-weight:800;font-size:1.05rem;line-height:1;box-shadow:0 3px 0 var(--ink)}
+.lv small{font-size:.58rem;letter-spacing:1px;color:var(--orange);height:12px}
+.lv.cur{background:var(--sun)}
+.lv:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.lv.dly{width:auto;padding:0 12px;font-family:var(--body);font-size:.88rem}
+.lv.d-e{background:#dff5e6}
+.lv.d-m{background:#fff2c7}
+.lv.d-h{background:#ffe0d9}
+.lv.dly.cur{background:var(--sun)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:16px;min-width:0}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.board-head h2{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0;line-height:1.1}
+.meta{font-weight:800;font-size:.85rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.meta b{color:var(--orange);letter-spacing:0}
+.boards{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.boards .lbl{font-weight:800;font-size:.9rem}
+.boards .note{font-weight:700;font-size:.85rem;color:var(--ink-soft)}
+.bt{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:3px 10px;font-weight:800;font-size:.92rem}
+.bt.ok{background:#c8f0d6}
+.bt.fail{background:#ffd2c9}
+.bt.cur{outline:3px solid var(--blue);outline-offset:1px}
+.boardwrap{display:flex;justify-content:center;width:100%}
+#board{display:block;border-radius:16px;max-width:100%}
+.bubble{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+.bubble svg{flex:none}
+.say{position:relative;flex:1;min-width:0;background:var(--mint);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;margin:0;min-height:3.2em}
+.say::before{content:"";position:absolute;left:-10px;top:16px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.say.good{background:#e3f7e9}
+.say.bad{background:#ffe8e3}
+.say.hint{background:#fff6d6}
+
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h3{font-family:var(--display);font-weight:800;font-size:1.25rem;margin:0}
+.palette{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.blk{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:14px;padding:9px 14px 9px 10px;
+  font-weight:800;font-size:1rem;color:#fff;box-shadow:0 3px 0 var(--ink);background:var(--blue);touch-action:none;user-select:none;-webkit-user-select:none}
+.blk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.t-loop{background:var(--orange)}
+.t-color{background:var(--pink)}
+.t-func{background:var(--purple)}
+.t-until{background:var(--teal)}
+.t-turnL,.t-turnR{background:var(--indigo)}
+.blk.t-if{background:var(--lemon);color:var(--ink)}
+.tip{margin:10px 0 0;color:var(--ink-soft);font-size:.9rem;font-weight:700}
+
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{font-weight:800;font-size:.85rem;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:var(--mint);font-variant-numeric:tabular-nums}
+.program{margin-top:10px;min-height:110px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.program.active{border-color:var(--blue);background:#f2f6ff}
+.fnwrap{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.fnwrap h3{color:var(--purple)}
+.program.fn{border-color:#d6c8fb;min-height:70px}
+.program.fn.active{border-color:var(--purple);background:#f6f2ff}
+.empty{color:var(--ink-soft);font-weight:700;font-size:.92rem;margin:auto;text-align:center;padding:12px 6px}
+.chip{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:12px;padding:5px 6px 5px 10px;
+  font-weight:800;color:#fff;background:var(--blue);width:max-content;max-width:100%;cursor:grab;transition:transform .12s;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.t-func{background:var(--purple)}
+.chip.t-turnL,.chip.t-turnR{background:var(--indigo)}
+.chip.t-color{background:var(--c,var(--pink))}
+.chip.t-color .lbl{cursor:pointer;text-decoration:underline dotted}
+.chip.t-color.light{color:var(--ink)}
+.chip.run,.loop.run>.loop-head{transform:scale(1.06);box-shadow:0 0 0 4px var(--sun)}
+.x{border:0;background:rgba(0,0,0,.22);color:#fff;border-radius:8px;width:28px;height:26px;font-size:1rem;line-height:1;font-weight:800;margin-left:4px}
+.chip.light .x,.k-if>.loop-head .x{background:rgba(0,0,0,.12);color:var(--ink)}
+.loop{border:2px solid var(--ink);border-radius:14px;background:#fff4e4;max-width:100%;width:max-content;min-width:min(270px,100%)}
+.loop-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--orange);color:#fff;font-weight:800;padding:5px 6px 5px 10px;border-radius:11px 11px 0 0;transition:transform .12s;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.k-until{background:#e2f6f2}
+.k-until>.loop-head{background:var(--teal)}
+.k-while{background:#e4f5e9}
+.k-while>.loop-head{background:var(--leaf)}
+.k-while>.loop-body{border-color:#9fd9b1}
+.t-while{background:var(--leaf)}
+.t-setvar,.t-incvar,.chip.t-setvar,.chip.t-incvar{background:var(--sky)}
+.badge{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-weight:800;height:28px;display:inline-flex;align-items:center}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hud span{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem;background:#fff;font-variant-numeric:tabular-nums}
+.k-if{background:#fff9dc}
+.k-if>.loop-head{background:var(--lemon);color:var(--ink)}
+.step{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;width:28px;height:26px;font-weight:800;line-height:1;padding:0}
+.dirbtn{display:inline-flex;align-items:center;gap:2px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:0 8px 0 3px;font-weight:800;height:28px}
+.num{font-family:var(--display);font-size:1.25rem;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.loop-body{margin:6px 6px 6px 18px;padding:8px;border:2px dashed #f3c48a;border-radius:10px;display:flex;flex-direction:column;gap:6px;min-height:44px;cursor:pointer}
+.k-until>.loop-body{border-color:#93d6ca}
+.k-if>.loop-body{border-color:#ecd16a}
+.loop-body.active{border-color:var(--blue);background:#f2f6ff}
+.loop-body .empty{padding:4px;font-size:.85rem}
+.else-label{font-weight:800;font-size:.85rem;margin:0 0 -4px 18px;color:var(--ink-soft)}
+.drop-into{border-color:var(--blue)!important;border-style:solid!important;background:#eaf0ff!important}
+.dragging{opacity:.3}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 12px 26px rgba(29,43,58,.3);margin:0}
+#dropline{position:fixed;left:0;top:0;height:6px;border-radius:3px;background:var(--blue);z-index:59;pointer-events:none;box-shadow:0 0 0 2px #fff}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{border:2px solid var(--ink);border-radius:14px;padding:10px 16px;font-weight:800;background:var(--paper);box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--green);color:#fff;font-family:var(--display);font-size:1.25rem;padding:6px 26px}
+.btn.go.stop{background:var(--coral)}
+.btn.hintbtn{background:#fff6d6}
+
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:960px){.learn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.learn{grid-template-columns:minmax(0,1fr)}}
+.learn .card{box-shadow:0 4px 0 var(--ink)}
+.learn h4{font-family:var(--display);font-weight:800;font-size:1.2rem;margin:0 0 4px}
+.learn p{margin:0;color:var(--ink-soft);font-weight:600}
+.parent{margin:0;font-weight:700;color:var(--ink-soft);text-align:center;font-size:.95rem}
+
+.modal{position:fixed;inset:0;background:rgba(29,43,58,.55);display:flex;align-items:center;justify-content:center;z-index:40;
+  padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.modal .card{max-width:440px;width:100%;text-align:center;padding:26px 22px;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.modal h2{font-family:var(--display);font-weight:800;font-size:2.4rem;margin:0;line-height:1}
+.modal p{font-weight:700;color:var(--ink-soft);margin:8px 0 0}
+.modal .better{background:#fff6d6;border:2px dashed #ecd16a;border-radius:14px;padding:10px 12px;margin-top:12px;color:var(--ink);text-align:left}
+.stars{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.modal .controls{justify-content:center;margin-top:18px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.modal .card{animation:none}.chip,.loop-head{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><line x1="28" y1="6" x2="28" y2="15" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="7" y="15" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="21" width="30" height="18" rx="6" fill="#173a4a"/><circle cx="22" cy="29" r="3.6" fill="#ffc93c"/><circle cx="34" cy="29" r="3.6" fill="#ffc93c"/><path d="M24 34.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div><h1>Bliep<span>.</span></h1><p>Leer programmeren met een robot</p></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Kies een spel">
+      <button class="tab" id="tab-level" role="tab" aria-selected="true">Avontuur</button>
+      <button class="tab" id="tab-draw" role="tab" aria-selected="false">Tekenblad</button>
+    </nav>
+    <button class="iconbtn" id="sound" aria-pressed="true">Geluid: aan</button>
+  </header>
+
+  <section class="levelbar" id="levelbar" aria-label="Levels"></section>
+
+  <main class="stage">
+    <div class="card">
+      <div class="board-head"><h2 id="lvTitle"></h2><span class="meta" id="lvMeta"></span></div>
+      <div class="boards" id="boards" hidden></div>
+      <div class="hud" id="hud" hidden></div>
+      <div class="boardwrap" id="boardWrap"><canvas id="board" aria-label="Speelbord"></canvas></div>
+      <div class="bubble">
+        <svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><line x1="28" y1="6" x2="28" y2="15" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="7" y="15" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="21" width="30" height="18" rx="6" fill="#173a4a"/><circle cx="22" cy="29" r="3.6" fill="#ffc93c"/><circle cx="34" cy="29" r="3.6" fill="#ffc93c"/></svg>
+        <p class="say" id="say" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h3>Blokken</h3>
+        <div class="palette" id="palette"></div>
+        <p class="tip" id="tip"></p>
+      </div>
+      <div class="card" id="progcard">
+        <div class="ph"><h3>Mijn programma</h3><span class="pill" id="count"></span></div>
+        <div class="program" id="program" data-target=""></div>
+        <div class="fnwrap" id="fnwrap" hidden>
+          <h3>Mijn toverblok</h3>
+          <p class="tip">Klik hier en kies blokken. Het paarse blok &lsquo;toverblok&rsquo; doet al deze stappen in &eacute;&eacute;n keer.</p>
+          <div class="program fn" id="fnprog" data-target="fn"></div>
+        </div>
+        <div class="controls">
+          <button class="btn go" id="run">Start</button>
+          <button class="btn hintbtn" id="hint">Hint</button>
+          <button class="btn" id="undo">Stap terug</button>
+          <button class="btn" id="clear">Alles wissen</button>
+          <button class="btn" id="speed">Snelheid: normaal</button>
+          <button class="btn" id="example" hidden>Voorbeeld</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="learn" aria-label="Wat leer je?">
+    <div class="card"><h4>Volgorde en herhalen</h4><p>Een computer doet precies wat jij zegt, stap voor stap. Moet iets vaak? Dan gebruik je een herhaal-blok.</p></div>
+    <div class="card"><h4>Je eigen blok</h4><p>Met het toverblok geef je een groepje stappen een naam. Programmeurs noemen dat een functie.</p></div>
+    <div class="card"><h4>Slim kiezen</h4><p>Met &lsquo;als &hellip; dan &hellip; anders&rsquo; kijkt Bliep eerst rond en kiest dan zelf. Zo werkt je programma op elk bord.</p></div>
+    <div class="card"><h4>Draaien</h4><p>In wereld 4 kent Bliep alleen vooruit en draaien. Dan moet je denken vanuit de robot: waar is zijn links?</p></div>
+    <div class="card"><h4>Sleutels en deuren</h4><p>Eerst de sleutel, dan de deur. De volgorde van je blokken maakt het verschil.</p></div>
+    <div class="card"><h4>Tellen</h4><p>Een teller onthoudt een getal dat kan veranderen. Programmeurs noemen dat een variabele.</p></div>
+  </section>
+  <p class="parent">Tip voor ouders: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.</p>
+</div>
+
+<div class="modal" id="win" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">Gelukt!</h2>
+    <div class="stars" id="winStars"></div>
+    <p id="winText"></p>
+    <div class="better" id="winBetter" hidden></div>
+    <div class="controls">
+      <button class="btn" id="again">Nog eens</button>
+      <button class="btn go" id="next">Volgende</button>
+    </div>
+  </div>
+</div>
+<div id="dropline" hidden></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+
+function stair(n){
+  const rows=[];
+  for(let y=0;y<=n;y++){let r="";for(let x=0;x<=n;x++)r+=(x===0&&y===0)?"R":(x===n&&y===n)?"B":(y>x?"#":".");rows.push(r)}
+  return rows;
+}
+const transpose=rows=>[...rows[0]].map((_,x)=>rows.map(r=>r[x]).join(""));
+const flipV=rows=>rows.slice().reverse();
+function randomBoards(rand=Math.random){
+  const rnd=n=>Math.floor(rand()*n);
+  const out=[];
+  for(let k=0;k<3;k++){
+    const W=6+rnd(3),H=4+rnd(2);
+    const g=[...Array(H)].map(()=>Array(W).fill("."));
+    const moves=[...Array(W-1).fill("r"),...Array(H-1).fill("d")];
+    for(let i=moves.length-1;i>0;i--){const j=rnd(i+1);[moves[i],moves[j]]=[moves[j],moves[i]]}
+    let x=0,y=0;const path=[[0,0]];
+    for(const m of moves){if(m==="d"){if(x<W-1)g[y][x+1]="#";y++}else x++;path.push([x,y])}
+    const onPath=new Set(path.map(p=>p+""));
+    for(let tries=0,placed=0;tries<60&&placed<3;tries++){
+      const rx=rnd(W),ry=rnd(H);
+      if(!onPath.has(rx+","+ry)&&g[ry][rx]==="."){g[ry][rx]="#";placed++}
+    }
+    const mid=path.slice(1,-1);
+    for(let s=0;s<2&&mid.length;s++){const p=mid.splice(rnd(mid.length),1)[0];g[p[1]][p[0]]="*"}
+    g[0][0]="R";g[H-1][W-1]="B";
+    out.push(g.map(r=>r.join("")));
+  }
+  return out;
+}
+function rockRows(rand=Math.random){
+  const rnd=n=>Math.floor(rand()*n);
+  const out=[];
+  for(let k=0;k<3;k++){
+    const W=8+rnd(3),top=Array(W).fill("."),bot=Array(W).fill("."),used=new Set();
+    for(let x=2+rnd(2);x<=W-3;x+=3+rnd(2)){top[x]="#";used.add(x-1);used.add(x);used.add(x+1)}
+    const freeBot=[...Array(W).keys()].filter(x=>!used.has(x));
+    if(freeBot.length&&rand()<.7)bot[freeBot[rnd(freeBot.length)]]="#";
+    const freeTop=[...Array(W).keys()].filter(x=>x>0&&x<W-1&&top[x]===".");
+    if(freeTop.length)top[freeTop[rnd(freeTop.length)]]="*";
+    top[0]="R";top[W-1]="B";
+    out.push([top.join(""),bot.join("")]);
+  }
+  return out;
+}
+const S3MAPS=[["R..#..","......","......",".....B"],["R.....","......","......",".....B"],["R#....","..#...","...#..","....#.",".....B"]];
+
+function starRow(k){
+  const W=k+2,H=k+3,g=[...Array(H)].map(()=>Array(W).fill("."));
+  g[0][0]="R";for(let x=1;x<=k;x++)g[0][x]="*";g[0][k+1]="#";g[k][k+1]="B";
+  return g.map(r=>r.join(""));
+}
+function starCol(k){
+  const W=2*k+3,H=k+3,g=[...Array(H)].map(()=>Array(W).fill("."));
+  g[0][0]="R";for(let y=1;y<=k;y++)g[y][0]="*";g[k+1][0]="#";g[k+1][2*k]="B";
+  return g.map(r=>r.join(""));
+}
+
+const WORLDS={1:"Stappen",2:"Toverblok",3:"Slimme Bliep",4:"Draaien",5:"Sleutels",6:"Tellen"};
+const NUDGE={
+  1:"Tel de vakjes. Komt iets steeds terug? Gebruik dan een herhaal-blok.",
+  2:"Welke stappen komen steeds terug? Die horen in je toverblok.",
+  3:"Bedenk een regel die op elk bord werkt: wat doet Bliep als de weg vrij is, en wat als hij dicht is?",
+  4:"Doe alsof jij Bliep bent. Waar kijk je naartoe? Waar is jouw links en rechts?",
+  5:"Welke sleutel heb je eerst nodig? Pak hem voordat je bij de deur bent.",
+  6:"Laat Bliep tellen! Kan de teller of het aantal sterren onthouden hoe vaak iets moet?"};
+const LEVELS=[
+  {id:"0",w:1,name:"Eerste stapjes",best:3,hint:"Bliep heeft honger naar stroom! Klik 3 keer op de pijl ‘rechts’ en druk dan op Start.",
+   howto:"Drie keer rechts.",map:[".....","R..B.","....."]},
+  {id:"1",w:1,name:"Naar beneden",best:3,hint:"Nu staat de batterij onder Bliep. Welke pijl heb je nodig?",
+   howto:"Drie keer omlaag.",map:[".R...",".....",".....",".B..."]},
+  {id:"2",w:1,name:"De bocht",best:6,hint:"Eerst naar rechts en dan naar beneden. Of andersom!",
+   howto:"Vier keer rechts en dan twee keer omlaag.",map:["R....",".....","....B"]},
+  {id:"3",w:1,name:"Rotsen!",best:6,hint:"Pas op: Bliep kan niet door rotsen rijden. Zoek een weg eromheen.",
+   howto:"Eerst twee keer omlaag, dan vier keer rechts.",map:["R.#..","..#..","....B"]},
+  {id:"4",w:1,name:"Sterren sparen",best:6,hint:"Pak onderweg alle sterren. Pas daarna telt de batterij.",
+   howto:"Vier keer rechts en dan twee keer omlaag. Zo pak je de sterren onderweg.",map:["R.*..","....*","....B"]},
+  {id:"5",w:1,name:"Het doolhof",best:12,hint:"Een echt doolhof. Volg met je vinger de weg en klik dan de pijlen.",
+   howto:"Rechts 2, omlaag 2, links 2, omlaag 2, rechts 4.",map:["R..#.","##.#.","...#.",".###.","....B"]},
+  {id:"6",w:1,name:"Herhaal-blok",best:2,loop:true,hint:"Nieuw: het oranje herhaal-blok! Zet er één pijl in en kies hoe vaak. Lukt het met maar 2 blokken?",
+   howto:"Een herhaal-blok van 7 keer, met één pijl rechts erin.",map:["R......B"]},
+  {id:"7",w:1,name:"De trap",best:3,loop:true,hint:"Rechts, omlaag, rechts, omlaag… Wat herhaalt zich steeds?",
+   howto:"Herhaal 4 keer: rechts, omlaag.",map:["R....",".*...","..*..","...*.","....B"]},
+  {id:"8",w:1,name:"Lange hoek",best:4,loop:true,hint:"Twee herhaal-blokken na elkaar.",
+   howto:"Herhaal 5 keer rechts, en daarna herhaal 5 keer omlaag.",map:["R****.",".....*",".....*",".....*",".....*",".....B"]},
+  {id:"9",w:1,name:"Zigzag",best:4,loop:true,hint:"Zoek het patroon tussen de sterren.",
+   howto:"Herhaal 3 keer: rechts, rechts, omlaag.",map:["R......","..*....","....*..","......B"]},
+  {id:"10",w:1,name:"Meesterproef",best:5,loop:true,hint:"Een herhaal-blok mag ook in een ander herhaal-blok! Pak alle sterren.",
+   howto:"Herhaal 3 keer, met daarin: herhaal 3 keer rechts, en herhaal 2 keer omlaag.",
+   map:["R..*......","..........","...*..*...","..........","......*..*","..........",".........B"]},
+
+  {id:"11",w:2,name:"Het toverblok",best:6,func:true,
+   hint:"Nieuw: het paarse toverblok! Onderaan bouw je je eigen blok met stappen. Elke keer dat je ‘toverblok’ gebruikt, doet Bliep al die stappen.",
+   tip:"Klik op het vak ‘Mijn toverblok’ om daar blokken in te zetten. Klik op ‘Mijn programma’ om terug te gaan.",
+   howto:"Toverblok: rechts, rechts, omlaag. Programma: 3 keer toverblok.",
+   map:["R......","##*....","..##*..","....##B"]},
+  {id:"12",w:2,name:"Om de rotsen",best:9,func:true,
+   hint:"Bliep moet om elke rots heen. Welke stappen doet hij steeds opnieuw? Stop die in je toverblok.",
+   howto:"Toverblok: rechts, omlaag, rechts, rechts, omhoog. Programma: 3 keer toverblok en dan rechts.",
+   map:["R.#..#..#.B","..........."]},
+  {id:"hobbel",w:2,name:"Hobbelpad",best:11,func:true,
+   hint:"Weer rotsen, maar nu staan ze niet even ver uit elkaar. Het toverblok helpt toch!",
+   howto:"Toverblok: omlaag, rechts, rechts, omhoog. Programma: rechts, toverblok, rechts, rechts, toverblok, toverblok, rechts.",
+   map:["R.#...#.#.B","#...#.....#"]},
+  {id:"13",w:2,name:"Grote trap",best:9,func:true,loop:true,
+   hint:"Drie grote traptreden met een stapje ertussen. Een toverblok maakt het kort.",
+   howto:"Toverblok: rechts, rechts, omlaag, omlaag. Programma: toverblok, rechts, toverblok, omlaag, toverblok.",
+   map:["R.*#....","...#....",".....*#.","......#.","........","....#..*","........",".......B"]},
+  {id:"torens",w:2,name:"Drie torens",best:13,func:true,loop:true,
+   hint:"Op elke toren ligt een ster. Een toverblok mag ook herhaal-blokken bevatten!",
+   howto:"Toverblok: herhaal 3 keer omhoog, herhaal 3 keer omlaag. Programma: rechts, toverblok, herhaal 3 keer rechts, toverblok, herhaal 2 keer rechts, toverblok, rechts.",
+   map:["#*##*#*#","#.##.#.#","#.##.#.#","R......B"]},
+
+  {id:"14",w:3,name:"Hoe ver?",best:2,loop:true,until:true,
+   hint:"Nieuw: ‘herhaal tot de batterij’. Bliep blijft gaan tot hij er is. Je programma moet werken op alle 3 de borden!",
+   tip:"Kijk eerst naar alle borden. Bij Start probeert Bliep ze een voor een.",
+   howto:"Herhaal tot de batterij, met rechts erin.",
+   maps:[["R..B"],["R......B"],["R....B"]]},
+  {id:"15",w:3,name:"Trappen",best:3,loop:true,until:true,
+   hint:"Drie trappen, allemaal anders. Eén programma voor alle borden.",
+   howto:"Herhaal tot de batterij: rechts, omlaag.",maps:[stair(3),stair(5),stair(4)]},
+  {id:"16",w:3,name:"Als … dan",best:4,until:true,cond:true,
+   hint:"Nieuw: het gele als-blok. Bliep kijkt eerst of de weg vrij is. Is rechts vrij? Dan naar rechts. Anders naar beneden.",
+   tip:"Klik op de pijl in het als-blok om een andere richting te kiezen.",
+   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag.",maps:S3MAPS},
+  {id:"glij",w:3,name:"Glijbaan",best:4,until:true,cond:true,
+   hint:"Nu wil Bliep vooral naar beneden glijden. Pas je regel aan!",
+   howto:"Herhaal tot de batterij. Daarin: als omlaag vrij is: omlaag, anders: rechts.",maps:S3MAPS.map(transpose)},
+  {id:"omhoog",w:3,name:"Omhoog!",best:4,until:true,cond:true,
+   hint:"Bliep begint onderaan en de batterij staat bovenaan.",
+   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omhoog.",maps:S3MAPS.map(flipV)},
+  {id:"17",w:3,name:"Boven of onder?",best:6,until:true,cond:true,
+   hint:"Aan het einde van de tunnel ligt de batterij boven of onder Bliep. Zet een als-blok in een als-blok!",
+   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, anders: omlaag.",
+   maps:[["######B","R......","#######"],["#####","R....","####B"],["#########","R........","########B"]]},
+  {id:"slalom",w:3,name:"Slalom",best:6,until:true,cond:true,
+   hint:"Bliep rijdt naar rechts. Staat er een rots? Dan stapt hij omhoog of omlaag, waar het vrij is.",
+   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, anders: omlaag.",
+   maps:[["....#...","R.#..#..","..##...B"],["......B",".....#.","R..#..."],["R.#..B","......","......"]]},
+  {id:"rotsen",w:3,name:"Over de rotsen",best:7,until:true,cond:true,gen:rockRows,
+   hint:"Bij elke Start nieuwe rotsen. Rij er onderdoor: omlaag, twee keer rechts, weer omhoog.",
+   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: omlaag, rechts, rechts, omhoog."},
+  {id:"18",w:3,name:"Verrassingsbord",best:4,until:true,cond:true,gen:randomBoards,
+   hint:"Bij elke Start maakt de computer nieuwe borden. Werkt jouw programma op borden die je nog nooit zag?",
+   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag."},
+
+  {id:"d1",w:4,name:"Kijk goed!",best:6,turn:true,face:"right",
+   hint:"Nieuw: Bliep heeft geen pijlen meer! Hij rijdt vooruit of draait op zijn plek. Het gele pijltje laat zien waar hij naartoe kijkt.",
+   tip:"‘Draai rechts’ draait Bliep op zijn plek. Hij rijdt pas met ‘vooruit’.",
+   howto:"Vooruit, vooruit, vooruit, draai rechts, vooruit, vooruit.",map:["R...","....","...B"]},
+  {id:"d2",w:4,name:"Linksaf",best:7,turn:true,face:"up",
+   hint:"Bliep kijkt nu omhoog. Waar is links voor Bliep?",
+   howto:"Drie keer vooruit, draai links, drie keer vooruit.",map:["B...","....","....","...R"]},
+  {id:"d3",w:4,name:"Slingerweg",best:9,turn:true,face:"right",
+   hint:"Rechtsaf, linksaf, rechtsaf… Doe alsof jij Bliep bent!",
+   howto:"Vooruit 2, draai rechts, vooruit, draai links, vooruit 2, draai rechts, vooruit.",map:["R..##","##...","###.B"]},
+  {id:"d4",w:4,name:"Draaitrap",best:5,turn:true,loop:true,face:"right",
+   hint:"Een trap, maar nu met draaien. Wat herhaalt zich?",
+   howto:"Herhaal 3 keer: vooruit, draai rechts, vooruit, draai links.",map:["R...","#*..","##*.","###B"]},
+  {id:"d5",w:4,name:"Rondje",best:4,turn:true,loop:true,face:"right",
+   hint:"Rij een rondje om de rotsen en pak alle sterren.",
+   howto:"Herhaal 4 keer: herhaal 3 keer vooruit, en dan draai rechts.",map:["R..*","B##.",".##.","*..*"]},
+  {id:"d6",w:4,name:"Volg de muur",best:4,turn:true,until:true,cond:true,face:"right",
+   hint:"Een slimme regel: rij vooruit als het kan, anders draai rechts. Werkt hij op alle borden?",
+   tip:"In deze wereld kijkt het als-blok vanuit Bliep: vooruit, links of rechts van Bliep.",
+   howto:"Herhaal tot de batterij. Daarin: als vooruit vrij is: vooruit, anders: draai rechts.",
+   maps:[["R...","B...","...."],["R....","####.","..B#.",".###.","....."],["R...","###.","B..."]]},
+  {id:"d7",w:4,name:"Links of rechts?",best:6,turn:true,until:true,cond:true,face:"right",
+   hint:"Soms moet Bliep linksaf, soms rechtsaf. Laat hem eerst kijken!",
+   howto:"Herhaal tot de batterij. Als vooruit vrij is: vooruit. Anders: als links van Bliep vrij is: draai links, anders: draai rechts.",
+   maps:[["R..#.","....#",".....","..#..","....B"],["..#..",".#..B",".....",".....","R..#."],["R....B"]]},
+
+  {id:"k1",w:5,name:"De sleutel",best:7,
+   hint:"Nieuw: een deur op slot! Pak eerst de gele sleutel. Rijdt Bliep daarna tegen de gele deur, dan gaat hij open.",
+   howto:"Rechts, rechts, omlaag (sleutel!), omhoog, rechts, rechts, rechts.",map:["R..A.B","..a###"]},
+  {id:"k2",w:5,name:"Twee kleuren",best:10,
+   hint:"Een gele en een blauwe deur. Een sleutel past alleen op een deur met dezelfde kleur.",
+   howto:"Omlaag, omhoog, drie keer rechts, omlaag, omhoog, drie keer rechts.",map:["R.A.C.B","a##c###"]},
+  {id:"k3",w:5,name:"Heen en terug",best:10,loop:true,
+   hint:"De sleutel ligt ver weg. Bliep moet heen én terug. Herhaal-blokken maken het korter.",
+   howto:"Herhaal 2 keer omlaag, herhaal 3 keer rechts, herhaal 3 keer links, herhaal 2 keer omhoog, herhaal 4 keer rechts.",
+   map:["R.A.B",".####","...a#"]},
+  {id:"k4",w:5,name:"Sleutelgang",best:6,loop:true,
+   hint:"Drie deuren, en boven elke gang een sleutel. Wat doet Bliep steeds opnieuw?",
+   howto:"Herhaal 3 keer: rechts, omhoog, omlaag, rechts. Daarna nog één keer rechts.",map:["#a#a#a##","R.A.A.AB"]},
+  {id:"k5",w:5,name:"Sleutel-toverblok",best:9,func:true,loop:true,
+   hint:"Weer sleutels en deuren, maar niet even ver uit elkaar. Tijd voor een toverblok!",
+   howto:"Toverblok: rechts, omhoog, omlaag, rechts. Programma: toverblok, rechts, toverblok, toverblok, rechts.",
+   map:["#a##a#a##","R.A..A.AB"]},
+
+  {id:"c1",w:6,name:"Zolang het kan",best:4,whileB:true,
+   hint:"Nieuw: ‘zolang … vrij is’. Bliep herhaalt de blokken erin zolang de weg vrij is. Daarna gaat hij verder met het volgende blok.",
+   tip:"Klik op de pijl in het groene blok om een richting te kiezen.",
+   howto:"Zolang rechts vrij is: rechts. Daarna: zolang omlaag vrij is: omlaag.",
+   maps:[["R...","....","...B"],["R......","......B"],["R....",".....",".....",".....","....B"]]},
+  {id:"c2",w:6,name:"Sterrenteller",best:5,whileB:true,loop:true,src:["stars"],
+   hint:"Nieuw: een herhaal-blok kan ook tellen! Klik in het herhaal-blok op ⇄ en kies ★. Dan herhaalt het zo vaak als Bliep sterren heeft.",
+   howto:"Zolang rechts vrij is: rechts. Herhaal ★ keer: omlaag. Dan nog één keer rechts.",
+   maps:[starRow(2),starRow(4),starRow(3)]},
+  {id:"c3",w:6,name:"Groeiende trap",best:7,loop:true,vars:true,src:["var"],
+   hint:"Nieuw: de teller! ‘Zet teller op’ geeft hem een getal, ‘teller + 1’ maakt hem één groter. Een herhaal-blok kan ‘teller’ keer herhalen (klik op ⇄).",
+   howto:"Zet teller op 1. Herhaal 3 keer: herhaal teller keer rechts, herhaal teller keer omlaag, teller + 1.",
+   map:["R*.....",".*.*...",".......","...*..*",".......",".......","......B"]},
+  {id:"c4",w:6,name:"Spiraal",best:6,turn:true,loop:true,vars:true,src:["var"],face:"right",
+   hint:"Bliep draait een spiraal die steeds groter wordt. De teller weet hoe lang elke kant moet zijn.",
+   howto:"Zet teller op 1. Herhaal 5 keer: herhaal teller keer vooruit, draai rechts, teller + 1.",
+   map:[".......",".*....B",".......","...R*..",".......",".*..*..","......."]},
+  {id:"c5",w:6,name:"Dubbel zoveel",best:6,whileB:true,loop:true,src:["stars"],
+   hint:"Tel de sterren op weg naar beneden. Daarna moet Bliep twee keer zoveel stappen naar rechts.",
+   howto:"Zolang omlaag vrij is: omlaag. Herhaal ★ keer: rechts, rechts. Dan omlaag.",
+   maps:[starCol(1),starCol(3),starCol(2)]},
+];
+
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const DIR_ORDER=["up","right","down","left"];
+const REL_ORDER=["fwd","lhand","rhand"];
+const LABEL={up:"omhoog",down:"omlaag",left:"links",right:"rechts",loop:"herhaal",color:"kleur",func:"toverblok",
+  until:"herhaal tot batterij",if:"als … vrij",fwd:"vooruit",turnL:"draai links",turnR:"draai rechts",lhand:"links van Bliep",rhand:"rechts van Bliep",
+  whileB:"zolang … vrij",setvar:"zet teller op",incvar:"teller + 1"};
+const txtIcon=s=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1.5" y="3.5" width="21" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="currentColor">${s}</text></svg>`;
+const arrow=r=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="transform:rotate(${r}deg)"><path d="M12 3l7.5 8.2h-4.6V21h-5.8v-9.8H4.5z" fill="currentColor"/></svg>`;
+const turn=flip=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"${flip?' style="transform:scaleX(-1)"':""}><path d="M9.5 3.5L3 9l6.5 5.5V11H14a3.5 3.5 0 0 1 3.5 3.5V21H21v-6.5A7 7 0 0 0 14 7.5H9.5z" fill="currentColor"/></svg>`;
+const ICON={up:arrow(0),right:arrow(90),down:arrow(180),left:arrow(270),fwd:arrow(0),turnL:turn(false),turnR:turn(true),lhand:turn(false),rhand:turn(true),
+  loop:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.6a5.4 5.4 0 1 1-1.6-3.8L13 11h7V4z" fill="currentColor"/></svg>`,
+  color:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z" fill="currentColor"/></svg>`,
+  func:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 19.1L13.6 9l1.4 1.4L4.9 20.5zM15 2.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1zM19.5 10l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/></svg>`,
+  until:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 2.5h2.2v19H5zM8.2 3.5H19l-2.6 4.2L19 12H8.2z" fill="currentColor"/></svg>`,
+  if:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5L22.5 12 12 22.5 1.5 12z" fill="currentColor"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="#fff"/></svg>`};
+ICON.whileB=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.6a5.4 5.4 0 1 1-1.6-3.8L13 11h7V4z" fill="currentColor"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>`;
+ICON.setvar=txtIcon("=");
+ICON.incvar=txtIcon("+1");
+const KEYCOL={a:{name:"gele",key:"#ffc93c",door:"#e8a317"},c:{name:"blauwe",key:"#5b9dff",door:"#2f62d9"}};
+const keySVG=k=>`<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><circle cx="5" cy="7" r="4" fill="${KEYCOL[k].key}" stroke="#1d2b3a" stroke-width="1.6"/><path d="M9 5.6h11v2.8h-2v2.6h-2.4V8.4H9z" fill="${KEYCOL[k].key}" stroke="#1d2b3a" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const COLORS=["#ff6b57","#ffc93c","#3d7bff","#2bb673","#e84fa0","#8b5cf6"];
+const CNAMES=["rood","geel","blauw","groen","roze","paars"];
+const MAXSTEPS=400;
+const CONTAINERS=["loop","until","if","whileB"];
+
+/* ---------- uitdagingen van de dag ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=(()=>{try{const q=new URLSearchParams(location.search).get("dag");if(q&&/^\d{4}-\d\d-\d\d$/.test(q))return q}catch(e){}return ymd(new Date())})();
+const OPP={up:"down",down:"up",left:"right",right:"left"};
+const perp=d=>d==="up"||d==="down"?["left","right"]:["up","down"];
+function countSpec(spec){return spec.reduce((a,it)=>a+1+(typeof it==="string"||"setvar" in it?0:countSpec(it.body||it.until||[])+countSpec(it.then||[])+countSpec(it.else||[])),0)}
+function describe(spec){
+  return spec.map(it=>{
+    if(typeof it==="string")return LABEL[it];
+    if("setvar" in it)return `zet teller op ${it.setvar}`;
+    if("loop" in it)return `herhaal ${it.loop==="var"?"teller":it.loop==="stars"?"★":it.loop} keer (${describe(it.body)})`;
+    if(it.until)return `herhaal tot de batterij (${describe(it.until)})`;
+    if(it.if)return `als ${LABEL[it.if]} vrij is (${describe(it.then)}), anders (${describe(it.else)})`;
+    if(it.w)return `zolang ${LABEL[it.w]} vrij is (${describe(it.body)})`;
+    return "";
+  }).join(", ");
+}
+const howtoOf=spec=>{const s=describe(spec);return s.charAt(0).toUpperCase()+s.slice(1)+"."};
+function simSpec(spec,face){
+  const st={x:0,y:0,d:DIR_ORDER.indexOf(face),v:0,cells:[[0,0]],corners:[],last:null,ok:true,seen:new Set(["0,0"])};
+  const move=dn=>{
+    if(st.last&&st.last!==dn)st.corners.push(st.cells.length-1);
+    st.last=dn;const[dx,dy]=DIRS[dn];st.x+=dx;st.y+=dy;
+    const k=st.x+","+st.y;if(st.seen.has(k))st.ok=false;st.seen.add(k);st.cells.push([st.x,st.y]);
+  };
+  (function run(nodes){
+    for(const it of nodes){
+      if(typeof it==="string"){
+        if(DIRS[it])move(it);else if(it==="fwd")move(DIR_ORDER[st.d]);
+        else if(it==="turnL")st.d=(st.d+3)%4;else if(it==="turnR")st.d=(st.d+1)%4;else if(it==="incvar")st.v++;
+      }else if("setvar" in it)st.v=it.setvar;
+      else if("loop" in it){const n=it.loop==="var"?st.v:it.loop;for(let i=0;i<n;i++)run(it.body)}
+    }
+  })(spec);
+  return st;
+}
+function pathBoard(r,st,density){
+  const ri=n=>Math.floor(r()*n),xs=st.cells.map(c=>c[0]),ys=st.cells.map(c=>c[1]);
+  const pl=ri(2),pt=ri(2),pr=ri(2),pb=ri(2),mx=Math.min(...xs)-pl,my=Math.min(...ys)-pt;
+  const W=Math.max(...xs)-mx+1+pr,H=Math.max(...ys)-my+1+pb;
+  if(W>10||H>8)return null;
+  const g=[...Array(H)].map(()=>Array(W).fill("."));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!st.seen.has((x+mx)+","+(y+my))&&r()<density)g[y][x]="#";
+  st.corners.forEach(i=>{const[x,y]=st.cells[i];g[y-my][x-mx]="*"});
+  const s=st.cells[0],e=st.cells[st.cells.length-1];
+  g[s[1]-my][s[0]-mx]="R";g[e[1]-my][e[0]-mx]="B";
+  return g.map(row=>row.join(""));
+}
+const seg=(d,len)=>len>=3?[{loop:len,body:[d]}]:Array(len).fill(d);
+function genEasy(r){
+  const ri=n=>Math.floor(r()*n),pick=a=>a[ri(a.length)];
+  for(let t=0;t<300;t++){
+    let prev=null;const spec=[];
+    for(let i=0,n=2+ri(3);i<n;i++){const d=prev?pick(perp(prev)):pick(DIR_ORDER);spec.push(...seg(d,2+ri(4)));prev=d}
+    const st=simSpec(spec,"right");if(!st.ok)continue;
+    const map=pathBoard(r,st,.2);if(!map)continue;
+    return{spec,maps:[map],flags:{loop:true},hint:"Pak alle sterren en rij naar de batterij. Een herhaal-blok maakt lange stukken kort."};
+  }
+}
+function genMedium(r){
+  const ri=n=>Math.floor(r()*n),pick=a=>a[ri(a.length)];
+  for(let t=0;t<300;t++){
+    let spec,face="right",flags,hint;
+    if(r()<.5){
+      const d1=pick(DIR_ORDER),d2=pick(perp(d1)),a=1+ri(3),b=1+ri(2),k=2+ri(3);
+      spec=[{loop:k,body:[...seg(d1,a),...seg(d2,b)]}];
+      if(r()<.5)spec.push(...seg(d1,1+ri(2)));
+      flags={loop:true};hint="Zoek het patroon tussen de sterren. Wat herhaalt zich?";
+    }else{
+      face=pick(DIR_ORDER);const tX=pick(["turnL","turnR"]),tY=tX==="turnL"?"turnR":"turnL",a=1+ri(3),b=1+ri(2),k=2+ri(3);
+      spec=[{loop:k,body:[...seg("fwd",a),tX,...seg("fwd",b),tY]}];
+      flags={loop:true,turn:true,face};hint="Bliep kan alleen vooruit en draaien. Kijk naar het gele pijltje en zoek het patroon.";
+    }
+    const st=simSpec(spec,face);if(!st.ok||st.cells.length<6)continue;
+    const map=pathBoard(r,st,.15);if(!map)continue;
+    return{spec,maps:[map],flags,hint};
+  }
+}
+function genHard(r){
+  const ri=n=>Math.floor(r()*n),pick=a=>a[ri(a.length)];
+  const kind=ri(4);
+  if(kind===0){
+    const v=ri(4),tf=[m=>m,transpose,flipV,m=>flipV(transpose(m))][v];
+    const rule=[["right","down"],["down","right"],["right","up"],["up","right"]][v];
+    return{spec:[{until:[{if:rule[0],then:[rule[0]],else:[rule[1]]}]}],maps:randomBoards(r).map(tf),flags:{until:true,cond:true},
+      hint:"Drie borden, één programma. Bedenk een regel: wat doet Bliep als de weg vrij is, en wat anders?"};
+  }
+  if(kind===1){
+    const up=r()<.5,maps=rockRows(r).map(m=>up?flipV(m):m);
+    const detour=up?["up","right","right","down"]:["down","right","right","up"];
+    return{spec:[{until:[{if:"right",then:["right"],else:detour}]}],maps,flags:{until:true,cond:true},
+      hint:"Drie borden vol rotsen. Rij er omheen en ga daarna weer verder."};
+  }
+  if(kind===2){
+    for(let t=0;t<200;t++){
+      let spec,face="right",flags;
+      if(r()<.5){
+        const d1=pick(DIR_ORDER),d2=pick(perp(d1)),s=1+ri(2);
+        spec=[{setvar:s},{loop:3,body:[{loop:"var",body:[d1]},{loop:"var",body:[d2]},"incvar"]}];
+        flags={loop:true,vars:true,src:["var"]};
+      }else{
+        face=pick(DIR_ORDER);
+        spec=[{setvar:1},{loop:4+ri(2),body:[{loop:"var",body:["fwd"]},pick(["turnL","turnR"]),"incvar"]}];
+        flags={loop:true,vars:true,src:["var"],turn:true,face};
+      }
+      const st=simSpec(spec,face);if(!st.ok)continue;
+      const map=pathBoard(r,st,.12);if(!map)continue;
+      return{spec,maps:[map],flags,hint:"Elk stuk wordt een stapje langer. Laat de teller onthouden hoe lang!"};
+    }
+  }
+  const ks=[1,2,3,4].sort(()=>r()-.5).slice(0,3);
+  if(r()<.5)return{spec:[{w:"right",body:["right"]},{loop:"stars",body:["down"]},"right"],maps:ks.map(starRow),flags:{whileB:true,loop:true,src:["stars"]},
+    hint:"Tel de sterren onderweg. Hoe vaak moet Bliep daarna omlaag?"};
+  return{spec:[{w:"down",body:["down"]},{loop:"stars",body:["right","right"]},"down"],maps:ks.map(starCol),flags:{whileB:true,loop:true,src:["stars"]},
+    hint:"Tel de sterren onderweg. Daarna moet Bliep twee keer zoveel stappen naar rechts."};
+}
+const DAILY_NAMES={e:["Ochtendrondje","Zonnig pad","Sprintje","Wandeling","Opwarmertje"],m:["Trappenhuis","Kronkelpad","Ritme","Dansje","Patroonjacht"],h:["Breinbreker","Denknoot","Superbord","Kopzorg","Meesterbrein"]};
+const DIFF={e:"Makkelijk",m:"Gemiddeld",h:"Moeilijk"};
+const DAILY=[["e",genEasy],["m",genMedium],["h",genHard]].map(([d,gen])=>{
+  const r=mulberry32(hashStr("bliep-"+TODAY+"-"+d)),g=gen(r),names=DAILY_NAMES[d];
+  return Object.assign({id:`daily-${TODAY}-${d}`,daily:d,w:"dag",name:names[Math.floor(r()*names.length)],best:countSpec(g.spec),
+    hint:`Uitdaging van vandaag (${DIFF[d].toLowerCase()}): ${g.hint}`,howto:howtoOf(g.spec),maps:g.maps},g.flags);
+});
+const FIRST_DAILY=LEVELS.length;
+LEVELS.push(...DAILY);
+NUDGE.dag="Bekijk het bord goed. Welke stappen komen terug, en welke blokken heb je?";
+function streak(){
+  const days=new Set(Object.keys(progress).filter(k=>k.startsWith("daily-")).map(k=>k.slice(6,16)));
+  const d=new Date(TODAY+"T12:00:00");if(!days.has(ymd(d)))d.setDate(d.getDate()-1);
+  let n=0;while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+let progress={};
+try{progress=JSON.parse(localStorage.getItem("bliep-v1")||"{}")||{}}catch(e){progress={}}
+const save=()=>{try{localStorage.setItem("bliep-v1",JSON.stringify(progress))}catch(e){}};
+
+let exampleIdx=0,mode="level",li=0,target=null,uid=1,running=false,runId=0,fast=false,soundOn=true,hintStep=0;
+let maps=[],bi=0,status=[];
+const programs={draw:[]},fns={draw:[]};
+LEVELS.forEach((_,i)=>{programs[i]=[];fns[i]=[]});
+const firstRegularOpen=()=>{const i=LEVELS.findIndex(L=>!L.daily&&!progress[L.id]);return i<0?FIRST_DAILY-1:i};
+li=firstRegularOpen();
+
+const cur=()=>mode==="draw"?programs.draw:programs[li];
+const curFn=()=>mode==="draw"?fns.draw:fns[li];
+const level=()=>LEVELS[li];
+const rel=()=>mode==="level"&&!!level().turn;
+const hasFn=()=>mode==="draw"||!!level().func;
+const unlocked=i=>i===0||!!LEVELS[i].daily||!!progress[LEVELS[i-1].id]||!!progress[LEVELS[i].id];
+
+/* ---------- geluid ---------- */
+let actx=null;
+function beep(f,d=.08,type="square",vol=.04,delay=0){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.03);
+  }catch(e){}
+}
+
+/* ---------- wereld ---------- */
+let world;
+function parse(rows){
+  const H=rows.length,W=rows[0].length,rocks=new Set(),stars=[],doors=new Map(),keyItems=new Map();let start=[0,0],goal=null;
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{
+    const k=x+","+y;
+    if(c==="R")start=[x,y];else if(c==="B")goal=[x,y];else if(c==="*")stars.push(k);else if(c==="#")rocks.add(k);
+    else if(c==="a"||c==="c")keyItems.set(k,c);else if(c==="A"||c==="C")doors.set(k,c.toLowerCase());
+  }));
+  return{W,H,start,goal,stars,rocks,doors,keyItems};
+}
+function resetWorld(){
+  const base=mode==="draw"?{W:11,H:11,start:[5,5],goal:null,stars:[],rocks:new Set(),doors:new Map(),keyItems:new Map()}:parse(maps[bi]);
+  const d=DIR_ORDER.indexOf(mode==="level"&&level().face||"right");
+  world=Object.assign(base,{x:base.start[0],y:base.start[1],rx:base.start[0],ry:base.start[1],dir:d,face:DIRS[DIR_ORDER[d]],
+    got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0});
+  sizeBoard();renderHud();
+}
+function usesVar(){const s=JSON.stringify([cur(),curFn()]);return s.includes('"var"')||s.includes("setvar")||s.includes("incvar")}
+function renderHud(){
+  const el=$("#hud");if(!world)return;
+  const L=mode==="level"?level():null,parts=[];
+  if(world.hasKeys){
+    const held=["a","c"].flatMap(k=>Array(world.keys[k]).fill(k));
+    parts.push(`<span>Sleutels: ${held.length?held.map(keySVG).join(""):"geen"}</span>`);
+  }
+  if(L&&L.src&&L.src.includes("stars"))parts.push(`<span>★ sterren: ${world.got.size}</span>`);
+  if((L&&L.vars)||(mode==="draw"&&usesVar()))parts.push(`<span>Teller: ${world.v}</span>`);
+  el.hidden=!parts.length;el.innerHTML=parts.join("");
+}
+function resolveDir(dir){
+  if(dir==="fwd")return DIR_ORDER[world.dir];
+  if(dir==="lhand")return DIR_ORDER[(world.dir+3)%4];
+  if(dir==="rhand")return DIR_ORDER[(world.dir+1)%4];
+  return dir;
+}
+function free(dir){
+  const[dx,dy]=DIRS[resolveDir(dir)],nx=world.x+dx,ny=world.y+dy;
+  if(nx<0||ny<0||nx>=world.W||ny>=world.H)return false;
+  const k=nx+","+ny;if(world.rocks.has(k))return false;
+  const door=world.doors.get(k);return !door||world.keys[door]>0;
+}
+const atGoal=()=>!!world.goal&&world.x===world.goal[0]&&world.y===world.goal[1];
+const isWin=()=>atGoal()&&world.got.size===world.stars.length;
+
+/* ---------- bord tekenen ---------- */
+const cv=$("#board"),ctx=cv.getContext("2d");let cell=60,dpr=1;
+function sizeBoard(){
+  if(!world)return;
+  const wrapW=$("#boardWrap").clientWidth||480;
+  const maxH=Math.min(window.innerHeight*.62,520);
+  cell=Math.max(24,Math.floor(Math.min(wrapW/world.W,maxH/world.H,96)));
+  dpr=window.devicePixelRatio||1;
+  cv.width=world.W*cell*dpr;cv.height=world.H*cell*dpr;
+  cv.style.width=world.W*cell+"px";cv.style.height=world.H*cell+"px";
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function starPath(cx,cy,r,rot){ctx.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,rad=i%2?r*.45:r;ctx.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad)}ctx.closePath()}
+function drawRobot(cx,cy,s,t){
+  const w=s*.74,h=s*.6,f=world.face;
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(cx,cy+h*.62,w*.44,s*.06,0,0,Math.PI*2);ctx.fill();
+  if(rel()){
+    const tx=cx+f[0]*(w*.5+s*.2),ty=cy+f[1]*(h*.5+s*.2),bx=cx+f[0]*(w*.5+s*.02),by=cy+f[1]*(h*.5+s*.02),px=-f[1]*s*.13,py=f[0]*s*.13;
+    ctx.fillStyle="#ffc93c";ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.035);ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(bx+px,by+py);ctx.lineTo(bx-px,by-py);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.045);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(cx,cy-h/2);ctx.lineTo(cx,cy-h/2-s*.15);ctx.stroke();
+  const bob=Math.sin(t/260)*s*.02;
+  ctx.fillStyle=mode==="draw"?COLORS[world.color]:"#ff6b57";ctx.beginPath();ctx.arc(cx,cy-h/2-s*.19+bob,s*.075,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#1d2b3a";rr(cx-w*.42,cy+h*.38,w*.26,s*.1,s*.04);ctx.fill();rr(cx+w*.16,cy+h*.38,w*.26,s*.1,s*.04);ctx.fill();
+  ctx.fillStyle="#f2f5f7";rr(cx-w/2,cy-h/2,w,h,s*.15);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#173a4a";rr(cx-w*.36,cy-h*.33,w*.72,h*.56,s*.09);ctx.fill();
+  const ex=f[0]*s*.055,ey=f[1]*s*.04,blink=(t%3600)<130;
+  ctx.fillStyle="#ffc93c";ctx.strokeStyle="#ffc93c";
+  for(const sx of[-1,1]){
+    const px=cx+sx*w*.15+ex,py=cy-h*.1+ey;
+    if(blink||world.sad>0){ctx.lineWidth=Math.max(2,s*.035);ctx.beginPath();ctx.moveTo(px-s*.05,py);ctx.lineTo(px+s*.05,py);ctx.stroke()}
+    else{ctx.beginPath();ctx.arc(px,py,s*.06,0,Math.PI*2);ctx.fill()}
+  }
+  ctx.lineWidth=Math.max(1.5,s*.03);ctx.beginPath();
+  if(world.sad>0)ctx.arc(cx+ex,cy+h*.16+ey,s*.06,Math.PI*1.15,Math.PI*1.85);
+  else ctx.arc(cx+ex,cy+h*.04+ey,s*.07,Math.PI*.2,Math.PI*.8);
+  ctx.stroke();
+  ctx.fillStyle="rgba(255,107,87,.55)";
+  ctx.beginPath();ctx.arc(cx-w*.33,cy+h*.12,s*.035,0,Math.PI*2);ctx.arc(cx+w*.33,cy+h*.12,s*.035,0,Math.PI*2);ctx.fill();
+}
+function draw(t){
+  if(!world)return;
+  const c=cell,W=world.W,H=world.H;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W*c,H*c);
+  if(mode==="level"){
+    ctx.fillStyle="#1b5f5b";rr(0,0,W*c,H*c,16);ctx.fill();
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ctx.fillStyle=(x+y)%2?"#2a8079":"#237570";rr(x*c+2,y*c+2,c-4,c-4,c*.16);ctx.fill()}
+  }else{
+    ctx.fillStyle="#fffdf6";rr(0,0,W*c,H*c,16);ctx.fill();
+    ctx.fillStyle="#d9d3c3";
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ctx.beginPath();ctx.arc(x*c+c/2,y*c+c/2,Math.max(1.5,c*.04),0,Math.PI*2);ctx.fill()}
+  }
+  const k=.2;world.rx+=(world.x-world.rx)*k;world.ry+=(world.y-world.ry)*k;
+  if(world.trail.length){
+    ctx.lineCap="round";ctx.lineWidth=c*.24;
+    world.trail.forEach((s,i)=>{
+      const last=i===world.trail.length-1;
+      ctx.strokeStyle=s.c;ctx.beginPath();ctx.moveTo(s.x1*c+c/2,s.y1*c+c/2);
+      ctx.lineTo((last?world.rx:s.x2)*c+c/2,(last?world.ry:s.y2)*c+c/2);ctx.stroke();
+    });
+  }
+  if(world.goal){
+    const[gx,gy]=world.goal,cx=gx*c+c/2,cy=gy*c+c/2,pulse=1+Math.sin(t/300)*.08;
+    ctx.fillStyle="rgba(255,201,60,.28)";ctx.beginPath();ctx.arc(cx,cy,c*.42*pulse,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);
+    ctx.fillStyle="#1d2b3a";rr(cx-c*.08,cy-c*.34,c*.16,c*.08,c*.02);ctx.fill();
+    ctx.fillStyle="#2bb673";rr(cx-c*.2,cy-c*.28,c*.4,c*.56,c*.07);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.beginPath();
+    ctx.moveTo(cx+c*.04,cy-c*.2);ctx.lineTo(cx-c*.1,cy+c*.03);ctx.lineTo(cx,cy+c*.03);ctx.lineTo(cx-c*.04,cy+c*.2);ctx.lineTo(cx+c*.1,cy-c*.04);ctx.lineTo(cx,cy-c*.04);ctx.closePath();ctx.fill();
+  }
+  world.stars.forEach(k2=>{
+    if(world.got.has(k2))return;
+    const[x,y]=k2.split(",").map(Number);
+    starPath(x*c+c/2,y*c+c/2,c*.3,Math.sin(t/700+x+y)*.25);
+    ctx.fillStyle="#ffc93c";ctx.fill();ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);ctx.lineJoin="round";ctx.stroke();
+  });
+  world.doors.forEach((col,k2)=>{
+    const[x,y]=k2.split(",").map(Number),X=x*c,Y=y*c;
+    ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);
+    ctx.fillStyle=KEYCOL[col].door;rr(X+c*.14,Y+c*.08,c*.72,c*.84,c*.14);ctx.fill();ctx.stroke();
+    ctx.strokeStyle="rgba(29,43,58,.35)";ctx.lineWidth=Math.max(1,c*.025);
+    ctx.beginPath();ctx.moveTo(X+c*.38,Y+c*.14);ctx.lineTo(X+c*.38,Y+c*.88);ctx.moveTo(X+c*.62,Y+c*.14);ctx.lineTo(X+c*.62,Y+c*.88);ctx.stroke();
+    ctx.fillStyle="#1d2b3a";ctx.beginPath();ctx.arc(X+c*.5,Y+c*.46,c*.07,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(X+c*.46,Y+c*.48);ctx.lineTo(X+c*.54,Y+c*.48);ctx.lineTo(X+c*.57,Y+c*.64);ctx.lineTo(X+c*.43,Y+c*.64);ctx.closePath();ctx.fill();
+  });
+  world.keyItems.forEach((col,k2)=>{
+    const[x,y]=k2.split(",").map(Number),cx=x*c+c/2,cy=y*c+c/2+Math.sin(t/400+x)*c*.03;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(-.5);
+    ctx.fillStyle=KEYCOL[col].key;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(-c*.04,-c*.05);ctx.lineTo(c*.3,-c*.05);ctx.lineTo(c*.3,c*.05);ctx.lineTo(c*.24,c*.05);ctx.lineTo(c*.24,c*.13);ctx.lineTo(c*.16,c*.13);ctx.lineTo(c*.16,c*.05);ctx.lineTo(-c*.04,c*.05);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(-c*.14,0,c*.13,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#1d2b3a";ctx.beginPath();ctx.arc(-c*.14,0,c*.045,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+  world.rocks.forEach(k2=>{
+    const[x,y]=k2.split(",").map(Number),cx=x*c+c/2,cy=y*c+c/2;
+    ctx.fillStyle="#7d8a96";ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);
+    ctx.beginPath();ctx.moveTo(cx-c*.36,cy+c*.26);ctx.lineTo(cx-c*.3,cy-c*.08);ctx.lineTo(cx-c*.1,cy-c*.3);ctx.lineTo(cx+c*.18,cy-c*.26);ctx.lineTo(cx+c*.36,cy-c*.02);ctx.lineTo(cx+c*.34,cy+c*.26);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#a7b3bd";ctx.beginPath();ctx.moveTo(cx-c*.22,cy-c*.06);ctx.lineTo(cx-c*.08,cy-c*.2);ctx.lineTo(cx+c*.08,cy-c*.17);ctx.lineTo(cx-c*.04,cy-c*.04);ctx.closePath();ctx.fill();
+  });
+  let ox=0,oy=0;
+  if(world.bump>0){const b=Math.sin(world.bump*Math.PI)*c*.28;ox=world.bdir[0]*b;oy=world.bdir[1]*b;world.bump=Math.max(0,world.bump-.07)}
+  if(world.jump>0){oy-=Math.abs(Math.sin(world.jump*Math.PI*3))*c*.22;world.jump=Math.max(0,world.jump-.012)}
+  if(world.sad>0)world.sad=Math.max(0,world.sad-.006);
+  drawRobot(world.rx*c+c/2+ox,world.ry*c+c/2+oy,c*(mode==="draw"?.86:rel()?.74:.9),t);
+}
+
+/* ---------- confetti ---------- */
+const cf=$("#confetti"),cfx=cf.getContext("2d");let bits=[];
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  cf.width=innerWidth;cf.height=innerHeight;
+  for(let i=0;i<160;i++)bits.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,
+    r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,c:COLORS[i%COLORS.length],s:6+Math.random()*6,life:1});
+}
+function drawConfetti(){
+  if(!bits.length)return;
+  cfx.clearRect(0,0,cf.width,cf.height);
+  bits.forEach(b=>{b.vy+=.35;b.vx*=.99;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;b.life-=.006;
+    cfx.save();cfx.translate(b.x,b.y);cfx.rotate(b.r);cfx.globalAlpha=Math.max(0,b.life);cfx.fillStyle=b.c;cfx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cfx.restore()});
+  bits=bits.filter(b=>b.life>0&&b.y<cf.height+40);
+  if(!bits.length)cfx.clearRect(0,0,cf.width,cf.height);
+}
+function frame(t){draw(t);drawConfetti();requestAnimationFrame(frame)}
+
+/* ---------- programma ---------- */
+function count(nodes){return nodes.reduce((a,n)=>a+1+(n.body?count(n.body):0)+(n.els?count(n.els):0),0)}
+const total=()=>count(cur())+(hasFn()?count(curFn()):0);
+function find(nodes,id){
+  for(let i=0;i<nodes.length;i++){
+    const n=nodes[i];if(n.id===id)return{node:n,list:nodes,i};
+    for(const key of["body","els"])if(n[key]){const r=find(n[key],id);if(r)return r}
+  }
+  return null;
+}
+const findAny=id=>find(cur(),id)||find(curFn(),id);
+function getList(t){
+  if(t===null||t==="")return cur();
+  if(t==="fn")return curFn();
+  const r=findAny(parseInt(t,10));
+  if(!r){target=null;return cur()}
+  return t.endsWith("e")?r.node.els:r.node.body;
+}
+const inFn=t=>t==="fn"||(t!==null&&t!==""&&!!find(curFn(),parseInt(t,10)));
+const hasFunc=n=>n.type==="func"||(n.body||[]).some(hasFunc)||(n.els||[]).some(hasFunc);
+function validTarget(){if(target!==null&&target!=="fn"&&!findAny(parseInt(target,10)))target=null}
+function edited(){runId++;if(!running){status=[];renderBoards();resetWorld()}renderProgram()}
+function lastColor(nodes){let c=-1;(function w(ns){ns.forEach(n=>{if(n.type==="color")c=n.c;if(n.body)w(n.body);if(n.els)w(n.els)})})(nodes);return c}
+function makeNode(type){
+  const node={id:uid++,type};
+  if(type==="loop"){node.n=3;node.body=[]}
+  if(type==="until")node.body=[];
+  if(type==="if"||type==="whileB"){node.dir=rel()?"fwd":"right";node.body=[];if(type==="if")node.els=[]}
+  if(type==="loop")node.src="num";
+  if(type==="setvar")node.v=1;
+  if(type==="color")node.c=(Math.max(lastColor(cur()),lastColor(curFn()))+1)%COLORS.length;
+  return node;
+}
+function noSelfFunc(){say("Een toverblok kan zichzelf niet gebruiken. Zet het in ‘Mijn programma’.","bad");beep(180,.15,"sawtooth")}
+function addBlock(type,key=target,index=null){
+  if(running)return;
+  if(type==="func"&&inFn(key)){noSelfFunc();return}
+  const node=makeNode(type),list=getList(key);
+  if(index===null)list.push(node);else list.splice(index,0,node);
+  if(CONTAINERS.includes(type))target=String(node.id);
+  beep(CONTAINERS.includes(type)?440:660,.05,"triangle",.05);
+  edited();
+}
+function paletteTypes(){
+  if(mode==="draw")return["up","down","left","right","loop","color","func","setvar","incvar"];
+  const L=level(),t=L.turn?["fwd","turnL","turnR"]:["up","down","left","right"];
+  if(L.loop)t.push("loop");if(L.func)t.push("func");if(L.until)t.push("until");if(L.whileB)t.push("whileB");if(L.cond)t.push("if");
+  if(L.vars)t.push("setvar","incvar");
+  return t;
+}
+const srcOptions=()=>mode==="draw"?["num","var"]:["num",...(level().src||[])];
+function renderPalette(){
+  $("#palette").innerHTML=paletteTypes().map(t=>`<button class="blk t-${t}" data-type="${t}">${ICON[t]}${LABEL[t]}</button>`).join("");
+}
+function bodyHTML(list,key,emptyText){
+  return `<div class="loop-body${target===key?" active":""}" data-target="${key}">${list.map(nodeHTML).join("")||`<div class="empty">${target===key?"Kies nu een blok!":emptyText}</div>`}</div>`;
+}
+function nodeHTML(n){
+  const x=`<button class="x" data-act="del" data-id="${n.id}" aria-label="Verwijder">×</button>`;
+  if(n.type==="loop"){
+    const src=n.src||"num",opts=srcOptions();
+    const amount=src==="num"?`<button class="step" data-act="minus" data-id="${n.id}" aria-label="Minder keer">−</button><span class="num">${n.n}</span>
+      <button class="step" data-act="plus" data-id="${n.id}" aria-label="Meer keer">+</button>`
+      :`<span class="badge">${src==="stars"?"★ sterren":"teller"}</span>`;
+    const sw=opts.length>1?`<button class="step" data-act="src" data-id="${n.id}" title="Wissel tussen getal, sterren en teller" aria-label="Wissel getal">⇄</button>`:"";
+    return `<div class="loop" data-id="${n.id}"><div class="loop-head">${ICON.loop}herhaal ${amount}${sw}keer${x}</div>
+      ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
+  }
+  if(n.type==="whileB")return `<div class="loop k-while" data-id="${n.id}"><div class="loop-head">${ICON.whileB}zolang
+      <button class="dirbtn" data-act="dir" data-id="${n.id}" title="Klik voor een andere richting">${ICON[n.dir]}${LABEL[n.dir]}</button>vrij is${x}</div>
+      ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
+  if(n.type==="setvar")return `<div class="chip t-setvar" data-id="${n.id}">${ICON.setvar}zet teller op
+      <button class="step" data-act="minus" data-id="${n.id}" aria-label="Lager">−</button><span class="num">${n.v}</span>
+      <button class="step" data-act="plus" data-id="${n.id}" aria-label="Hoger">+</button>${x}</div>`;
+  if(n.type==="until")return `<div class="loop k-until" data-id="${n.id}"><div class="loop-head">${ICON.until}herhaal tot de batterij${x}</div>
+      ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
+  if(n.type==="if")return `<div class="loop k-if" data-id="${n.id}"><div class="loop-head">${ICON.if}als
+      <button class="dirbtn" data-act="dir" data-id="${n.id}" title="Klik voor een andere richting">${ICON[n.dir]}${LABEL[n.dir]}</button>vrij is${x}</div>
+      ${bodyHTML(n.body,String(n.id),"Wat doet Bliep dan? Klik hier.")}
+      <div class="else-label">anders</div>
+      ${bodyHTML(n.els,n.id+"e","Wat doet Bliep anders? Klik hier.")}</div>`;
+  if(n.type==="color"){
+    const light=n.c===1?" light":"";
+    return `<div class="chip t-color${light}" data-id="${n.id}" style="--c:${COLORS[n.c]}">${ICON.color}<span class="lbl" data-act="cycle" data-id="${n.id}" title="Klik voor een andere kleur">${CNAMES[n.c]}</span>${x}</div>`;
+  }
+  return `<div class="chip t-${n.type}" data-id="${n.id}">${ICON[n.type]}${LABEL[n.type]}${x}</div>`;
+}
+function renderProgram(){
+  validTarget();
+  const p=cur(),el=$("#program");
+  el.classList.toggle("active",target===null);
+  el.innerHTML=p.length?p.map(nodeHTML).join(""):`<div class="empty">Nog leeg. Klik of sleep een blok hierheen.</div>`;
+  const fw=$("#fnwrap");fw.hidden=!hasFn();
+  if(hasFn()){
+    const f=curFn(),fe=$("#fnprog");
+    fe.classList.toggle("active",target==="fn");
+    fe.innerHTML=f.length?f.map(nodeHTML).join(""):`<div class="empty">${target==="fn"?"Kies nu de blokken voor je toverblok!":"Klik hier om je toverblok te bouwen."}</div>`;
+  }
+  const n=total();
+  $("#count").textContent=`${n} ${n===1?"blok":"blokken"}`;
+}
+$("#palette").addEventListener("click",e=>{const b=e.target.closest("[data-type]");if(b)addBlock(b.dataset.type)});
+$("#progcard").addEventListener("click",e=>{
+  if(running)return;
+  const a=e.target.closest("[data-act]");
+  if(a){
+    const r=findAny(+a.dataset.id);if(!r)return;
+    const act=a.dataset.act,n=r.node;
+    if(act==="del"){r.list.splice(r.i,1);validTarget();beep(220,.06,"triangle")}
+    if(act==="plus"){if(n.type==="setvar")n.v=Math.min(10,n.v+1);else n.n=Math.min(10,n.n+1);beep(560,.04,"triangle")}
+    if(act==="minus"){if(n.type==="setvar")n.v=Math.max(0,n.v-1);else n.n=Math.max(2,n.n-1);beep(500,.04,"triangle")}
+    if(act==="src"){const o=srcOptions();n.src=o[(o.indexOf(n.src||"num")+1)%o.length];beep(650,.04,"triangle")}
+    if(act==="cycle"){n.c=(n.c+1)%COLORS.length;beep(700,.04,"triangle")}
+    if(act==="dir"){const order=REL_ORDER.includes(n.dir)?REL_ORDER:DIR_ORDER;n.dir=order[(order.indexOf(n.dir)+1)%order.length];beep(600,.04,"triangle")}
+    edited();return;
+  }
+  if(e.target.closest(".loop-head"))return;
+  const box=e.target.closest("[data-target]");if(!box)return;
+  target=box.dataset.target||null;renderProgram();
+});
+$("#undo").addEventListener("click",()=>{
+  if(running)return;
+  const list=getList(target);
+  if(list.length){list.pop();validTarget()}
+  else if(target!==null&&target!=="fn"){const r=findAny(parseInt(target,10));if(r)r.list.splice(r.i,1);target=null}
+  else return;
+  beep(220,.06,"triangle");edited();
+});
+$("#clear").addEventListener("click",()=>{
+  if(running)return;
+  cur().length=0;curFn().length=0;target=null;edited();say(mode==="draw"?"Leeg tekenblad. Wat ga je maken?":level().hint);
+});
+
+/* ---------- slepen ---------- */
+let drag=null,suppressClick=false;
+const dropline=$("#dropline");
+document.addEventListener("pointerdown",e=>{
+  if(running||(e.button!==undefined&&e.button!==0))return;
+  if(e.target.closest("[data-act],.x,.step,.dirbtn"))return;
+  let src,el;
+  const blk=e.target.closest(".blk");
+  if(blk){src={type:blk.dataset.type};el=blk}
+  else{
+    const h=e.target.closest(".chip,.loop-head");
+    if(!h||!h.closest("#progcard"))return;
+    el=h.classList.contains("chip")?h:h.parentElement;src={id:+el.dataset.id};
+  }
+  drag={src,el,x0:e.clientX,y0:e.clientY,started:false,pid:e.pointerId,drop:null};
+});
+function beginDrag(e){
+  const r=drag.el.getBoundingClientRect();
+  const g=drag.el.cloneNode(true);g.classList.add("ghost");g.classList.remove("run");
+  g.style.width=r.width+"px";
+  drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;drag.ghost=g;drag.started=true;
+  document.body.appendChild(g);
+  if(drag.src.id)drag.el.classList.add("dragging");
+  beep(500,.04,"triangle",.03);
+}
+function findDrop(x,y){
+  const under=document.elementFromPoint(x,y);
+  const box=under&&under.closest("[data-target]");
+  if(!box||!box.closest("#progcard"))return null;
+  if(drag.src.id&&drag.el.contains(box))return null;
+  const kids=[...box.children].filter(c=>c.matches(".chip,.loop")&&c!==drag.el);
+  let idx=kids.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});
+  if(idx<0)idx=kids.length;
+  const br=box.getBoundingClientRect();
+  let ly;
+  if(idx<kids.length)ly=kids[idx].getBoundingClientRect().top-4;
+  else if(kids.length)ly=kids[kids.length-1].getBoundingClientRect().bottom+1;
+  else ly=br.top+8;
+  return{box,key:box.dataset.target,index:idx,lx:br.left+8,ly,lw:Math.max(60,Math.min(br.width-16,280))};
+}
+document.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.started){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;beginDrag(e)}
+  e.preventDefault();
+  drag.ghost.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(-2deg)`;
+  document.querySelectorAll(".drop-into").forEach(b=>b.classList.remove("drop-into"));
+  const d=findDrop(e.clientX,e.clientY);drag.drop=d;
+  if(d){
+    d.box.classList.add("drop-into");dropline.hidden=false;
+    dropline.style.width=d.lw+"px";dropline.style.transform=`translate(${d.lx}px,${d.ly}px)`;
+  }else dropline.hidden=true;
+  if(e.clientY<50)scrollBy(0,-12);else if(e.clientY>innerHeight-50)scrollBy(0,12);
+},{passive:false});
+function endDrag(){
+  if(!drag)return;
+  if(drag.ghost)drag.ghost.remove();
+  drag.el.classList.remove("dragging");
+  dropline.hidden=true;
+  document.querySelectorAll(".drop-into").forEach(b=>b.classList.remove("drop-into"));
+}
+document.addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;
+  if(d.started){
+    endDrag();suppressClick=true;setTimeout(()=>{suppressClick=false},60);
+    if(d.drop){
+      const{key,index}=d.drop;
+      if(d.src.type)addBlock(d.src.type,key,index);
+      else{
+        const r=findAny(d.src.id);
+        if(r){
+          if(hasFunc(r.node)&&inFn(key))noSelfFunc();
+          else{r.list.splice(r.i,1);getList(key).splice(index,0,r.node);beep(620,.05,"triangle",.04);edited()}
+        }
+      }
+    }
+  }
+  drag=null;
+});
+document.addEventListener("pointercancel",()=>{if(drag&&drag.started)endDrag();drag=null});
+document.addEventListener("click",e=>{if(suppressClick){e.stopPropagation();e.preventDefault();suppressClick=false}},true);
+
+/* ---------- uitvoeren ---------- */
+function* exec(nodes,chain){
+  for(const n of nodes){
+    if(n.type==="loop"){
+      const times=n.src==="stars"?world.got.size:n.src==="var"?world.v:n.n;
+      if(n.src&&n.src!=="num")yield{check:true,n,chain};
+      for(let i=0;i<Math.min(times,50);i++)yield* exec(n.body,chain.concat(n.id));
+    }
+    else if(n.type==="whileB"){
+      if(!n.body.length){yield{empty:"while"};return}
+      let guard=0;
+      while(free(n.dir)){
+        yield{check:true,n,chain};
+        yield* exec(n.body,chain.concat(n.id));
+        if(++guard>MAXSTEPS){yield{forever:true};return}
+      }
+      yield{check:true,n,chain};
+    }
+    else if(n.type==="until"){
+      if(!n.body.length){yield{empty:"until"};return}
+      let guard=0;
+      while(!atGoal()){
+        yield{check:true,n,chain};
+        yield* exec(n.body,chain.concat(n.id));
+        if(++guard>MAXSTEPS){yield{forever:true};return}
+      }
+    }
+    else if(n.type==="if"){
+      yield{check:true,n,chain};
+      yield* exec(free(n.dir)?n.body:n.els,chain.concat(n.id));
+    }
+    else if(n.type==="func"){
+      if(chain.length>40)return;
+      yield* exec(curFn(),chain.concat(n.id));
+    }
+    else yield{n,chain};
+  }
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const elFor=id=>document.querySelector(`.chip[data-id="${id}"],.loop[data-id="${id}"]`);
+function mark(st){
+  document.querySelectorAll(".run").forEach(e=>e.classList.remove("run"));
+  if(!st)return;
+  [st.n.id,...st.chain].forEach(id=>{const el=elFor(id);if(el)el.classList.add("run")});
+}
+function setRunning(on){
+  running=on;const b=$("#run");b.textContent=on?"Stop":"Start";b.classList.toggle("stop",on);
+  if(!on)mark(null);
+}
+function doStep(n){
+  if(n.type==="color"){world.color=n.c;beep(880,.05,"triangle");return{ok:true}}
+  if(n.type==="setvar"||n.type==="incvar"){
+    world.v=n.type==="setvar"?n.v:world.v+1;beep(700+world.v*40,.06,"triangle");renderHud();return{ok:true,turn:true};
+  }
+  if(n.type==="turnL"||n.type==="turnR"){
+    world.dir=(world.dir+(n.type==="turnL"?3:1))%4;world.face=DIRS[DIR_ORDER[world.dir]];
+    beep(n.type==="turnL"?520:600,.05,"triangle",.035);return{ok:true,turn:true};
+  }
+  const dname=n.type==="fwd"?DIR_ORDER[world.dir]:n.type;
+  const[dx,dy]=DIRS[dname];world.face=[dx,dy];
+  const nx=world.x+dx,ny=world.y+dy;
+  if(nx<0||ny<0||nx>=world.W||ny>=world.H){world.bump=1;world.bdir=[dx,dy];world.sad=1;return{ok:false,why:"rand"}}
+  if(world.rocks.has(nx+","+ny)){world.bump=1;world.bdir=[dx,dy];world.sad=1;return{ok:false,why:"rots"}}
+  const k=nx+","+ny,door=world.doors.get(k);
+  if(door){
+    if(!world.keys[door]){world.bump=1;world.bdir=[dx,dy];world.sad=1;return{ok:false,why:"deur",col:door}}
+    world.keys[door]--;world.doors.delete(k);beep(330,.08,"square",.04);beep(660,.12,"square",.04,.08);
+  }
+  if(mode==="draw")world.trail.push({x1:world.x,y1:world.y,x2:nx,y2:ny,c:COLORS[world.color]});
+  world.rx=world.x;world.ry=world.y;world.x=nx;world.y=ny;
+  if(world.keyItems.has(k)){world.keys[world.keyItems.get(k)]++;world.keyItems.delete(k);beep(1175,.08,"square",.04);beep(1568,.12,"square",.04,.08)}
+  else if(world.stars.includes(k)&&!world.got.has(k)){world.got.add(k);beep(988,.07,"square",.04);beep(1319,.1,"square",.04,.07)}
+  else if(!door)beep(mode==="draw"?300+world.color*60:392,.04,"triangle",.035);
+  renderHud();
+  return{ok:true};
+}
+async function runBoard(my){
+  let moves=0,steps=0;
+  for(const st of exec(cur(),[])){
+    if(my!==runId)return"abort";
+    if(st.empty)return{msg:st.empty==="while"?"Je ‘zolang’-blok is nog leeg. Klik erin en kies een blok.":"Je ‘herhaal tot’-blok is nog leeg. Klik erin en kies een blok."};
+    if(st.forever||++steps>MAXSTEPS*2)return{msg:"Bliep blijft maar doorgaan en komt nooit bij de batterij. Kijk nog eens naar je herhaal-blok."};
+    mark(st);
+    if(st.check){await sleep(fast?80:200);continue}
+    moves++;
+    const r=doStep(st.n);
+    await sleep(r.turn?(fast?120:300):(fast?170:420));
+    if(my!==runId)return"abort";
+    if(!r.ok){beep(140,.25,"sawtooth",.05);if(r.why==="deur")return{msg:`De ${KEYCOL[r.col].name} deur zit op slot. Pak eerst een ${KEYCOL[r.col].name} sleutel!`};return{msg:r.why==="rots"?"Bonk! Bliep botst tegen een rots. Het blok met het gele randje liet zien waar het misging.":"Oeps! Daar is de rand van het bord. Bliep kan daar niet verder."}}
+    if(moves>=MAXSTEPS)return{msg:"Dat zijn heel veel stappen! Bliep stopt na "+MAXSTEPS+" stappen."};
+    if(mode==="level"&&isWin())return"win";
+  }
+  if(mode==="draw")return moves?"win":{msg:"Er gebeurde niets. Is een blok nog leeg?"};
+  if(!moves)return{msg:"Er gebeurde niets. Is je toverblok of herhaal-blok nog leeg?"};
+  const left=world.stars.length-world.got.size;
+  world.sad=1;beep(200,.2,"triangle");
+  return{msg:left?`Bliep heeft nog niet alle sterren. Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`:"Bliep is nog niet bij de batterij. Nog even proberen!"};
+}
+async function run(){
+  if(running){runId++;setRunning(false);say("Gestopt. Pas je programma aan en probeer opnieuw.");return}
+  if(!cur().length){say("Je programma is nog leeg. Klik of sleep eerst een paar blokken!","bad");return}
+  if(mode==="level"&&level().gen){maps=level().gen();bi=0}
+  status=[];target=null;renderProgram();
+  const my=++runId;setRunning(true);
+  const n=mode==="draw"?1:maps.length;
+  for(let b=0;b<n;b++){
+    if(mode==="level"){bi=b;renderBoards()}
+    resetWorld();
+    say(mode==="draw"?"Bliep tekent…":n>1?`Bord ${b+1} van ${n}…`:"Bliep rijdt…");
+    await sleep(280);
+    if(my!==runId)return;
+    const res=await runBoard(my);
+    if(res==="abort")return;
+    if(res!=="win"){
+      setRunning(false);
+      if(mode==="level"){status[b]="fail";renderBoards()}
+      say((n>1?`Bord ${b+1}: `:"")+res.msg,"bad");
+      return;
+    }
+    if(mode==="level"){status[b]="ok";renderBoards()}
+    if(b<n-1){beep(784,.08,"triangle");beep(988,.1,"triangle",.04,.08);say(`Bord ${b+1} gelukt! Op naar het volgende.`,"good");await sleep(900);if(my!==runId)return}
+  }
+  setRunning(false);
+  if(mode==="draw"){say("Klaar! Mooi gemaakt. Verander iets en kijk wat er gebeurt.","good");beep(660,.08,"triangle");beep(880,.12,"triangle",.04,.09);return}
+  win();
+}
+function starSVG(on){return `<svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z" fill="${on?"#ffc93c":"#e6ece9"}" stroke="#1d2b3a" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+function scoreFor(L,n){return n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1}
+function win(){
+  const L=level(),n=total(),score=scoreFor(L,n);
+  progress[L.id]=Math.max(progress[L.id]||0,score);save();renderLevels();
+  world.jump=1;confetti();
+  [523,659,784,1047].forEach((f,i)=>beep(f,.14,"square",.04,i*.11));
+  say(maps.length>1?"Joepie! Je programma werkt op alle borden!":"Joepie! Bliep heeft weer stroom!","good");
+  $("#winStars").innerHTML=[0,1,2].map(i=>starSVG(i<score)).join("");
+  const better=$("#winBetter");
+  if(n<L.best){$("#winText").textContent=`Wauw, met maar ${n} blokken! Dat is nog korter dan de oplossing van Bliep.`;better.hidden=true}
+  else if(n===L.best){$("#winText").textContent=`Perfect! Met ${n} blokken. Korter kan het niet.`;better.hidden=true}
+  else{
+    $("#winText").textContent=`Gelukt met ${n} blokken! Het kan ook met ${L.best} blokken. Zo krijg je 3 sterren.`;
+    better.hidden=false;better.textContent="Zo kan het korter: "+L.howto;
+  }
+  const nextL=LEVELS[li+1];
+  if(L.daily){
+    const open=DAILY.find(d=>!progress[d.id]);
+    $("#next").textContent=open?`Naar ${DIFF[open.daily].toLowerCase()}`:"Terug naar het avontuur";
+    if(!open)$("#winText").textContent+=" Alle uitdagingen van vandaag gedaan! Morgen staan er 3 nieuwe klaar.";
+  }
+  else $("#next").textContent=!nextL||nextL.daily?"Naar het tekenblad":nextL.w!==L.w?`Naar wereld ${nextL.w}`:"Volgende level";
+  const my=runId;
+  setTimeout(()=>{if(my===runId&&mode==="level"){$("#win").hidden=false;$("#next").focus()}},700);
+}
+$("#run").addEventListener("click",run);
+$("#hint").addEventListener("click",()=>{
+  if(mode==="draw"){say("Probeer eens een toverblok dat een vierkantje tekent, en gebruik het een paar keer. Of druk op Voorbeeld.","hint");return}
+  const L=level();
+  if(hintStep===0){
+    const base=L.w===1&&!L.loop?"Tel de vakjes en volg de weg met je vinger.":NUDGE[L.w];
+    say(`Met ${L.best} blokken krijg je 3 sterren. ${base} Klik nog een keer op Hint als je de oplossing wilt zien.`,"hint");hintStep=1;
+  }else say("Oplossing: "+L.howto,"hint");
+});
+$("#speed").addEventListener("click",()=>{fast=!fast;$("#speed").textContent="Snelheid: "+(fast?"snel":"normaal")});
+$("#sound").addEventListener("click",()=>{soundOn=!soundOn;$("#sound").textContent="Geluid: "+(soundOn?"aan":"uit");$("#sound").setAttribute("aria-pressed",soundOn)});
+$("#again").addEventListener("click",()=>{$("#win").hidden=true;status=[];bi=0;renderBoards();resetWorld();say("Lukt het met nog minder blokken?")});
+$("#next").addEventListener("click",()=>{
+  $("#win").hidden=true;
+  if(level().daily){const j=DAILY.findIndex(d=>!progress[d.id]);goLevel(j<0?firstRegularOpen():FIRST_DAILY+j);return}
+  const nextL=LEVELS[li+1];
+  if(nextL&&!nextL.daily)goLevel(li+1);else setMode("draw");
+});
+
+/* ---------- borden, levels & modi ---------- */
+function say(text,mood){const s=$("#say");s.textContent=text;s.className="say"+(mood?" "+mood:"")}
+function renderBoards(){
+  const el=$("#boards");
+  if(mode!=="level"||maps.length<2){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<span class="lbl">Borden:</span>`+maps.map((_,i)=>{
+    const s=status[i]||"";
+    return `<button class="bt${i===bi?" cur":""}${s?" "+s:""}" data-b="${i}">Bord ${i+1}${s==="ok"?" ✓":s==="fail"?" ✗":""}</button>`;
+  }).join("")+(level().gen?`<span class="note">Bij elke Start nieuwe borden!</span>`:"");
+}
+$("#boards").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b&&!running){bi=+b.dataset.b;renderBoards();resetWorld()}});
+function renderLevels(){
+  const bar=$("#levelbar");
+  if(mode==="draw"){bar.hidden=true;return}
+  bar.hidden=false;
+  const st=streak();
+  const dailyHTML=`<div class="world"><span class="wname">Vandaag <em>${st?`reeks: ${st} ${st===1?"dag":"dagen"}`:"3 nieuwe uitdagingen"}</em></span><div class="wlv">`+
+    DAILY.map((L,j)=>{const i=FIRST_DAILY+j,s=progress[L.id]||0;
+      return `<button class="lv dly d-${L.daily}${i===li?" cur":""}" data-lv="${i}" aria-label="${DIFF[L.daily]}${s?", "+s+" sterren":""}">${DIFF[L.daily]}<small>${"★".repeat(s)}</small></button>`}).join("")+`</div></div>`;
+  bar.innerHTML=dailyHTML+Object.keys(WORLDS).map(w=>{
+    const btns=LEVELS.map((L,i)=>{
+      if(L.w!==+w)return"";
+      const s=progress[L.id]||0;
+      return `<button class="lv${i===li?" cur":""}" data-lv="${i}" ${unlocked(i)?"":"disabled"} aria-label="Level ${i+1}${s?", "+s+" sterren":""}">${i+1}<small>${"★".repeat(s)}</small></button>`;
+    }).join("");
+    return `<div class="world"><span class="wname">Wereld ${w} <em>${WORLDS[w]}</em></span><div class="wlv">${btns}</div></div>`;
+  }).join("");
+}
+$("#levelbar").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(b&&!b.disabled)goLevel(+b.dataset.lv)});
+const DRAGTIP=" Sleep blokken om ze te verplaatsen of ertussen te zetten.";
+function goLevel(i){
+  runId++;setRunning(false);li=i;target=null;hintStep=0;
+  const L=level();
+  maps=L.gen?L.gen():(L.maps||[L.map]);bi=0;status=[];
+  $("#lvTitle").textContent=L.name;
+  $("#lvMeta").innerHTML=(L.daily?`Vandaag · ${DIFF[L.daily]}`:`Wereld ${L.w} · level ${i+1}`)+` · <b>★★★</b> met ${L.best} blokken`;
+  $("#tip").textContent=(L.tip||(L.loop||L.until||L.cond||L.whileB?"Na een oranje, groen of geel blok gaan nieuwe blokken erin. Klik ergens anders om daar verder te gaan.":"Klik op een blok om het onderaan je programma te zetten."))+DRAGTIP;
+  renderLevels();renderBoards();renderPalette();resetWorld();renderProgram();say(L.hint);
+}
+function setMode(m){
+  runId++;setRunning(false);mode=m;target=null;
+  $("#tab-level").setAttribute("aria-selected",m==="level");$("#tab-draw").setAttribute("aria-selected",m==="draw");
+  $("#example").hidden=m!=="draw";
+  if(m==="level"){goLevel(li);return}
+  $("#lvTitle").textContent="Tekenblad";$("#lvMeta").textContent="Vrij spelen";
+  $("#tip").textContent="Bliep tekent een lijn waar hij rijdt. Met het roze blok kies je een andere kleur. Bouw ook eens een toverblok!"+DRAGTIP;
+  renderLevels();renderBoards();renderPalette();resetWorld();renderProgram();
+  say("Hier mag je alles! Laat Bliep een tekening maken. Weet je niet hoe? Druk op Voorbeeld.");
+}
+$("#tab-level").addEventListener("click",()=>setMode("level"));
+$("#tab-draw").addEventListener("click",()=>setMode("draw"));
+$("#example").addEventListener("click",()=>{
+  if(running)return;
+  const L=(t,n)=>({id:uid++,type:"loop",n,src:"num",body:[{id:uid++,type:t}]});
+  exampleIdx=(exampleIdx+1)%2;
+  if(exampleIdx===0){
+    const T=t=>({id:uid++,type:"loop",n:3,src:"var",body:[{id:uid++,type:t}]});
+    fns.draw.length=0;
+    programs.draw=[
+      {id:uid++,type:"setvar",v:1},
+      {id:uid++,type:"loop",n:5,src:"num",body:[
+        {id:uid++,type:"color",c:0},T("right"),T("down"),{id:uid++,type:"incvar"},
+        {id:uid++,type:"color",c:2},T("left"),T("up"),{id:uid++,type:"incvar"}
+      ]}
+    ];
+    target=null;edited();say("Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!");
+    return;
+  }
+  fns.draw.length=0;
+  fns.draw.push(L("up",2),L("right",2),L("down",2),L("left",2));
+  programs.draw=[
+    {id:uid++,type:"color",c:0},{id:uid++,type:"func"},
+    {id:uid++,type:"up"},{id:uid++,type:"left"},
+    {id:uid++,type:"color",c:2},
+    {id:uid++,type:"loop",n:2,src:"num",body:[{id:uid++,type:"func"},{id:uid++,type:"right"},{id:uid++,type:"right"},{id:uid++,type:"right"}]}
+  ];
+  target=null;edited();say("Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.");
+});
+
+addEventListener("resize",sizeBoard);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#win").hidden)$("#again").click()});
+goLevel(li);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
