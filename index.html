@@ -9,6 +9,12 @@
 <meta property="og:description" content="Leer programmeren met robot Bliep. Gratis, in het Nederlands, zonder account.">
 <meta name="theme-color" content="#e2f4ef">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bliep">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
@@ -194,6 +200,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <button class="tab" id="tab-level" role="tab" aria-selected="true">Avontuur</button>
       <button class="tab" id="tab-draw" role="tab" aria-selected="false">Tekenblad</button>
     </nav>
+    <button class="iconbtn" id="install" hidden>Installeer app</button>
     <button class="iconbtn" id="sound" aria-pressed="true">Geluid: aan</button>
   </header>
 
@@ -246,6 +253,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <div class="card"><h4>Tellen</h4><p>Een teller onthoudt een getal dat kan veranderen. Programmeurs noemen dat een variabele.</p></div>
   </section>
   <p class="parent">Tip voor ouders: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.</p>
+  <p class="parent" id="installTip">Op een iPad of telefoon? Kies in je browser &lsquo;Deel&rsquo; &rarr; &lsquo;Zet op beginscherm&rsquo;. Dan krijgt Bliep een eigen icoon en werkt hij ook zonder internet.</p>
 </div>
 
 <div class="modal" id="win" hidden>
@@ -1313,6 +1321,18 @@ $("#example").addEventListener("click",()=>{
 
 addEventListener("resize",sizeBoard);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#win").hidden)$("#again").click()});
+let installEvt=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(standalone)$("#installTip").hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("#install").hidden=false});
+$("#install").addEventListener("click",async()=>{
+  if(!installEvt)return;
+  installEvt.prompt();
+  try{await installEvt.userChoice}catch(e){}
+  installEvt=null;$("#install").hidden=true;
+});
+addEventListener("appinstalled",()=>{$("#install").hidden=true;$("#installTip").hidden=true;say("Bliep staat nu op je beginscherm. Je kunt hem ook zonder internet spelen!","good")});
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 function toggleAllOpen(){
   allOpen=!allOpen;
   try{localStorage.setItem("bliep-alles",allOpen?"1":"0")}catch(e){}
