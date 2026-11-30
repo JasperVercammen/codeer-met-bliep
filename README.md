@@ -1,24 +1,85 @@
-# Codeer met Bliep
+<p align="center">
+  <img src="icons/icon-192.png" width="112" alt="Bliep de robot">
+</p>
 
-Een gratis Nederlandstalig spel waarin kinderen leren programmeren met blokken. Stuur robot Bliep door zes werelden:
+<h1 align="center">Codeer met Bliep</h1>
 
-1. **Stappen**: volgorde en herhalen
-2. **Toverblok**: je eigen blok maken (functies)
-3. **Slimme Bliep**: herhaal tot, als … dan … anders
-4. **Draaien**: vooruit en draaien vanuit de robot
-5. **Sleutels**: sleutels en deuren, volgorde
-6. **Tellen**: zolang, sterren tellen en een teller (variabelen)
+<p align="center">
+  <strong>Leer programmeren met een robot.</strong><br>
+  Gratis, in het Nederlands, zonder account en zonder reclame.
+</p>
 
-Elke dag staan er 3 nieuwe uitdagingen klaar (makkelijk, gemiddeld, moeilijk), voor iedereen dezelfde. Er is ook een vrij tekenblad.
+<p align="center">
+  <a href="https://jaspervercammen.github.io/codeer-met-bliep/"><img src="https://img.shields.io/badge/%E2%96%B6%20Speel%20nu-online-2bb673?style=for-the-badge" alt="Speel nu"></a>
+  <img src="https://img.shields.io/badge/taal-Nederlands-ff9f1c?style=for-the-badge" alt="Nederlands">
+  <img src="https://img.shields.io/badge/werkt-offline-3d7bff?style=for-the-badge" alt="Werkt offline">
+</p>
 
-Geen account, geen tracking: voortgang blijft in de eigen browser.
+<p align="center">
+  <img src="docs/screenshot.png" width="820" alt="Het level Drie torens: Bliep beklimt torens met een toverblok en herhaal-blokken">
+</p>
 
-## Lokaal spelen
+## Hoe werkt het?
 
-Open `index.html` in een browser, of start een lokale server:
+Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
+
+Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
+
+## Zes werelden, 42 levels
+
+| Wereld | Wat je doet | Wat je leert |
+| --- | --- | --- |
+| 1. **Stappen** | Pijlen en het herhaal-blok | Volgorde en lussen |
+| 2. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
+| 3. **Slimme Bliep** | *Herhaal tot de batterij* en *als … dan … anders* | Voorwaarden, en programma's die op elk bord werken |
+| 4. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
+| 5. **Sleutels** | Eerst de sleutel, dan de deur | Volgorde en toestand |
+| 6. **Tellen** | *Zolang*, sterren tellen en een teller | Variabelen |
+
+## Elke dag 3 nieuwe uitdagingen
+
+Bovenaan staan elke dag een **makkelijke**, een **gemiddelde** en een **moeilijke** uitdaging. Ze worden gemaakt op basis van de datum, dus iedereen krijgt dezelfde. Speel je meerdere dagen na elkaar, dan groeit je **reeks**.
+
+## Nog meer
+
+- **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
+- **Hint**: de eerste klik geeft een tip, de tweede toont de oplossing.
+- **Slepen**: verplaats blokken of zet ze ertussen, ook op een tablet.
+
+## Installeren als app
+
+Bliep werkt als app op je beginscherm, ook zonder internet.
+
+- **iPad of iPhone**: open de site in Safari, tik op *Deel* en kies *Zet op beginscherm*.
+- **Android of Chrome op de computer**: klik op de knop *Installeer app* bovenaan, of kies *Installeren* in het browsermenu.
+
+## Voor ouders
+
+- **Privacy**: geen account, geen tracking, geen reclame. Voortgang wordt alleen in de eigen browser bewaard.
+- **Tip**: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.
+
+<details>
+<summary>Geheime code: alle werelden openen</summary>
+
+Tik 7 keer snel op het Bliep-logo linksboven, of typ <code>bliep</code> op het toetsenbord. Doe het nog een keer om de werelden weer op slot te doen. Sterren moet je nog altijd zelf verdienen.
+
+</details>
+
+## Zelf aan de slag
+
+Het hele spel zit in één bestand, `index.html`, zonder build-stap of afhankelijkheden. Start een lokale server in deze map:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Speel online op https://jaspervercammen.github.io/codeer-met-bliep/
+Open daarna http://localhost:8000.
+
+| Bestand | Inhoud |
+| --- | --- |
+| `index.html` | Het spel: levels, blokken, uitvoering en tekenen |
+| `sw.js` | Service worker voor offline spelen |
+| `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
+| `icons/` | App-iconen |
+
+Elke push naar `main` komt binnen een minuut online via GitHub Pages.
