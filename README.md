@@ -21,22 +21,25 @@
 
 ## Hoe werkt het?
 
-Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs zes planeten. Tik op een missie en de raket vliegt erheen.
+Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs zeven planeten. Tik op een missie en de raket vliegt erheen.
 
 Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
 
 Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
 
-## Zes planeten, 42 missies
+Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Vind jij het?
+
+## Zeven planeten, 54 missies
 
 | Planeet | Wat je doet | Wat je leert |
 | --- | --- | --- |
 | 1. **Stappen** | Pijlen en het herhaal-blok | Volgorde en lussen |
 | 2. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
 | 3. **Slimme Bliep** | *Herhaal tot de batterij* en *als … dan … anders* | Voorwaarden, en programma's die op elk bord werken |
-| 4. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
-| 5. **Sleutels** | Eerst de sleutel, dan de deur | Volgorde en toestand |
-| 6. **Tellen** | *Zolang*, sterren tellen en een teller | Variabelen |
+| 4. **Logica** | *Niet*, *en* en *of* in je regel, en zoeken naar sterren | Logisch denken |
+| 5. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
+| 6. **Sleutels** | Eerst de sleutel, dan de deur | Volgorde en toestand |
+| 7. **Tellen** | *Zolang*, sterren tellen en een teller | Variabelen |
 
 ## Elke dag 3 nieuwe uitdagingen
 

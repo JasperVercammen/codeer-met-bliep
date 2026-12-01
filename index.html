@@ -133,6 +133,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .k-if>.loop-head{background:var(--lemon);color:var(--ink)}
 .step{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;width:28px;height:26px;font-weight:800;line-height:1;padding:0}
 .dirbtn{display:inline-flex;align-items:center;gap:2px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:0 8px 0 3px;font-weight:800;height:28px}
+.sensebtn{border:2px dashed var(--ink);background:rgba(255,255,255,.85);color:var(--ink);border-radius:8px;padding:0 8px;font-weight:800;height:28px}
+.joinbtn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:0 10px;font-weight:800;height:26px;text-transform:uppercase;font-size:.8rem;letter-spacing:.04em}
+.joinbtn.add{background:transparent;color:inherit;border-style:dashed;text-transform:none;letter-spacing:0;opacity:.8}
 .num{font-family:var(--display);font-size:1.25rem;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
 .loop-body{margin:6px 6px 6px 18px;padding:8px;border:2px dashed #f3c48a;border-radius:10px;display:flex;flex-direction:column;gap:6px;min-height:44px;cursor:pointer}
 .k-until>.loop-body{border-color:#93d6ca}
@@ -395,6 +398,36 @@ function rockRows(rand=Math.random){
   }
   return out;
 }
+function dropBoards(rand,{mark="star",edge=true,single=false,endRight=false,endDown=false,extra=0}={}){
+  const rnd=n=>Math.floor(rand()*n),out=[];
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+  for(let k=0;k<3;k++){
+    const W=5+rnd(3),H=4+rnd(2),g=[...Array(H)].map(()=>Array(W).fill("."));
+    let moves;
+    if(single){
+      const gaps=shuffle([...Array(endRight?W-1:W).keys()]).slice(0,H-1);
+      moves=[];for(let i=0;i<W;i++){if(gaps.includes(i))moves.push("d");if(i<W-1)moves.push("r")}
+    }else do moves=shuffle([...Array(W-1).fill("r"),...Array(H-1).fill("d")]);
+    while(endRight&&moves[moves.length-1]==="d"||endDown&&moves[moves.length-1]==="r");
+    let x=0,y=0,marks=0;const path=new Set(["0,0"]);
+    for(const m of moves){
+      if(m==="d"){
+        const t=mark==="mix"?(rand()<.5?"rock":"star"):mark;
+        if(x<W-1||!edge){if(t==="rock"&&x<W-1)g[y][x+1]="#";else if(!(x===W-1&&y+1===H-1))g[y+1][x]="*";marks++}
+        y++;
+      }else x++;
+      path.add(x+","+y);
+    }
+    if(marks<2){k--;continue}
+    for(let t=0,placed=0;t<80&&placed<extra;t++){
+      const rx=rnd(W),ry=rnd(H);
+      if(!path.has(rx+","+ry)&&g[ry][rx]==="."){g[ry][rx]="#";placed++}
+    }
+    g[0][0]="R";g[H-1][W-1]="B";
+    out.push(g.map(r=>r.join("")));
+  }
+  return out;
+}
 const S3MAPS=[["R..#..","......","......",".....B"],["R.....","......","......",".....B"],["R#....","..#...","...#..","....#.",".....B"]];
 
 function starRow(k){
@@ -408,14 +441,15 @@ function starCol(k){
   return g.map(r=>r.join(""));
 }
 
-const WORLDS={1:"Stappen",2:"Toverblok",3:"Slimme Bliep",4:"Draaien",5:"Sleutels",6:"Tellen"};
+const WORLDS={1:"Stappen",2:"Toverblok",3:"Slimme Bliep",4:"Logica",5:"Draaien",6:"Sleutels",7:"Tellen"};
 const NUDGE={
   1:"Tel de vakjes. Komt iets steeds terug? Gebruik dan een herhaal-blok.",
   2:"Welke stappen komen steeds terug? Die horen in je toverblok.",
   3:"Bedenk een regel die op elk bord werkt: wat doet Bliep als de weg vrij is, en wat als hij dicht is?",
-  4:"Doe alsof jij Bliep bent. Waar kijk je naartoe? Waar is jouw links en rechts?",
-  5:"Welke sleutel heb je eerst nodig? Pak hem voordat je bij de deur bent.",
-  6:"Laat Bliep tellen! Kan de teller of het aantal sterren onthouden hoe vaak iets moet?"};
+  4:"Zeg je regel hardop. Wanneer moet Bliep die kant op? Gebruik ‘niet’, ‘en’ of ‘of’ om het korter te zeggen.",
+  5:"Doe alsof jij Bliep bent. Waar kijk je naartoe? Waar is jouw links en rechts?",
+  6:"Welke sleutel heb je eerst nodig? Pak hem voordat je bij de deur bent.",
+  7:"Laat Bliep tellen! Kan de teller of het aantal sterren onthouden hoe vaak iets moet?"};
 const LEVELS=[
   {id:"0",w:1,name:"Eerste stapjes",best:3,hint:"Bliep heeft honger naar stroom! Klik 3 keer op de pijl ‘rechts’ en druk dan op Start.",
    howto:"Drie keer rechts.",map:[".....","R..B.","....."]},
@@ -425,6 +459,9 @@ const LEVELS=[
    howto:"Vier keer rechts en dan twee keer omlaag.",map:["R....",".....","....B"]},
   {id:"3",w:1,name:"Rotsen!",best:6,hint:"Pas op: Bliep kan niet door rotsen rijden. Zoek een weg eromheen.",
    howto:"Eerst twee keer omlaag, dan vier keer rechts.",map:["R.#..","..#..","....B"]},
+  {id:"bug1",w:1,name:"Verkeerde pijl",best:6,start:["right","right","down","up","right","right"],
+   hint:"Speurneus! Dit programma heeft één foutje. Druk op Start en kijk waar Bliep misloopt. Kun jij het repareren?",
+   howto:"Het vierde blok moet omlaag zijn: rechts, rechts, omlaag, omlaag, rechts, rechts.",map:["R..#.","...#.","....B"]},
   {id:"4",w:1,name:"Sterren sparen",best:6,hint:"Pak onderweg alle sterren. Pas daarna telt de batterij.",
    howto:"Vier keer rechts en dan twee keer omlaag. Zo pak je de sterren onderweg.",map:["R.*..","....*","....B"]},
   {id:"5",w:1,name:"Het doolhof",best:12,hint:"Een echt doolhof. Volg met je vinger de weg en klik dan de pijlen.",
@@ -478,6 +515,9 @@ const LEVELS=[
   {id:"glij",w:3,name:"Glijbaan",best:4,until:true,cond:true,
    hint:"Nu wil Bliep vooral naar beneden glijden. Pas je regel aan!",
    howto:"Herhaal tot de batterij. Daarin: als omlaag vrij is: omlaag, anders: rechts.",maps:S3MAPS.map(transpose)},
+  {id:"bug3",w:3,name:"Omgedraaid",best:4,until:true,cond:true,start:[{until:[{if:"right",then:["down"],else:["right"]}]}],
+   hint:"Speurneus! De regel klopt bijna. Kijk wat Bliep doet als de weg vrij is, en wat anders.",
+   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag.",maps:S3MAPS},
   {id:"omhoog",w:3,name:"Omhoog!",best:4,until:true,cond:true,
    hint:"Bliep begint onderaan en de batterij staat bovenaan.",
    howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omhoog.",maps:S3MAPS.map(flipV)},
@@ -496,68 +536,110 @@ const LEVELS=[
    hint:"Bij elke Start maakt de computer nieuwe borden. Werkt jouw programma op borden die je nog nooit zag?",
    howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag."},
 
-  {id:"d1",w:4,name:"Kijk goed!",best:6,turn:true,face:"right",
+  {id:"l1",w:4,name:"Niet vrij",best:4,until:true,cond:true,logic:true,
+   hint:"Nieuw: ‘niet’! Klik in het als-blok op ‘vrij is’ en het wordt ‘niet vrij is’. Bliep gaat altijd naar rechts. Alleen als dat niet kan, eerst omlaag.",
+   tip:"Een als-blok mag een leeg ‘anders’ hebben. Dan doet Bliep daar gewoon niets.",
+   howto:"Herhaal tot de batterij: als rechts niet vrij is: omlaag. Daarna rechts.",
+   maps:dropBoards(mulberry32(41),{mark:"rock",single:true,endRight:true})},
+  {id:"l2",w:4,name:"Zijstapje",best:4,until:true,cond:true,logic:true,
+   hint:"Nu glijdt Bliep naar beneden. Alleen als hij niet verder kan, stapt hij opzij.",
+   howto:"Herhaal tot de batterij: als omlaag niet vrij is: rechts. Daarna omlaag.",
+   maps:dropBoards(mulberry32(42),{mark:"rock",single:true,endRight:true}).map(transpose)},
+  {id:"l3",w:4,name:"Sterrenspoor",best:4,until:true,cond:true,logic:true,star:true,
+   hint:"Geen rotsen! Volg de sterren. Klik op ‘vrij is’ tot er ‘een ster ligt’ staat.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt: omlaag, anders: rechts.",
+   maps:dropBoards(mulberry32(43),{mark:"star",endRight:true})},
+  {id:"l4",w:4,name:"Ster of muur",best:4,until:true,cond:true,logic:true,star:true,
+   hint:"Bliep gaat omlaag als er een ster ligt. Maar aan de rand moet hij ook omlaag! Klik op ‘+ en/of’ om twee dingen te checken.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt of rechts niet vrij is: omlaag, anders: rechts.",
+   maps:dropBoards(mulberry32(44),{mark:"star",endDown:true})},
+  {id:"l5",w:4,name:"En of of?",best:4,until:true,cond:true,logic:true,star:true,
+   start:[{until:[{if:"down",s:"star",join:"en",c2:{dir:"right",s:"nfree"},then:["down"],else:["right"]}]}],
+   hint:"Speurneus! Eén woordje in de regel klopt niet. Moeten allebei waar zijn, of is één genoeg?",
+   howto:"Verander ‘en’ in ‘of’: als omlaag een ster ligt of rechts niet vrij is: omlaag, anders: rechts.",
+   maps:dropBoards(mulberry32(45),{mark:"star",endDown:true})},
+  {id:"l6",w:4,name:"Andersom met en",best:4,until:true,cond:true,logic:true,star:true,
+   hint:"Dezelfde soort borden, maar nu andersom gedacht: wanneer mag Bliep naar rechts? Dan moeten twee dingen waar zijn.",
+   howto:"Herhaal tot de batterij: als omlaag geen ster ligt en rechts vrij is: rechts, anders: omlaag.",
+   maps:dropBoards(mulberry32(46),{mark:"star",endDown:true})},
+  {id:"l7",w:4,name:"Duiken",best:5,until:true,cond:true,logic:true,star:true,
+   hint:"Ligt er een ster onder Bliep? Duik erin en kom terug. Daarna verder naar rechts.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt: omlaag, omhoog. Daarna rechts.",
+   maps:[["R......B","#*##.*#."],["R.....B",".#.*#*#"],["R....B","*.#*.#"]]},
+  {id:"l8",w:4,name:"Rots of ster",best:4,until:true,cond:true,logic:true,star:true,
+   hint:"Soms een ster, soms een rots. Kan één korte regel alles? Lukt het met 4 blokken?",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt of rechts niet vrij is: omlaag, anders: rechts.",
+   maps:dropBoards(mulberry32(48),{mark:"mix"})},
+  {id:"l9",w:4,name:"Omhoog denken",best:4,until:true,cond:true,logic:true,star:true,
+   hint:"Nu klimt Bliep naar boven. Bedenk zelf de regel. Er zijn meerdere goede antwoorden!",
+   howto:"Herhaal tot de batterij: als omhoog een ster ligt of rechts niet vrij is: omhoog, anders: rechts.",
+   maps:dropBoards(mulberry32(49),{mark:"mix"}).map(flipV)},
+  {id:"l10",w:4,name:"Logica-poort",best:4,until:true,cond:true,logic:true,star:true,gen:()=>dropBoards(Math.random,{mark:"mix",extra:2}),
+   hint:"Eindbaas! Bij elke Start nieuwe borden met rotsen en sterren. Eén regel moet ze allemaal aankunnen.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt of rechts niet vrij is: omlaag, anders: rechts."},
+
+  {id:"d1",w:5,name:"Kijk goed!",best:6,turn:true,face:"right",
    hint:"Nieuw: Bliep heeft geen pijlen meer! Hij rijdt vooruit of draait op zijn plek. Het gele pijltje laat zien waar hij naartoe kijkt.",
    tip:"‘Draai rechts’ draait Bliep op zijn plek. Hij rijdt pas met ‘vooruit’.",
    howto:"Vooruit, vooruit, vooruit, draai rechts, vooruit, vooruit.",map:["R...","....","...B"]},
-  {id:"d2",w:4,name:"Linksaf",best:7,turn:true,face:"up",
+  {id:"d2",w:5,name:"Linksaf",best:7,turn:true,face:"up",
    hint:"Bliep kijkt nu omhoog. Waar is links voor Bliep?",
    howto:"Drie keer vooruit, draai links, drie keer vooruit.",map:["B...","....","....","...R"]},
-  {id:"d3",w:4,name:"Slingerweg",best:9,turn:true,face:"right",
+  {id:"d3",w:5,name:"Slingerweg",best:9,turn:true,face:"right",
    hint:"Rechtsaf, linksaf, rechtsaf… Doe alsof jij Bliep bent!",
    howto:"Vooruit 2, draai rechts, vooruit, draai links, vooruit 2, draai rechts, vooruit.",map:["R..##","##...","###.B"]},
-  {id:"d4",w:4,name:"Draaitrap",best:5,turn:true,loop:true,face:"right",
+  {id:"d4",w:5,name:"Draaitrap",best:5,turn:true,loop:true,face:"right",
    hint:"Een trap, maar nu met draaien. Wat herhaalt zich?",
    howto:"Herhaal 3 keer: vooruit, draai rechts, vooruit, draai links.",map:["R...","#*..","##*.","###B"]},
-  {id:"d5",w:4,name:"Rondje",best:4,turn:true,loop:true,face:"right",
+  {id:"d5",w:5,name:"Rondje",best:4,turn:true,loop:true,face:"right",
    hint:"Rij een rondje om de rotsen en pak alle sterren.",
    howto:"Herhaal 4 keer: herhaal 3 keer vooruit, en dan draai rechts.",map:["R..*","B##.",".##.","*..*"]},
-  {id:"d6",w:4,name:"Volg de muur",best:4,turn:true,until:true,cond:true,face:"right",
+  {id:"d6",w:5,name:"Volg de muur",best:4,turn:true,until:true,cond:true,face:"right",
    hint:"Een slimme regel: rij vooruit als het kan, anders draai rechts. Werkt hij op alle borden?",
    tip:"In deze wereld kijkt het als-blok vanuit Bliep: vooruit, links of rechts van Bliep.",
    howto:"Herhaal tot de batterij. Daarin: als vooruit vrij is: vooruit, anders: draai rechts.",
    maps:[["R...","B...","...."],["R....","####.","..B#.",".###.","....."],["R...","###.","B..."]]},
-  {id:"d7",w:4,name:"Links of rechts?",best:6,turn:true,until:true,cond:true,face:"right",
+  {id:"d7",w:5,name:"Links of rechts?",best:6,turn:true,until:true,cond:true,face:"right",
    hint:"Soms moet Bliep linksaf, soms rechtsaf. Laat hem eerst kijken!",
    howto:"Herhaal tot de batterij. Als vooruit vrij is: vooruit. Anders: als links van Bliep vrij is: draai links, anders: draai rechts.",
    maps:[["R..#.","....#",".....","..#..","....B"],["..#..",".#..B",".....",".....","R..#."],["R....B"]]},
 
-  {id:"k1",w:5,name:"De sleutel",best:7,
+  {id:"k1",w:6,name:"De sleutel",best:7,
    hint:"Nieuw: een deur op slot! Pak eerst de gele sleutel. Rijdt Bliep daarna tegen de gele deur, dan gaat hij open.",
    howto:"Rechts, rechts, omlaag (sleutel!), omhoog, rechts, rechts, rechts.",map:["R..A.B","..a###"]},
-  {id:"k2",w:5,name:"Twee kleuren",best:10,
+  {id:"k2",w:6,name:"Twee kleuren",best:10,
    hint:"Een gele en een blauwe deur. Een sleutel past alleen op een deur met dezelfde kleur.",
    howto:"Omlaag, omhoog, drie keer rechts, omlaag, omhoog, drie keer rechts.",map:["R.A.C.B","a##c###"]},
-  {id:"k3",w:5,name:"Heen en terug",best:10,loop:true,
+  {id:"k3",w:6,name:"Heen en terug",best:10,loop:true,
    hint:"De sleutel ligt ver weg. Bliep moet heen én terug. Herhaal-blokken maken het korter.",
    howto:"Herhaal 2 keer omlaag, herhaal 3 keer rechts, herhaal 3 keer links, herhaal 2 keer omhoog, herhaal 4 keer rechts.",
    map:["R.A.B",".####","...a#"]},
-  {id:"k4",w:5,name:"Sleutelgang",best:6,loop:true,
+  {id:"k4",w:6,name:"Sleutelgang",best:6,loop:true,
    hint:"Drie deuren, en boven elke gang een sleutel. Wat doet Bliep steeds opnieuw?",
    howto:"Herhaal 3 keer: rechts, omhoog, omlaag, rechts. Daarna nog één keer rechts.",map:["#a#a#a##","R.A.A.AB"]},
-  {id:"k5",w:5,name:"Sleutel-toverblok",best:9,func:true,loop:true,
+  {id:"k5",w:6,name:"Sleutel-toverblok",best:9,func:true,loop:true,
    hint:"Weer sleutels en deuren, maar niet even ver uit elkaar. Tijd voor een toverblok!",
    howto:"Toverblok: rechts, omhoog, omlaag, rechts. Programma: toverblok, rechts, toverblok, toverblok, rechts.",
    map:["#a##a#a##","R.A..A.AB"]},
 
-  {id:"c1",w:6,name:"Zolang het kan",best:4,whileB:true,
+  {id:"c1",w:7,name:"Zolang het kan",best:4,whileB:true,
    hint:"Nieuw: ‘zolang … vrij is’. Bliep herhaalt de blokken erin zolang de weg vrij is. Daarna gaat hij verder met het volgende blok.",
    tip:"Klik op de pijl in het groene blok om een richting te kiezen.",
    howto:"Zolang rechts vrij is: rechts. Daarna: zolang omlaag vrij is: omlaag.",
    maps:[["R...","....","...B"],["R......","......B"],["R....",".....",".....",".....","....B"]]},
-  {id:"c2",w:6,name:"Sterrenteller",best:5,whileB:true,loop:true,src:["stars"],
+  {id:"c2",w:7,name:"Sterrenteller",best:5,whileB:true,loop:true,src:["stars"],
    hint:"Nieuw: een herhaal-blok kan ook tellen! Klik in het herhaal-blok op ⇄ en kies ★. Dan herhaalt het zo vaak als Bliep sterren heeft.",
    howto:"Zolang rechts vrij is: rechts. Herhaal ★ keer: omlaag. Dan nog één keer rechts.",
    maps:[starRow(2),starRow(4),starRow(3)]},
-  {id:"c3",w:6,name:"Groeiende trap",best:7,loop:true,vars:true,src:["var"],
+  {id:"c3",w:7,name:"Groeiende trap",best:7,loop:true,vars:true,src:["var"],
    hint:"Nieuw: de teller! ‘Zet teller op’ geeft hem een getal, ‘teller + 1’ maakt hem één groter. Een herhaal-blok kan ‘teller’ keer herhalen (klik op ⇄).",
    howto:"Zet teller op 1. Herhaal 3 keer: herhaal teller keer rechts, herhaal teller keer omlaag, teller + 1.",
    map:["R*.....",".*.*...",".......","...*..*",".......",".......","......B"]},
-  {id:"c4",w:6,name:"Spiraal",best:6,turn:true,loop:true,vars:true,src:["var"],face:"right",
+  {id:"c4",w:7,name:"Spiraal",best:6,turn:true,loop:true,vars:true,src:["var"],face:"right",
    hint:"Bliep draait een spiraal die steeds groter wordt. De teller weet hoe lang elke kant moet zijn.",
    howto:"Zet teller op 1. Herhaal 5 keer: herhaal teller keer vooruit, draai rechts, teller + 1.",
    map:[".......",".*....B",".......","...R*..",".......",".*..*..","......."]},
-  {id:"c5",w:6,name:"Dubbel zoveel",best:6,whileB:true,loop:true,src:["stars"],
+  {id:"c5",w:7,name:"Dubbel zoveel",best:6,whileB:true,loop:true,src:["stars"],
    hint:"Tel de sterren op weg naar beneden. Daarna moet Bliep twee keer zoveel stappen naar rechts.",
    howto:"Zolang omlaag vrij is: omlaag. Herhaal ★ keer: rechts, rechts. Dan omlaag.",
    maps:[starCol(1),starCol(3),starCol(2)]},
@@ -587,6 +669,8 @@ const COLORS=["#ff6b57","#ffc93c","#3d7bff","#2bb673","#e84fa0","#8b5cf6"];
 const CNAMES=["rood","geel","blauw","groen","roze","paars"];
 const MAXSTEPS=400;
 const CONTAINERS=["loop","until","if","whileB"];
+const SENSE={free:"vrij is",nfree:"niet vrij is",star:"een ster ligt",nstar:"geen ster ligt"};
+const condText=(dir,s,join,c2)=>`${LABEL[dir]} ${SENSE[s||"free"]}`+(join?` ${join} ${LABEL[c2.dir]} ${SENSE[c2.s||"free"]}`:"");
 
 /* ---------- uitdagingen van de dag ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -602,8 +686,8 @@ function describe(spec){
     if("setvar" in it)return `zet teller op ${it.setvar}`;
     if("loop" in it)return `herhaal ${it.loop==="var"?"teller":it.loop==="stars"?"★":it.loop} keer (${describe(it.body)})`;
     if(it.until)return `herhaal tot de batterij (${describe(it.until)})`;
-    if(it.if)return `als ${LABEL[it.if]} vrij is (${describe(it.then)}), anders (${describe(it.else)})`;
-    if(it.w)return `zolang ${LABEL[it.w]} vrij is (${describe(it.body)})`;
+    if(it.if)return `als ${condText(it.if,it.s,it.join,it.c2)} (${describe(it.then)}), anders (${describe(it.else)})`;
+    if(it.w)return `zolang ${condText(it.w,it.s,it.join,it.c2)} (${describe(it.body)})`;
     return "";
   }).join(", ");
 }
@@ -798,6 +882,20 @@ function free(dir){
   const k=nx+","+ny;if(world.rocks.has(k))return false;
   const door=world.doors.get(k);return !door||world.keys[door]>0;
 }
+function starAt(dir){
+  const[dx,dy]=DIRS[resolveDir(dir)],k=(world.x+dx)+","+(world.y+dy);
+  return world.stars.includes(k)&&!world.got.has(k);
+}
+function sense(dir,s="free"){
+  const v=s==="free"||s==="nfree"?free(dir):starAt(dir);
+  return s[0]==="n"?!v:v;
+}
+function test(n){
+  const a=sense(n.dir,n.s);
+  if(!n.join)return a;
+  const b=sense(n.c2.dir,n.c2.s);
+  return n.join==="en"?a&&b:a||b;
+}
 const atGoal=()=>!!world.goal&&world.x===world.goal[0]&&world.y===world.goal[1];
 const isWin=()=>atGoal()&&world.got.size===world.stars.length;
 
@@ -939,11 +1037,27 @@ function makeNode(type){
   const node={id:uid++,type};
   if(type==="loop"){node.n=3;node.body=[]}
   if(type==="until")node.body=[];
-  if(type==="if"||type==="whileB"){node.dir=rel()?"fwd":"right";node.body=[];if(type==="if")node.els=[]}
+  if(type==="if"||type==="whileB"){node.dir=rel()?"fwd":"right";node.s="free";node.body=[];if(type==="if")node.els=[]}
   if(type==="loop")node.src="num";
   if(type==="setvar")node.v=1;
   if(type==="color")node.c=(Math.max(lastColor(cur()),lastColor(curFn()))+1)%COLORS.length;
   return node;
+}
+function fromSpec(spec){
+  return spec.map(it=>{
+    const id=uid++;
+    if(typeof it==="string")return{id,type:it};
+    if("setvar" in it)return{id,type:"setvar",v:it.setvar};
+    if("loop" in it)return{id,type:"loop",n:typeof it.loop==="number"?it.loop:3,src:typeof it.loop==="number"?"num":it.loop,body:fromSpec(it.body)};
+    if(it.until)return{id,type:"until",body:fromSpec(it.until)};
+    const c={dir:it.if||it.w,s:it.s||"free",join:it.join||null,c2:it.c2?{dir:it.c2.dir,s:it.c2.s||"free"}:null};
+    if(it.if)return{id,type:"if",...c,body:fromSpec(it.then),els:fromSpec(it.else||[])};
+    return{id,type:"whileB",...c,body:fromSpec(it.body)};
+  });
+}
+function loadStart(i){
+  const L=LEVELS[i];
+  programs[i]=fromSpec(L.start||[]);fns[i]=fromSpec(L.startFn||[]);
 }
 function noSelfFunc(){say("Een toverblok kan zichzelf niet gebruiken. Zet het in ‘Mijn programma’.","bad");beep(180,.15,"sawtooth")}
 function addBlock(type,key=target,index=null){
@@ -963,8 +1077,27 @@ function paletteTypes(){
   return t;
 }
 const srcOptions=()=>mode==="draw"?["num","var"]:["num",...(level().src||[])];
+function senseOptions(){
+  const L=mode==="level"?level():{};
+  return["free",...(L.logic?["nfree"]:[]),...(L.star?["star"]:[]),...(L.logic&&L.star?["nstar"]:[])];
+}
+const cycle=(arr,v)=>arr[(arr.indexOf(v)+1)%arr.length];
+function clauseHTML(id,dir,s,k){
+  const opts=senseOptions(),sv=s||"free";
+  const sb=opts.length>1?`<button class="sensebtn" data-act="sense${k}" data-id="${id}" title="Klik om te wisselen">${SENSE[sv]}</button>`:SENSE[sv];
+  return `<button class="dirbtn" data-act="dir${k}" data-id="${id}" title="Klik voor een andere richting">${ICON[dir]}${LABEL[dir]}</button>${sb}`;
+}
+function condHTML(n){
+  let h=clauseHTML(n.id,n.dir,n.s,"");
+  if(mode==="level"&&level().logic){
+    if(n.join)h+=`<button class="joinbtn" data-act="join" data-id="${n.id}" title="Klik voor en / of / weg">${n.join}</button>${clauseHTML(n.id,n.c2.dir,n.c2.s,"2")}`;
+    else h+=`<button class="joinbtn add" data-act="join" data-id="${n.id}" title="Voeg ‘en’ of ‘of’ toe">+ en/of</button>`;
+  }
+  return h;
+}
 function renderPalette(){
-  $("#palette").innerHTML=paletteTypes().map(t=>`<button class="blk t-${t}" data-type="${t}">${ICON[t]}${LABEL[t]}</button>`).join("");
+  const open=senseOptions().length>1,lab=t=>open&&t==="if"?"als …":open&&t==="whileB"?"zolang …":LABEL[t];
+  $("#palette").innerHTML=paletteTypes().map(t=>`<button class="blk t-${t}" data-type="${t}">${ICON[t]}${lab(t)}</button>`).join("");
 }
 function bodyHTML(list,key,emptyText){
   return `<div class="loop-body${target===key?" active":""}" data-target="${key}">${list.map(nodeHTML).join("")||`<div class="empty">${target===key?"Kies nu een blok!":emptyText}</div>`}</div>`;
@@ -981,7 +1114,7 @@ function nodeHTML(n){
       ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
   }
   if(n.type==="whileB")return `<div class="loop k-while" data-id="${n.id}"><div class="loop-head">${ICON.whileB}zolang
-      <button class="dirbtn" data-act="dir" data-id="${n.id}" title="Klik voor een andere richting">${ICON[n.dir]}${LABEL[n.dir]}</button>vrij is${x}</div>
+      ${condHTML(n)}${x}</div>
       ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
   if(n.type==="setvar")return `<div class="chip t-setvar" data-id="${n.id}">${ICON.setvar}zet teller op
       <button class="step" data-act="minus" data-id="${n.id}" aria-label="Lager">−</button><span class="num">${n.v}</span>
@@ -989,7 +1122,7 @@ function nodeHTML(n){
   if(n.type==="until")return `<div class="loop k-until" data-id="${n.id}"><div class="loop-head">${ICON.until}herhaal tot de batterij${x}</div>
       ${bodyHTML(n.body,String(n.id),"Leeg. Klik hier en kies een blok.")}</div>`;
   if(n.type==="if")return `<div class="loop k-if" data-id="${n.id}"><div class="loop-head">${ICON.if}als
-      <button class="dirbtn" data-act="dir" data-id="${n.id}" title="Klik voor een andere richting">${ICON[n.dir]}${LABEL[n.dir]}</button>vrij is${x}</div>
+      ${condHTML(n)}${x}</div>
       ${bodyHTML(n.body,String(n.id),"Wat doet Bliep dan? Klik hier.")}
       <div class="else-label">anders</div>
       ${bodyHTML(n.els,n.id+"e","Wat doet Bliep anders? Klik hier.")}</div>`;
@@ -1025,7 +1158,17 @@ $("#progcard").addEventListener("click",e=>{
     if(act==="minus"){if(n.type==="setvar")n.v=Math.max(0,n.v-1);else n.n=Math.max(2,n.n-1);beep(500,.04,"triangle")}
     if(act==="src"){const o=srcOptions();n.src=o[(o.indexOf(n.src||"num")+1)%o.length];beep(650,.04,"triangle")}
     if(act==="cycle"){n.c=(n.c+1)%COLORS.length;beep(700,.04,"triangle")}
-    if(act==="dir"){const order=REL_ORDER.includes(n.dir)?REL_ORDER:DIR_ORDER;n.dir=order[(order.indexOf(n.dir)+1)%order.length];beep(600,.04,"triangle")}
+    const order=REL_ORDER.includes(n.dir)?REL_ORDER:DIR_ORDER;
+    if(act==="dir"){n.dir=cycle(order,n.dir);beep(600,.04,"triangle")}
+    if(act==="dir2"){n.c2.dir=cycle(order,n.c2.dir);beep(600,.04,"triangle")}
+    if(act==="sense"){n.s=cycle(senseOptions(),n.s||"free");beep(640,.04,"triangle")}
+    if(act==="sense2"){n.c2.s=cycle(senseOptions(),n.c2.s);beep(640,.04,"triangle")}
+    if(act==="join"){
+      n.join=n.join===null||n.join===undefined?"en":n.join==="en"?"of":null;
+      if(n.join&&!n.c2)n.c2={dir:n.dir,s:"free"};
+      if(!n.join)n.c2=null;
+      beep(n.join?680:300,.05,"triangle");
+    }
     edited();return;
   }
   if(e.target.closest(".loop-head"))return;
@@ -1042,6 +1185,7 @@ $("#undo").addEventListener("click",()=>{
 });
 $("#clear").addEventListener("click",()=>{
   if(running)return;
+  if(mode==="level"&&level().start){loadStart(li);target=null;edited();say("Het programma staat weer zoals in het begin. Zoek het foutje!");return}
   cur().length=0;curFn().length=0;target=null;edited();say(mode==="draw"?"Leeg tekenblad. Wat ga je maken?":level().hint);
 });
 
@@ -1138,7 +1282,7 @@ function* exec(nodes,chain){
     else if(n.type==="whileB"){
       if(!n.body.length){yield{empty:"while"};return}
       let guard=0;
-      while(free(n.dir)){
+      while(test(n)){
         yield{check:true,n,chain};
         yield* exec(n.body,chain.concat(n.id));
         if(++guard>MAXSTEPS){yield{forever:true};return}
@@ -1156,7 +1300,7 @@ function* exec(nodes,chain){
     }
     else if(n.type==="if"){
       yield{check:true,n,chain};
-      yield* exec(free(n.dir)?n.body:n.els,chain.concat(n.id));
+      yield* exec(test(n)?n.body:n.els,chain.concat(n.id));
     }
     else if(n.type==="func"){
       if(chain.length>40)return;
@@ -1290,9 +1434,10 @@ const DRAGTIP=" Sleep blokken om ze te verplaatsen of ertussen te zetten.";
 function goLevel(i){
   runId++;setRunning(false);li=i;target=null;hintStep=0;
   const L=level();
+  if(L.start&&!programs[i].length&&!fns[i].length)loadStart(i);
   maps=L.gen?L.gen():(L.maps||[L.map]);bi=0;status=[];
   $("#lvTitle").textContent=L.name;
-  $("#lvMeta").innerHTML=(L.daily?`Vandaag · ${DIFF[L.daily]}`:`Wereld ${L.w} · level ${i+1}`)+` · <b>★★★</b> met ${L.best} blokken`;
+  $("#lvMeta").innerHTML=(L.start?"Speurneus · ":"")+(L.daily?`Vandaag · ${DIFF[L.daily]}`:`Wereld ${L.w} · level ${i+1}`)+` · <b>★★★</b> met ${L.best} blokken`;
   $("#tip").textContent=(L.tip||(L.loop||L.until||L.cond||L.whileB?"Na een oranje, groen of geel blok gaan nieuwe blokken erin. Klik ergens anders om daar verder te gaan.":"Klik op een blok om het onderaan je programma te zetten."))+DRAGTIP;
   renderBoards();renderPalette();resetWorld();renderProgram();say(L.hint);
 }
@@ -1394,7 +1539,7 @@ const curLevel=()=>{
   if(!Number.isInteger(lp)||lp<0||lp>=N){lp=0;for(let i=0;i<N;i++)if(starsOf(i)>0)lp=i}
   return starsOf(lp)>0&&lp+1<N&&G.unlocked(lp+1)?lp+1:lp;
 };
-const WCOL={1:["#bfe9c4","#2bb673","#14663f"],2:["#e3d6ff","#8b5cf6","#4a2a99"],3:["#ffe7b0","#ff9f1c","#a35a00"],4:["#d9ecff","#3d7bff","#1a3f99"],5:["#ffd9cf","#ff6b57","#9a2b1c"],6:["#d6dcff","#5560e8","#262c8a"]};
+const WCOL={1:["#bfe9c4","#2bb673","#14663f"],2:["#e3d6ff","#8b5cf6","#4a2a99"],3:["#ffe7b0","#ff9f1c","#a35a00"],4:["#c6f4ee","#14b8a6","#0b5c54"],5:["#d9ecff","#3d7bff","#1a3f99"],6:["#ffd9cf","#ff6b57","#9a2b1c"],7:["#d6dcff","#5560e8","#262c8a"]};
 const RANKS=[[0,"Ruimtecadet"],[10,"Piloot"],[25,"Navigator"],[45,"Kapitein"],[70,"Commandant"],[100,"Sterrenadmiraal"],[126,"Melkweglegende"]];
 function rankOf(s){let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});const next=RANKS[k+1];return{k,name:RANKS[k][1],from:RANKS[k][0],to:next?next[0]:RANKS[k][0]}}
 const rankPct=(s,r)=>r.to===r.from?100:Math.round((s-r.from)/(r.to-r.from)*100);
@@ -1636,7 +1781,7 @@ function title(r){
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="t-shade"></div><div class="t-wrap">
     <div class="t-panel panel hazard">
       <div class="t-logo">${bliepSVG()}<h1>Codeer met <span>Bliep</span></h1></div>
-      <p class="t-sub">Programmeer je raket langs 6 planeten</p>
+      <p class="t-sub">Programmeer je raket langs ${Object.keys(G.WORLDS).length} planeten</p>
       <form class="t-form" ${nm?"hidden":""}><label class="kicker" for="t-name">Hoe heet jij, piloot?</label>
         <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"><button class="sbtn go">Lanceer</button></div></form>
       <div class="t-welcome" ${nm?"":"hidden"}><p>Welkom terug, <b>${esc(nm)}</b>!</p><button class="sbtn go" data-go>Lanceer</button><button class="t-other" type="button">Ben jij iemand anders?</button></div>
@@ -1669,7 +1814,7 @@ function menu(r){
     <button class="m-main panel hazard">
       <span class="m-art"><canvas class="s-canvas"></canvas></span>
       <span class="m-text">
-        <span class="kicker">Sterrenreis · planeet ${L.w} van 6</span>
+        <span class="kicker">Sterrenreis · planeet ${L.w} van ${worlds().length}</span>
         <strong>${wx.name}</strong>
         <span class="m-next">Volgende missie: <b>${ci+1}. ${L.name}</b></span>
         <span class="xp"><i style="width:${Math.round(done/wx.idx.length*100)}%"></i></span>
@@ -1714,7 +1859,7 @@ function map(r,arg){
     <div class="m-toast k-toast panel" hidden></div><p class="k-hint">Veeg om te vliegen · tik op een missie</p></div>`;
   const cv=r.querySelector("canvas"),toast=r.querySelector(".m-toast"),kt=r.querySelector(".k-title");
   const S=space(cv,{s:arg.from??arg.focus??curLevel()});
-  S.onWorld=lw=>{kt.querySelector(".kicker").textContent=`Planeet ${lw} van 6`;kt.querySelector("b").textContent=G.WORLDS[lw];
+  S.onWorld=lw=>{kt.querySelector(".kicker").textContent=`Planeet ${lw} van ${WS.length}`;kt.querySelector("b").textContent=G.WORLDS[lw];
     r.querySelectorAll(".k-worlds button").forEach(b=>b.classList.toggle("on",+b.dataset.w===lw))};
   const say=msg=>{toast.textContent=msg;toast.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>toast.hidden=true,1800)};
   const hint=()=>r.querySelector(".k-hint").classList.add("gone");
