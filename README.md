@@ -21,7 +21,7 @@
 
 ## Hoe werkt het?
 
-Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs zeven planeten. Tik op een missie en de raket vliegt erheen.
+Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs tien planeten. Tik op een missie en de raket vliegt erheen.
 
 Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
 
@@ -29,17 +29,22 @@ Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, z
 
 Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Vind jij het?
 
-## Zeven planeten, 54 missies
+## Tien planeten, 100 missies
 
 | Planeet | Wat je doet | Wat je leert |
 | --- | --- | --- |
-| 1. **Stappen** | Pijlen en het herhaal-blok | Volgorde en lussen |
-| 2. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
-| 3. **Slimme Bliep** | *Herhaal tot de batterij* en *als … dan … anders* | Voorwaarden, en programma's die op elk bord werken |
-| 4. **Logica** | *Niet*, *en* en *of* in je regel, en zoeken naar sterren | Logisch denken |
-| 5. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
-| 6. **Sleutels** | Eerst de sleutel, dan de deur | Volgorde en toestand |
-| 7. **Tellen** | *Zolang*, sterren tellen en een teller | Variabelen |
+| 1. **Stappen** | Pijlen klikken | Volgorde |
+| 2. **Herhalen** | Het herhaal-blok | Lussen |
+| 3. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
+| 4. **Slimme Bliep** | *Herhaal tot de batterij* en *als … dan … anders* | Voorwaarden, en programma's die op elk bord werken |
+| 5. **Logica** | *Niet*, *en* en *of* in je regel, en zoeken naar sterren | Logisch denken |
+| 6. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
+| 7. **Sleutels** | Sleutels, deuren en EN- en OF-poorten | Toestand |
+| 8. **Tellen** | *Zolang*, een teller die op- en aftelt | Variabelen |
+| 9. **Doolhof** | Eén regel die elk doolhof oplost | Algoritmes |
+| 10. **Tweeling** | Twee Blieps met hetzelfde programma, *wacht* en knoppen | Samenwerken en gelijktijdigheid |
+
+Elke planeet heeft een **Speurneus**-missie en een eindbaas.
 
 ## Elke dag 3 nieuwe uitdagingen
 
@@ -80,6 +85,12 @@ python3 -m http.server 8000
 ```
 
 Open daarna http://localhost:8000.
+
+Controleren of alle missies op te lossen zijn:
+
+```bash
+node --test
+```
 
 | Bestand | Inhoud |
 | --- | --- |
