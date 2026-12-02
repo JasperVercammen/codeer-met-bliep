@@ -1,0 +1,242 @@
+import { G } from "../api.js";
+import { homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
+import { bliepSVG } from "./lessons.js";
+import { space, twinkle } from "./space.js";
+import { $, sleep } from "../util.js";
+
+export const N=G.FIRST_DAILY;
+
+export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const root=$("#scr"),back=$("#back");
+export const bg=$("#bgstars");
+let screen="title",lastLevel=null;
+
+/* ---------- gegevens ---------- */
+export const starsOf=i=>G.progress[G.LEVELS[i].id]||0;
+const regStars=()=>G.LEVELS.slice(0,N).reduce((a,L)=>a+(G.progress[L.id]||0),0);
+export const worlds=()=>Object.keys(G.WORLDS).map(w=>({w:+w,name:G.WORLDS[w],idx:G.LEVELS.slice(0,N).map((L,i)=>L.w===+w?i:-1).filter(i=>i>=0)})).filter(x=>x.idx.length);
+const getLast=()=>{try{const v=localStorage.getItem("bliep-laatste");return v===null?null:+v}catch(e){return null}};
+const setLast=i=>{try{localStorage.setItem("bliep-laatste",i)}catch(e){}};
+export const curLevel=()=>{
+  let lp=getLast();
+  if(!Number.isInteger(lp)||lp<0||lp>=N){lp=0;for(let i=0;i<N;i++)if(starsOf(i)>0)lp=i}
+  return starsOf(lp)>0&&lp+1<N&&G.unlocked(lp+1)?lp+1:lp;
+};
+const RANKS=[[0,"Ruimtecadet"],[10,"Piloot"],[30,"Navigator"],[60,"Kapitein"],[110,"Commandant"],[180,"Sterrenadmiraal"],[270,"Melkweglegende"]];
+function rankOf(s){let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});const next=RANKS[k+1];return{k,name:RANKS[k][1],from:RANKS[k][0],to:next?next[0]:RANKS[k][0]}}
+const rankPct=(s,r)=>r.to===r.from?100:Math.round((s-r.from)/(r.to-r.from)*100);
+function lockedMsg(i){let p=i-1;while(p>0&&!G.unlocked(p))p--;return`Nog op slot. Speel eerst level ${p+1}.`}
+function winText(info){
+  const{L,score,n}=info;
+  if(L.start){
+    const c=info.fix,b=info.fixBest,w=k=>`${k} ${k===1?"verandering":"veranderingen"}`;
+    if(info.loose)return`Gerepareerd! Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.`;
+    if(c<=b)return`Gerepareerd met maar ${w(c)}. Echt speurneuswerk!`;
+    return`Gerepareerd met ${w(c)}. Het foutje kon ook met ${w(b)}: verander alleen wat kapot is.`;
+  }
+  if(info.loose)return`Gelukt! Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.`;
+  if(n<L.best)return`Met maar ${n} blokken. Nog korter dan de oplossing van Bliep!`;
+  if(score===3)return`Met ${n} blokken. Korter kan het niet.`;
+  return`Gelukt met ${n} blokken. Het kan ook met ${L.best}.`;
+}
+const nextOf=info=>info.L.daily?null:(info.i+1<N?info.i+1:null);
+const getName=()=>{try{return localStorage.getItem("bliep-naam")||""}catch(e){return""}};
+const setName=n=>{try{localStorage.setItem("bliep-naam",n)}catch(e){}};
+function playedDays(){
+  const set=new Set(Object.keys(G.progress).filter(k=>k.startsWith("daily-")).map(k=>k.slice(6,16)));
+  const t=new Date(G.TODAY+"T12:00:00"),dow=(t.getDay()+6)%7,out=[];
+  for(let k=0;k<7;k++){const d=new Date(t);d.setDate(t.getDate()-dow+k);
+    const ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    out.push({lbl:"mdwdvzz"[k],on:set.has(ymd),today:k===dow,future:k>dow})}
+  return out;
+}
+twinkle(bg);
+
+/* ---------- navigatie ---------- */
+function show(s,arg){
+  screen=s;G.stop();
+  document.body.classList.remove("playing");
+  root.hidden=false;root.innerHTML="";
+  SCREENS[s](root,arg||{});
+}
+function play(i){
+  lastLevel=i;screen="play";root.hidden=true;root.innerHTML="";
+  if(!G.LEVELS[i].daily)setLast(i);
+  document.body.classList.add("playing");
+  back.textContent=G.LEVELS[i].daily?"← Menu":"← Sterrenkaart";
+  if(G.mode!=="level")G.setMode("level");
+  G.goLevel(i);scrollTo(0,0);G.teach(i);
+}
+function drawMode(){
+  lastLevel=null;screen="play";root.hidden=true;root.innerHTML="";
+  document.body.classList.add("playing");back.textContent="← Menu";
+  G.setMode("draw");scrollTo(0,0);
+}
+back.onclick=()=>{
+  if(lastLevel===null||G.LEVELS[lastLevel].daily)show("menu");
+  else show("map",{focus:lastLevel});
+};
+G.onWin=info=>show("win",info);
+G.onUnlock=()=>{if(screen==="menu"||screen==="map")show(screen,{focus:curLevel()})};
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#run")||$("#run .lbl").textContent!=="Start")return;
+  const b=$("#board").getBoundingClientRect();
+  if(b.top<0||b.bottom>innerHeight-$(".controls").offsetHeight)scrollTo({top:$(".stage>.card").getBoundingClientRect().top+scrollY-10,behavior:"smooth"});
+},true);
+const click=()=>G.beep(600,.06,"triangle",.05);
+function logoTaps(el){let taps=[];el.addEventListener("click",e=>{e.stopPropagation();const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);if(taps.length>=7){taps=[];G.toggleAllOpen()}})}
+
+/* ---------- titel ---------- */
+function title(r){
+  const nm=getName();
+  r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="t-shade"></div><div class="t-wrap">
+    <div class="t-panel panel hazard">
+      <div class="t-logo">${bliepSVG()}<h1>Codeer met <span>Bliep</span></h1></div>
+      <p class="t-sub">Programmeer je raket langs ${Object.keys(G.WORLDS).length} planeten</p>
+      <form class="t-form" ${nm?"hidden":""}><label class="kicker" for="t-name">Hoe heet jij, piloot?</label>
+        <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"><button class="sbtn go">Lanceer</button></div></form>
+      <div class="t-welcome" ${nm?"":"hidden"}><p>Welkom terug, <b>${esc(nm)}</b>!</p><button class="sbtn go" data-go>Lanceer</button><button class="t-other" type="button">Ben jij iemand anders?</button></div>
+    </div></div><div class="t-count"></div></div>`;
+  const S=space(r.querySelector("canvas"),{s:0,auto:.45,sway:true,labels:false,back:1100,hy:.32});
+  const form=r.querySelector(".t-form"),wel=r.querySelector(".t-welcome"),inp=r.querySelector("#t-name");
+  r.querySelector(".t-other").onclick=()=>{wel.hidden=true;form.hidden=false;inp.focus()};
+  const go=async()=>{
+    r.querySelectorAll(".sbtn").forEach(b=>b.disabled=true);
+    r.querySelector(".t-wrap").classList.add("gone");const c=r.querySelector(".t-count");
+    for(const n of[3,2,1]){if(screen!=="title")return;c.innerHTML=`<span>${n}</span>`;G.beep(440,.12,"square",.05);await sleep(600)}
+    c.innerHTML=`<span>GO!</span>`;G.beep(880,.25,"square",.05);for(let i=0;i<10;i++)G.beep(90+i*30,.12,"sawtooth",.03,i*.08);
+    const t0=performance.now(),sc=r.querySelector(".s-scene");let faded=false;
+    for(;;){const u=(performance.now()-t0)/1400;if(u>=1||screen!=="title")break;S.camT=Math.min(S.camT+.015+.16*u*u,N-1.5);if(u>.55&&!faded){faded=true;sc.classList.add("fade")}await sleep(16)}
+    if(screen==="title")show("menu");
+  };
+  form.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),400);return}setName(v);go()};
+  r.querySelector("[data-go]").onclick=go;
+  logoTaps(r.querySelector(".t-logo svg"));
+}
+
+/* ---------- missiecentrum ---------- */
+function menu(r){
+  const tot=regStars(),rk=rankOf(tot),ci=curLevel(),L=G.LEVELS[ci],wx=worlds().find(x=>x.w===L.w);
+  const done=wx.idx.filter(i=>starsOf(i)>0).length,sk=+G.streak()||0,nm=getName();
+  const install=!G.standalone&&(G.canInstall||/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document);
+  r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="m-grid">
+    <header class="m-head"><div class="m-brand">${bliepSVG()}<b>${nm?`Hoi ${esc(nm)}!`:"Bliep"}</b></div>
+      <div class="m-rank panel"><span class="kicker">Rang</span><b>${rk.name}</b><span>★ ${tot}</span></div></header>
+    <button class="m-main panel hazard">
+      <span class="m-art"><canvas class="s-canvas"></canvas></span>
+      <span class="m-text">
+        <span class="kicker">Sterrenreis · planeet ${L.w} van ${worlds().length}</span>
+        <strong>${wx.name}</strong>
+        <span class="m-next">Volgende missie: <b>${ci+1}. ${L.name}</b></span>
+        <span class="xp"><i style="width:${Math.round(done/wx.idx.length*100)}%"></i></span>
+        <span class="m-progtxt mono">${done} van ${wx.idx.length} missies op deze planeet</span>
+        <span class="sbtn go">Verder vliegen</span>
+      </span>
+    </button>
+    <div class="m-side">
+      <section class="m-daily panel">
+        <div class="m-dhead"><h2>Missies van vandaag</h2>${sk?`<span class="kicker">${sk} ${sk===1?"dag":"dagen"} op rij</span>`:""}</div>
+        <p class="m-dsub mono">Elke dag 3 nieuwe missies</p>
+        ${G.DAILY.map((d,j)=>{const s=G.progress[d.id]||0;return`<button class="m-row d-${d.daily}" data-daily="${j}">
+          <span class="m-diff">${G.DIFF[d.daily]}</span><b>${d.name}</b><span class="m-dst">${s?`<span class="st">${[0,1,2].map(k=>starSVG(k<s)).join("")}</span>`:"Start"}</span></button>`}).join("")}
+        <div class="m-week" aria-label="Deze week">${playedDays().map(d=>`<span class="m-day${d.on?" on":""}${d.today?" today":""}"><i>${d.on?"★":""}</i>${d.lbl}</span>`).join("")}</div>
+      </section>
+      <button class="m-draw panel" data-draw>${penIcon}<span><b>Tekenblad</b><small>Vrij tekenen met Bliep</small></span></button>
+      ${install?`<button class="m-install panel" data-install>${homeIcon}<span><b>Zet Bliep op je beginscherm</b><small>Dan werkt hij ook zonder internet</small></span></button>`:""}
+    </div>
+  </div></div>`;
+  twinkle(r.querySelector(".s-canvas"),"#0b1030");
+  space(r.querySelector(".m-art canvas"),{s:ci,sway:true,labels:false,back:1300,hy:.1,fw:.8,camY:-220});
+  r.querySelector(".m-main").onclick=()=>{click();show("map",{focus:ci})};
+  r.querySelector("[data-draw]").onclick=()=>{click();drawMode()};
+  r.querySelectorAll("[data-daily]").forEach(b=>b.onclick=()=>{click();play(N+ +b.dataset.daily)});
+  const ib=r.querySelector("[data-install]");
+  if(ib)ib.onclick=()=>{
+    if(G.canInstall){G.promptInstall();return}
+    const t=document.createElement("div");t.className="m-toast panel";t.textContent="Tik in Safari op Deel en kies Zet op beginscherm.";
+    r.appendChild(t);setTimeout(()=>t.remove(),4000);
+  };
+  logoTaps(r.querySelector(".m-brand svg"));
+}
+
+/* ---------- sterrenkaart ---------- */
+function map(r,arg){
+  const WS=worlds(),tot=regStars(),rk=rankOf(tot),nm=getName();
+  r.innerHTML=`<div class="s-scene"><canvas class="s-canvas k-map"></canvas>
+    <div class="k-hud panel hazard"><button class="sbtn" data-back>← Menu</button>
+      <div class="k-title"><span class="kicker"></span><b></b></div>
+      <div class="k-rank"><div class="nm"><span>${rk.name}${nm?` ${esc(nm)}`:""}</span><span>★ ${tot}</span></div><div class="xp"><i style="width:${rankPct(tot,rk)}%"></i></div></div></div>
+    <nav class="k-worlds" aria-label="Planeten">${[...WS].reverse().map(x=>`<button data-w="${x.w}" style="${planetCSS(x.w)}" title="${x.name}">${x.w}</button>`).join("")}</nav>
+    <div class="m-toast k-toast panel" hidden></div><p class="k-hint">Veeg om te vliegen · tik op een missie</p></div>`;
+  const cv=r.querySelector("canvas"),toast=r.querySelector(".m-toast"),kt=r.querySelector(".k-title");
+  const S=space(cv,{s:arg.from??arg.focus??curLevel(),zoomStart:true});
+  S.onWorld=lw=>{kt.querySelector(".kicker").textContent=`Planeet ${lw} van ${WS.length}`;kt.querySelector("b").textContent=G.WORLDS[lw];
+    r.querySelectorAll(".k-worlds button").forEach(b=>b.classList.toggle("on",+b.dataset.w===lw))};
+  const say=msg=>{toast.textContent=msg;toast.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>toast.hidden=true,1800)};
+  const hint=()=>r.querySelector(".k-hint").classList.add("gone");
+  const open=i=>S.fly(i,()=>{if(screen==="map")play(i)});
+  let drag=null;
+  const perPx=()=>2600/Math.max(400,cv.clientHeight);
+  cv.addEventListener("pointerdown",e=>{S.vel=0;drag={y:e.clientY,x:e.clientX,d:S.toD(S.camT),moved:false,trail:[[e.timeStamp,e.clientY]]};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(!drag||S.flight)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>8||Math.abs(e.clientX-drag.x)>8)drag.moved=true;
+    drag.trail.push([e.timeStamp,e.clientY]);if(drag.trail.length>6)drag.trail.shift();
+    if(drag.moved){S.dragging=true;S.camT=S.fromD(drag.d+dy*perPx());hint()}});
+  const endDrag=()=>{S.dragging=false;const d=drag;drag=null;return d};
+  cv.addEventListener("pointercancel",endDrag);
+  cv.addEventListener("pointerup",e=>{
+    const d=endDrag();if(!d)return;
+    if(d.moved&&!S.flight){const tr=d.trail.filter(([ts])=>e.timeStamp-ts<100),[t0,y0]=tr[0]||[e.timeStamp,e.clientY],ms=e.timeStamp-t0;if(ms>0)S.vel=clamp((e.clientY-y0)/ms*perPx(),-12,12)}
+    if(d.moved||S.busy)return;
+    const rect=cv.getBoundingClientRect(),hit=S.hitAt(e.clientX-rect.left,e.clientY-rect.top);if(!hit)return;
+    if(!G.unlocked(hit.i)){S.shake[hit.i]=performance.now();G.beep(160,.15,"sawtooth",.04);say(lockedMsg(hit.i));return}
+    click();open(hit.i);
+  });
+  cv.addEventListener("wheel",e=>{e.preventDefault();if(S.flight)return;S.vel=0;S.camT=S.fromD(S.toD(S.camT)+e.deltaY*1.4);hint()},{passive:false});
+  r.querySelectorAll(".k-worlds button").forEach(b=>b.onclick=()=>{if(S.flight)return;S.vel=0;S.camT=WS.find(x=>x.w===+b.dataset.w).idx[0];G.beep(520,.06,"triangle",.04)});
+  r.querySelector("[data-back]").onclick=()=>show("menu");
+  const onKey=e=>{if(screen!=="map"||!cv.isConnected){removeEventListener("keydown",onKey);return}
+    if(e.key==="ArrowUp"||e.key==="ArrowDown")S.vel=0;if(e.key==="ArrowUp"){S.camT=clamp(S.camT+1,0,N-1);e.preventDefault()}if(e.key==="ArrowDown"){S.camT=clamp(S.camT-1,0,N-1);e.preventDefault()}};
+  addEventListener("keydown",onKey);
+  if(arg.to!=null)setTimeout(()=>{if(screen==="map"&&cv.isConnected)open(arg.to)},700);
+}
+
+/* ---------- missie geslaagd ---------- */
+function win(r,info){
+  const{L,score}=info,gained=Math.max(0,score-(info.old||0)),tot=regStars(),before=tot-gained,rb=rankOf(before),ra=rankOf(tot);
+  const nx=nextOf(info),nm=getName(),fresh=nx!=null&&!G.progress[G.LEVELS[nx].id]?G.newBlocks(nx):[];
+  r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="w-card panel hazard">
+    <p class="kicker">${L.daily?`Missie van vandaag · ${G.DIFF[L.daily]}`:`Missie ${info.i+1} · ${L.name}`}</p>
+    <h1>${L.start?(score===3?"Zaak opgelost!":"Gerepareerd!"):score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
+    <div class="w-stars">${[0,1,2].map(k=>`<span class="w-star ${k<score?"on":""}" style="--d:${.45+k*.35}s">${starSVG(false)}<span class="f">${starSVG(true)}</span></span>`).join("")}</div>
+    <p class="w-text">${nm?`Goed gedaan, ${esc(nm)}! `:""}${winText(info)}</p>
+    ${!L.start&&info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto||howtoOf(L.sol,L.fnSol)}</p>`:""}
+    <div class="w-rank"><div class="nm"><span class="rn">${rb.name}</span><span>★ ${tot}${gained?` <em>+${gained}</em>`:""}</span></div><div class="xp"><i style="width:${rankPct(before,rb)}%"></i></div>
+      <p class="w-newrank">Nieuwe rang: <b>${ra.name}</b></p></div>
+    ${fresh.length?`<div class="w-unlock" role="status"><h2>${fresh.length>1?"Nieuwe blokken!":"Nieuw blok!"}</h2><div class="cards">${fresh.map((c,k)=>c.html.replace('class="blk','style="--d:'+(.25+k*.3)+'s" class="blk')).join("")}</div>
+      <p>Ontgrendeld! Probeer ${fresh.length>1?"ze":"het"} uit in de volgende missie.</p></div>`:""}
+    <div class="w-btns"><button class="sbtn" data-again>Opnieuw</button><button class="sbtn go" data-next>${L.daily||nx==null?"Naar menu":fresh.length?"Probeer het uit!":"Volgende missie"}</button></div></div></div>`;
+  twinkle(r.querySelector("canvas"),"#0b1030");
+  [0,1,2].forEach(k=>{if(k<score)setTimeout(()=>G.beep([523,659,784][k],.35,"sine",.05),450+k*350)});
+  setTimeout(()=>{
+    if(screen!=="win")return;const bar=r.querySelector(".xp i");
+    if(ra.k>rb.k){bar.style.width="100%";setTimeout(()=>{if(screen!=="win")return;r.querySelector(".rn").textContent=ra.name;bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition="";bar.style.width=rankPct(tot,ra)+"%";r.querySelector(".w-newrank").classList.add("show");[523,659,784].forEach((f,i)=>G.beep(f,.3,"sine",.04,i*.12))},1000)}
+    else bar.style.width=rankPct(tot,ra)+"%";
+  },1600);
+  if(fresh.length)setTimeout(()=>{
+    const u=r.querySelector(".w-unlock");if(screen!=="win"||!u)return;
+    const cols=["#ffc93c","#ff7a1a","#2bb673","#3d7bff","#ff6fb5","#9b7bff"];
+    u.insertAdjacentHTML("beforeend",Array.from({length:36},(_,k)=>{const a=Math.random()*Math.PI*2,d=70+Math.random()*120;
+      return`<i style="--c:${cols[k%cols.length]};--x:calc(-50% + ${Math.round(Math.cos(a)*d*1.6)}px);--y:calc(-50% + ${Math.round(Math.sin(a)*d)}px);--r:${Math.round(Math.random()*720-360)}deg;--t:${(.2+Math.random()*.3).toFixed(2)}s"></i>`}).join(""));
+    u.classList.add("show");u.scrollIntoView({block:"nearest",behavior:"smooth"});
+    r.querySelector("[data-next]").classList.add("pulse");
+    [392,523,659,784].forEach((f,k)=>G.beep(f,.12,"square",.035,k*.09));
+    [1047,1319,1568].forEach(f=>G.beep(f,.5,"sine",.04,.42));
+  },2100);
+  r.querySelector("[data-again]").onclick=()=>play(info.i);
+  r.querySelector("[data-next]").onclick=()=>{if(L.daily||nx==null)show("menu");else show("map",{from:info.i,to:nx})};
+  r.querySelector("[data-next]").focus();
+}
+
+const SCREENS={title,menu,map,win};
+show("title");

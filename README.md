@@ -101,7 +101,7 @@ Tik 7 keer snel op het Bliep-logo, of typ <code>bliep</code> op het toetsenbord.
 
 ## Zelf aan de slag
 
-Het hele spel zit in één bestand, `index.html`, zonder build-stap of afhankelijkheden. Start een lokale server in deze map:
+Het spel is gewone HTML, CSS en JavaScript-modules, zonder build-stap of afhankelijkheden. Start een lokale server in deze map (modules werken niet via `file://`):
 
 ```bash
 python3 -m http.server 8000
@@ -117,7 +117,20 @@ node --test
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | Het spel: levels, blokken, uitvoering, tekenen en de schermen (titel, missiecentrum, sterrenkaart) |
+| `index.html` | De opbouw van de pagina |
+| `css/game.css` | Alle opmaak |
+| `js/main.js` | Start het spel en de service worker |
+| `js/engine.js` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen |
+| `js/state.js` | Gedeelde toestand (`S`), voortgang en het huidige level |
+| `js/program.js` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
+| `js/defs.js` | Blokken: namen, iconen, kleuren, sensoren |
+| `js/features.js` | Welke blokken een level gebruikt en welke nieuw zijn |
+| `js/lessons.js` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
+| `js/sound.js` | Geluidjes |
+| `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
+| `js/util.js` | Kleine hulpjes: `$` en `sleep` |
+| `js/levels/` | Eén bestand per planeet (`01-stappen.js` … `10-tweeling.js`), `generators.js` voor willekeurige borden, `daily.js` voor de uitdagingen van de dag, `index.js` zet alles op een rij |
+| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), levels en modi (`level.js`), uitleg (`lessons.js`), en de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`, `art.js`) |
 | `sw.js` | Service worker voor offline spelen |
 | `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `icons/` | App-iconen |
