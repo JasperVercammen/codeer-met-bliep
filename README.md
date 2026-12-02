@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="820" alt="Het missiecentrum: de sterrenreis langs de planeten, de missies van vandaag en het tekenblad">
+  <img src="docs/screenshots/missiecentrum.jpg" width="820" alt="Het missiecentrum: de sterrenreis langs de planeten, de missies van vandaag en het tekenblad">
 </p>
 
 ## Hoe werkt het?
@@ -28,6 +28,27 @@ Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokk
 Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
 
 Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Druk eerst op Start en kijk waar het misgaat. Repareer het daarna met zo weinig mogelijk veranderingen: dat geeft de meeste sterren.
+
+## Zo ziet het eruit
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/sterrenkaart.jpg" alt="De sterrenkaart met de raket op weg naar de volgende missie"><br><sub><b>Sterrenkaart</b>: veeg om te vliegen, tik op een missie.</sub></td>
+    <td width="50%"><img src="docs/screenshots/uitleg.jpg" alt="Uitleg bij een nieuw blok, met een voorbeeldbord"><br><sub><b>Uitleg</b>: bij elk nieuw blok eerst kijken, dan zelf proberen.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/programma.jpg" alt="Bliep voert een programma met herhaal en als … dan … anders uit"><br><sub><b>Programmeren</b>: klik blokken in je programma en druk op Start.</sub></td>
+    <td><img src="docs/screenshots/gelukt.jpg" alt="Perfecte landing met drie sterren"><br><sub><b>Gelukt</b>: hoe minder blokken, hoe meer sterren.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/speurneus.jpg" alt="Een Speurneus-missie: het blok met de rode rand liet zien waar het misging"><br><sub><b>Speurneus</b>: zoek de fout en verander alleen wat fout is.</sub></td>
+    <td><img src="docs/screenshots/tekenblad.jpg" alt="Het tekenblad met een spiraal getekend door Bliep"><br><sub><b>Tekenblad</b>: vrij tekenen met kleuren, toverblokken en de teller.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/titel.jpg" alt="Het titelscherm met de lanceerknop"><br><sub><b>Lanceren</b>: vul je naam in en vertrek.</sub></td>
+    <td align="center"><img src="docs/screenshots/mobiel.jpg" width="190" alt="De sterrenkaart op een telefoon"><br><sub><b>Ook op telefoon en tablet.</b></sub></td>
+  </tr>
+</table>
 
 ## Tien planeten, 100 missies
 
@@ -56,6 +77,7 @@ In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en ee
 - **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
 - **Uitleg**: bij elk nieuw blok laat Bliep zien hoe het werkt. Daarna probeer je het zelf op een klein bord. Met *? Uitleg* kijk je het opnieuw.
 - **Hint**: de eerste klik geeft een tip, de tweede toont de oplossing.
+- **Geluid**: tik op de luidspreker rechtsboven om het geluid uit of aan te zetten. Bliep onthoudt je keuze.
 - **Slepen**: verplaats blokken of zet ze ertussen, ook op een tablet.
 
 ## Installeren als app
