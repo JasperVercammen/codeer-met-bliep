@@ -290,6 +290,20 @@ body:not(.playing) .app{display:none}
 .w-rank em{font-style:normal;color:var(--acc)}
 .w-newrank{margin:0;font:800 1rem var(--mono);color:#7ee2a8;opacity:0;max-height:0;overflow:hidden;transition:opacity .6s,max-height .6s,margin .6s}
 .w-newrank.show{opacity:1;max-height:2em;margin-top:8px}
+.w-unlock{display:none;position:relative;overflow:hidden;margin:14px 0 0;padding:14px 12px 16px;border:2px solid #ffc93c;border-radius:12px;background:radial-gradient(circle at 50% 55%,rgba(255,201,60,.3),transparent 70%),var(--deep)}
+.w-unlock.show{display:block;animation:sunlock .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes sunlock{from{opacity:0;transform:scale(.85)}}
+.w-unlock h2{font:800 1.15rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:#ffc93c;margin:0 0 12px}
+.w-unlock .cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.w-unlock .blk{font-size:1.1rem;padding:11px 16px 11px 12px;opacity:0;box-shadow:0 3px 0 var(--ink),0 0 22px rgba(255,201,60,.75);animation:scard .8s cubic-bezier(.2,1.6,.4,1) var(--d) forwards}
+.w-unlock .blk svg{width:26px;height:26px}
+@keyframes scard{0%{opacity:0;transform:translateY(30px) scale(.2) rotate(-30deg)}60%{opacity:1;transform:scale(1.25) rotate(6deg)}100%{opacity:1;transform:none}}
+.w-unlock p{margin:12px 0 0;font-weight:700;color:var(--text)}
+.w-unlock i{position:absolute;left:50%;top:50%;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:sconf 1.1s ease-out var(--t) forwards}
+@keyframes sconf{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.w-btns .sbtn.go.pulse{animation:spulse 1.2s ease-in-out infinite}
+@keyframes spulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,201,60,.35)}}
+@media (prefers-reduced-motion:reduce){.w-unlock .blk{animation-duration:.01s}.w-unlock i{display:none}.w-btns .sbtn.go.pulse{animation:none}}
 .w-btns{display:flex;gap:10px;justify-content:center;margin-top:18px}
 @media (prefers-reduced-motion:reduce){.t-logo svg,.w-card{animation:none}.w-star.on .f{animation-duration:.01s}}
 </style>
@@ -538,8 +552,8 @@ const LEVELS=[
    hint:"Speurneus! Bliep botst. Tel goed: hoe vaak moet hij echt naar rechts?",map:["R...*#","....*.","....B."]},
   {id:"9",w:2,name:"Zigzag",best:4,sol:[{loop:3,body:["right","right","down"]}],loop:true,hint:"Zoek het patroon tussen de sterren.",
    howto:"Herhaal 3 keer: rechts, rechts, omlaag.",map:["R......","..*....","....*..","......B"]},
-  {id:"rondje",w:2,name:"Rondje om de rots",best:8,loop:true,
-   sol:[{loop:4,body:["right"]},{loop:3,body:["down"]},{loop:4,body:["left"]},{loop:2,body:["up"]}],
+  {id:"rondje",w:2,name:"Rondje om de rots",best:7,loop:true,
+   sol:[{loop:4,body:["right"]},{loop:3,body:["down"]},{loop:4,body:["left"]},"up"],
    hint:"Rij helemaal om de rotsen heen. De batterij ligt bijna waar je begon!",map:["R...*",".###.","B###.","*...*"]},
   {id:"zuinig",w:2,name:"Zuinig",best:5,loop:true,sol:[{loop:3,body:["right","right","down","down"]}],
    hint:"Een lange trap. Hoe minder blokken, hoe beter. Lukt het met 5?",
@@ -1069,7 +1083,7 @@ function resetWorld(){
   const base=mode==="draw"?{W:11,H:11,start:[5,5],goal:null,starts:[[5,5]],goals:[],stars:[],rocks:new Set(),doors:new Map(),keyItems:new Map(),gates:new Map(),buttons:new Set(),bdoors:new Set()}:parse(maps[bi]);
   const d=DIR_ORDER.indexOf(mode==="level"&&level().face||"right");
   world=Object.assign(base,{x:base.start[0],y:base.start[1],rx:base.start[0],ry:base.start[1],dir:d,face:DIRS[DIR_ORDER[d]],
-    got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0||base.gates.size>0,pressed:false,ai:0,bots:null});
+    got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0||base.gates.size>0,pressed:false,ai:0,bots:null,fill:0});
   if(base.starts.length>1)world.bots=base.starts.map(([x,y])=>({x,y,rx:x,ry:y,dir:d,face:DIRS[DIR_ORDER[d]],bump:0,bdir:[0,0],jump:0,sad:0}));
   sizeBoard();renderHud();
 }
@@ -1205,14 +1219,27 @@ function draw(t){
     for(let i=0;i<4;i++){const bx=X+c*(.2+i*.2);ctx.fillStyle=world.pressed?"#2bb673":"#ff6b57";rr(bx-c*.05,Y+c*.1,c*.1,c*.8,c*.04);ctx.fill();ctx.stroke()}
     ctx.globalAlpha=1;
   });
+  const need=world.stars.length,want=need?world.got.size/need:1;
+  world.fill+=(want-world.fill)*.12;if(Math.abs(want-world.fill)<.002)world.fill=want;
+  const full=world.fill>.999;
   world.goals.forEach((goal,gi)=>{
     if(!goal)return;
     const[gx,gy]=goal,cx=gx*c+c/2,cy=gy*c+c/2,pulse=1+Math.sin(t/300)*.08;
-    ctx.fillStyle="rgba(255,201,60,.28)";ctx.beginPath();ctx.arc(cx,cy,c*.42*pulse,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=full?"rgba(255,201,60,.28)":"rgba(255,201,60,.08)";ctx.beginPath();ctx.arc(cx,cy,c*.42*pulse,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);
     ctx.fillStyle="#1d2b3a";rr(cx-c*.08,cy-c*.34,c*.16,c*.08,c*.02);ctx.fill();
-    ctx.fillStyle=gi===1?"#3d7bff":"#2bb673";rr(cx-c*.2,cy-c*.28,c*.4,c*.56,c*.07);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#fff";ctx.beginPath();
+    ctx.fillStyle="#3a4a5c";rr(cx-c*.2,cy-c*.28,c*.4,c*.56,c*.07);ctx.fill();
+    if(world.fill>0){
+      ctx.save();rr(cx-c*.2,cy-c*.28,c*.4,c*.56,c*.07);ctx.clip();
+      ctx.fillStyle=gi===1?"#3d7bff":"#2bb673";ctx.fillRect(cx-c*.2,cy+c*.28-c*.56*world.fill,c*.4,c*.56*world.fill);
+      ctx.restore();
+    }
+    if(need&&!full){
+      ctx.strokeStyle="rgba(29,43,58,.55)";ctx.lineWidth=Math.max(1,c*.02);
+      for(let s2=1;s2<need;s2++){const ly=cy+c*.28-c*.56*s2/need;ctx.beginPath();ctx.moveTo(cx-c*.2,ly);ctx.lineTo(cx+c*.2,ly);ctx.stroke()}
+    }
+    ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);rr(cx-c*.2,cy-c*.28,c*.4,c*.56,c*.07);ctx.stroke();
+    ctx.fillStyle=full?"#fff":"rgba(255,255,255,.35)";ctx.beginPath();
     ctx.moveTo(cx+c*.04,cy-c*.2);ctx.lineTo(cx-c*.1,cy+c*.03);ctx.lineTo(cx,cy+c*.03);ctx.lineTo(cx-c*.04,cy+c*.2);ctx.lineTo(cx+c*.1,cy-c*.04);ctx.lineTo(cx,cy-c*.04);ctx.closePath();ctx.fill();
   });
   world.stars.forEach(k2=>{
@@ -1333,15 +1360,33 @@ function addBlock(type,key=target,index=null){
 }
 function paletteTypes(){
   if(mode==="draw")return["up","down","left","right","loop","color","func","setvar","incvar"];
-  const L=level(),t=L.turn?["fwd","turnL","turnR"]:["up","down","left","right"];
+  return typesOf(level());
+}
+function typesOf(L){
+  const t=L.turn?["fwd","turnL","turnR"]:["up","down","left","right"];
   if(L.loop)t.push("loop");if(L.func)t.push("func");if(L.until)t.push("until");if(L.whileB)t.push("whileB");if(L.cond)t.push("if");
   if(L.vars)t.push("setvar","incvar");if(L.dec)t.push("decvar");if(L.wait)t.push("wait");
   return t;
 }
 const srcOptions=()=>mode==="draw"?["num","var"]:["num",...(level().src||[])];
-function senseOptions(){
-  const L=mode==="level"?level():{};
+const senseOptions=()=>sensesOf(mode==="level"?level():{});
+function sensesOf(L){
   return["free",...(L.logic?["nfree"]:[]),...(L.star?["star"]:[]),...(L.logic&&L.star?["nstar"]:[]),...(L.count?["zero","nzero"]:[])];
+}
+function featuresOf(L){
+  return[...typesOf(L).map(t=>"b:"+t),...sensesOf(L).slice(1).map(x=>"s:"+x),...(L.src||[]).map(x=>"l:"+x),...(L.logic?["j:join"]:[])];
+}
+function cardOf(f){
+  const[k,v]=f.split(":"),blk=(t,icon,txt)=>({name:txt,html:`<span class="blk t-${t}">${icon}${txt}</span>`});
+  if(k==="b")return blk(v,ICON[v],LABEL[v]);
+  if(k==="s")return blk("if",ICON.if,"als … "+SENSE[v]);
+  if(k==="l")return blk("loop",ICON.loop,v==="stars"?"herhaal ★ keer":"herhaal teller keer");
+  return blk("if",ICON.if,"en / of");
+}
+function newBlocks(i){
+  const L=LEVELS[i];if(!L||L.daily||!i)return[];
+  const seen=new Set(LEVELS.slice(0,i).filter(x=>!x.daily).flatMap(featuresOf));
+  return featuresOf(L).filter(f=>!seen.has(f)).map(cardOf);
 }
 const cycle=(arr,v)=>arr[(arr.indexOf(v)+1)%arr.length];
 function clauseHTML(id,dir,s,k){
@@ -1673,10 +1718,21 @@ async function runBoard(my){
     await sleep(!value.r?(fast?80:200):value.r.turn?(fast?120:300):(fast?170:420));
   }
 }
-function simulate(i,spec,fnSpec=[],boards=null,lv=null){
+function simulate(i,spec,fnSpec=[],boards=null,lv=null){return headless(i,fromSpec(spec),fromSpec(fnSpec),boards,lv)}
+function looseLoop(i,prog,fn,boards){
+  const loops=[],walk=list=>list.forEach(n=>{if(n.type==="loop"&&(!n.src||n.src==="num"))loops.push(n);["body","els"].forEach(k=>n[k]&&walk(n[k]))});
+  walk(prog);walk(fn);
+  return loops.some(n=>{n.n--;try{return headless(i,prog,fn,boards).every(r=>r==="win")}finally{n.n++}});
+}
+function starsFor(i,spec,fnSpec=[],boards=null){
+  const prog=fromSpec(spec),fn=fromSpec(fnSpec);
+  if(headless(i,prog,fn,boards).some(r=>r!=="win"))return 0;
+  return scoreFor(LEVELS[i],countSpec(spec)+countSpec(fnSpec),looseLoop(i,prog,fn,boards));
+}
+function headless(i,prog,fn,boards=null,lv=null){
   const keep={mode,li,maps,bi,world,p:programs[i],f:fns[i],snd:soundOn,L:LEVELS[i]};
   try{
-    mode="level";li=i;if(lv)LEVELS[i]=lv;soundOn=false;programs[i]=fromSpec(spec);fns[i]=fromSpec(fnSpec);
+    mode="level";li=i;if(lv)LEVELS[i]=lv;soundOn=false;programs[i]=prog;fns[i]=fn;
     maps=boards||LEVELS[i].maps||[LEVELS[i].map];
     return maps.map((_,b)=>{
       bi=b;resetWorld();const g=play();
@@ -1710,16 +1766,16 @@ async function run(){
   }
   setRunning(false);
   if(mode==="draw"){say("Klaar! Mooi gemaakt. Verander iets en kijk wat er gebeurt.","good");beep(660,.08,"triangle");beep(880,.12,"triangle",.04,.09);return}
-  win();
+  win(looseLoop(li,cur(),curFn(),maps));
 }
-function scoreFor(L,n){return n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1}
-function win(){
-  const L=level(),n=total(),score=scoreFor(L,n),old=progress[L.id]||0;
+function scoreFor(L,n,loose=false){return Math.max(1,(n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1)-(loose?1:0))}
+function win(loose){
+  const L=level(),n=total(),score=scoreFor(L,n,loose),old=progress[L.id]||0;
   progress[L.id]=Math.max(old,score);save();
   world.jump=1;
   say(maps.length>1?"Joepie! Je programma werkt op alle borden!":world.bots?"Joepie! Allebei de Blieps hebben weer stroom!":"Joepie! Bliep heeft weer stroom!","good");
   const my=runId,i=li;
-  setTimeout(()=>{if(my===runId&&mode==="level"&&onWin)onWin({L,score,n,i,old})},700);
+  setTimeout(()=>{if(my===runId&&mode==="level"&&onWin)onWin({L,score,n,i,old,loose})},700);
 }
 $("#run").addEventListener("click",run);
 $("#hint").addEventListener("click",()=>{
@@ -1825,7 +1881,7 @@ addEventListener("keydown",e=>{
   if(typed==="bliep"){typed="";toggleAllOpen()}
 });
 let onWin=null,onUnlock=null;
-window.bliepGame={LEVELS,DAILY,FIRST_DAILY,WORLDS,DIFF,progress,TODAY,unlocked,goLevel,setMode,streak,beep,firstRegularOpen,toggleAllOpen,promptInstall,standalone,simulate,countSpec,dailyFor,
+window.bliepGame={LEVELS,DAILY,FIRST_DAILY,WORLDS,DIFF,progress,TODAY,unlocked,goLevel,setMode,streak,beep,firstRegularOpen,toggleAllOpen,promptInstall,standalone,simulate,starsFor,newBlocks,countSpec,dailyFor,
   get mode(){return mode},get canInstall(){return!!installEvt},stop(){runId++;setRunning(false)},
   set onWin(f){onWin=f},set onUnlock(f){onUnlock=f}};
 goLevel(li);
@@ -1861,6 +1917,7 @@ const rankPct=(s,r)=>r.to===r.from?100:Math.round((s-r.from)/(r.to-r.from)*100);
 function lockedMsg(i){let p=i-1;while(p>0&&!G.unlocked(p))p--;return`Nog op slot. Speel eerst level ${p+1}.`}
 function winText(info){
   const{L,score,n}=info;
+  if(info.loose)return`Gelukt! Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.`;
   if(n<L.best)return`Met maar ${n} blokken. Nog korter dan de oplossing van Bliep!`;
   if(score===3)return`Met ${n} blokken. Korter kan het niet.`;
   return`Gelukt met ${n} blokken. Het kan ook met ${L.best}.`;
@@ -2201,7 +2258,7 @@ function map(r,arg){
 /* ---------- missie geslaagd ---------- */
 function win(r,info){
   const{L,score}=info,gained=Math.max(0,score-(info.old||0)),tot=regStars(),before=tot-gained,rb=rankOf(before),ra=rankOf(tot);
-  const nx=nextOf(info),nm=getName();
+  const nx=nextOf(info),nm=getName(),fresh=nx!=null&&!G.progress[G.LEVELS[nx].id]?G.newBlocks(nx):[];
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="w-card panel hazard">
     <p class="kicker">${L.daily?`Missie van vandaag · ${G.DIFF[L.daily]}`:`Missie ${info.i+1} · ${L.name}`}</p>
     <h1>${score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
@@ -2210,7 +2267,9 @@ function win(r,info){
     ${info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto}</p>`:""}
     <div class="w-rank"><div class="nm"><span class="rn">${rb.name}</span><span>★ ${tot}${gained?` <em>+${gained}</em>`:""}</span></div><div class="xp"><i style="width:${rankPct(before,rb)}%"></i></div>
       <p class="w-newrank">Nieuwe rang: <b>${ra.name}</b></p></div>
-    <div class="w-btns"><button class="sbtn" data-again>Opnieuw</button><button class="sbtn go" data-next>${L.daily||nx==null?"Naar menu":"Volgende missie"}</button></div></div></div>`;
+    ${fresh.length?`<div class="w-unlock" role="status"><h2>${fresh.length>1?"Nieuwe blokken!":"Nieuw blok!"}</h2><div class="cards">${fresh.map((c,k)=>c.html.replace('class="blk','style="--d:'+(.25+k*.3)+'s" class="blk')).join("")}</div>
+      <p>Ontgrendeld! Probeer ${fresh.length>1?"ze":"het"} uit in de volgende missie.</p></div>`:""}
+    <div class="w-btns"><button class="sbtn" data-again>Opnieuw</button><button class="sbtn go" data-next>${L.daily||nx==null?"Naar menu":fresh.length?"Probeer het uit!":"Volgende missie"}</button></div></div></div>`;
   twinkle(r.querySelector("canvas"),"#0b1030");
   [0,1,2].forEach(k=>{if(k<score)setTimeout(()=>G.beep([523,659,784][k],.35,"sine",.05),450+k*350)});
   setTimeout(()=>{
@@ -2218,6 +2277,16 @@ function win(r,info){
     if(ra.k>rb.k){bar.style.width="100%";setTimeout(()=>{if(screen!=="win")return;r.querySelector(".rn").textContent=ra.name;bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition="";bar.style.width=rankPct(tot,ra)+"%";r.querySelector(".w-newrank").classList.add("show");[523,659,784].forEach((f,i)=>G.beep(f,.3,"sine",.04,i*.12))},1000)}
     else bar.style.width=rankPct(tot,ra)+"%";
   },1600);
+  if(fresh.length)setTimeout(()=>{
+    const u=r.querySelector(".w-unlock");if(screen!=="win"||!u)return;
+    const cols=["#ffc93c","#ff7a1a","#2bb673","#3d7bff","#ff6fb5","#9b7bff"];
+    u.insertAdjacentHTML("beforeend",Array.from({length:36},(_,k)=>{const a=Math.random()*Math.PI*2,d=70+Math.random()*120;
+      return`<i style="--c:${cols[k%cols.length]};--x:calc(-50% + ${Math.round(Math.cos(a)*d*1.6)}px);--y:calc(-50% + ${Math.round(Math.sin(a)*d)}px);--r:${Math.round(Math.random()*720-360)}deg;--t:${(.2+Math.random()*.3).toFixed(2)}s"></i>`}).join(""));
+    u.classList.add("show");u.scrollIntoView({block:"nearest",behavior:"smooth"});
+    r.querySelector("[data-next]").classList.add("pulse");
+    [392,523,659,784].forEach((f,k)=>G.beep(f,.12,"square",.035,k*.09));
+    [1047,1319,1568].forEach(f=>G.beep(f,.5,"sine",.04,.42));
+  },2100);
   r.querySelector("[data-again]").onclick=()=>play(info.i);
   r.querySelector("[data-next]").onclick=()=>{if(L.daily||nx==null)show("menu");else show("map",{from:info.i,to:nx})};
   r.querySelector("[data-next]").focus();

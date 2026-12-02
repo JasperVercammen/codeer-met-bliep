@@ -25,6 +25,10 @@ Within a planet, difficulty comes before the slot order.
 | `maps`, `map`, `gen` | Boards; `gen` makes new boards at every Start |
 | `dropBoards`, `mazeBoards` | Seeded board generators for Logica and Doolhof |
 
+## Stars
+
+At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A new block or sensor in a level, unseen in any earlier level, gets an unlock moment on the previous level's win screen.
+
 ## Board tiles
 
 | Tile | Meaning |
@@ -38,7 +42,7 @@ Within a planet, difficulty comes before the slot order.
 
 ## Tests
 
-`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best`, checks that `start` and `bad` fail, and checks 28 days of daily challenges.
+`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★, checks that `start` and `bad` fail, and checks 28 days of daily challenges.
 
 ## 1. Stappen — Order of steps
 
@@ -69,7 +73,7 @@ New: Repeat
 | 4 | Lange hoek | `8` | 4 |  |
 | 5 | Eén te veel | `bug2` | 4 | Speurneus |
 | 6 | Zigzag | `9` | 4 |  |
-| 7 | Rondje om de rots | `rondje` | 8 |  |
+| 7 | Rondje om de rots | `rondje` | 7 |  |
 | 8 | Zuinig | `zuinig` | 5 |  |
 | 9 | Patroon | `patroon` | 4 |  |
 | 10 | Meesterproef | `10` | 5 | Boss |
