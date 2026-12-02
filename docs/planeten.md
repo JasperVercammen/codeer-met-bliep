@@ -7,7 +7,7 @@
 | 1 | Introduce the new block |
 | 2–3 | Practise |
 | 4 | Twist |
-| 5 | **Speurneus**: a broken program is prefilled (`start`, `startFn`), the kid fixes it |
+| 5 | **Speurneus**: a broken program is prefilled (`start`, `startFn`). The kid runs it first, sees where it fails, then fixes it. ★★★ = fewest changed blocks (edit distance to `start`) |
 | 6–7 | Combine with earlier planets |
 | 8 | Fewest blocks |
 | 9 | Free: several valid solutions |
