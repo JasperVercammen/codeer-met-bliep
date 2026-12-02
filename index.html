@@ -629,6 +629,7 @@ function mazeBoards(rand,{stars=0}={}){
   }
   return out;
 }
+const NIET_MAPS=[["R...#...","......#.",".......#",".....#.B"],["R.#....","....#..","......#","..#...B"],["R..#.....",".....#...","........#","...#....B"]];
 const ISLANDS=[["#########","#..R....#","#.#####.#","#.#####.#","#.......#","####.####","####B####"],["#######.B","#.R....#.","#.####.#.","#.####...","#........"],["##########","#...R....#","#.######.#","#.######.#","#.#.......","#.#.#####.","#...#....B"]],ROOMS=[["#########","#.....#.B","#.R...#.#","#.....#.#","#.......#","#########"],["B.########","#.#......#","#.#..R...#","#.#......#","#...######"],["#######","#.....#","#.....#","#..R..#","#.....#","###.###","###B###"]];
 const S3MAPS=[["R..#..","......","......",".....B"],["R.....","......","......",".....B"],["R#....","..#...","...#..","....#.",".....B"]];
 
@@ -780,15 +781,15 @@ const LEVELS=[
    hint:"Eindbaas! Bij elke Start nieuwe rotsen. Soms kan Bliep erover, soms alleen eronderdoor. Na elke rots ligt een ster op de middelste rij.",
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, rechts, rechts, omlaag. Anders: omlaag, rechts, rechts, omhoog."},
 
-  {id:"l1",w:5,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"],else:[]},"right"]}],until:true,cond:true,logic:true,
+  {id:"l1",w:5,noElse:true,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"],else:[]},"right"]}],bad:[[{until:[{if:"right",then:["right"],else:["down"]}]}]],until:true,cond:true,logic:true,
    hint:"Nieuw: ‘niet’! Klik in het als-blok op ‘vrij is’ en het wordt ‘niet vrij is’. Bliep gaat altijd naar rechts. Alleen als dat niet kan, eerst omlaag.",
-   tip:"Een als-blok mag een leeg ‘anders’ hebben. Dan doet Bliep daar gewoon niets.",
+   tip:"In deze missie heeft het als-blok geen ‘anders’. Bliep doet dus alleen iets als de regel klopt.",
    howto:"Herhaal tot de batterij: als rechts niet vrij is: omlaag. Daarna rechts.",
-   maps:dropBoards(mulberry32(41),{mark:"rock",single:true,endRight:true})},
-  {id:"l2",w:5,name:"Zijstapje",best:4,sol:[{until:[{if:"down",s:"nfree",then:["right"],else:[]},"down"]}],until:true,cond:true,logic:true,
+   maps:NIET_MAPS},
+  {id:"l2",w:5,noElse:true,name:"Zijstapje",best:4,sol:[{until:[{if:"down",s:"nfree",then:["right"],else:[]},"down"]}],bad:[[{until:[{if:"down",then:["down"],else:["right"]}]}]],until:true,cond:true,logic:true,
    hint:"Nu glijdt Bliep naar beneden. Alleen als hij niet verder kan, stapt hij opzij.",
    howto:"Herhaal tot de batterij: als omlaag niet vrij is: rechts. Daarna omlaag.",
-   maps:dropBoards(mulberry32(42),{mark:"rock",single:true,endRight:true}).map(transpose)},
+   maps:NIET_MAPS.map(transpose)},
   {id:"l3",w:5,name:"Sterrenspoor",best:4,sol:[{until:[{if:"down",s:"star",then:["down"],else:["right"]}]}],bad:[[{until:[{if:"right",then:["right"],else:["down"]}]}]],until:true,cond:true,logic:true,star:true,
    hint:"Geen rotsen! Volg de sterren. Klik op ‘vrij is’ tot er ‘een ster ligt’ staat.",
    howto:"Herhaal tot de batterij: als omlaag een ster ligt: omlaag, anders: rechts.",
@@ -1052,6 +1053,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const TODAY=(()=>{try{const q=new URLSearchParams(location.search).get("dag");if(q&&/^\d{4}-\d\d-\d\d$/.test(q))return q}catch(e){}return ymd(new Date())})();
 const OPP={up:"down",down:"up",left:"right",right:"left"};
 const perp=d=>d==="up"||d==="down"?["left","right"]:["up","down"];
+const noElse=()=>mode==="level"&&!!level().noElse;
 function countSpec(spec){return spec.reduce((a,it)=>a+1+(typeof it==="string"||"setvar" in it?0:countSpec(it.body||it.until||[])+countSpec(it.then||[])+countSpec(it.else||[])),0)}
 function describe(spec){
   return spec.map(it=>{
@@ -1611,8 +1613,8 @@ function nodeInner(n){
   if(n.type==="if")return `<div class="loop k-if" data-id="${n.id}"><div class="loop-head">${ICON.if}als
       ${condHTML(n)}${x}</div>
       ${bodyHTML(n.body,String(n.id),"Wat doet Bliep dan? Klik hier.")}
-      <div class="else-label">anders</div>
-      ${bodyHTML(n.els,n.id+"e","Wat doet Bliep anders? Klik hier.")}</div>`;
+      ${noElse()?"":`<div class="else-label">anders</div>
+      ${bodyHTML(n.els,n.id+"e","Wat doet Bliep anders? Klik hier.")}`}</div>`;
   if(n.type==="color"){
     const light=n.c===1?" light":"";
     return `<div class="chip t-color${light}" data-id="${n.id}" style="--c:${COLORS[n.c]}">${ICON.color}<span class="lbl" data-act="cycle" data-id="${n.id}" title="Klik voor een andere kleur">${CNAMES[n.c]}</span>${x}</div>`;
@@ -1796,7 +1798,7 @@ function* exec(nodes,chain){
     }
     else if(n.type==="if"){
       yield{check:true,n,chain};
-      yield* exec(test(n)?n.body:n.els,chain.concat(n.id));
+      yield* exec(test(n)?n.body:noElse()?[]:n.els,chain.concat(n.id));
     }
     else if(n.type==="func"){
       if(chain.length>40)return;
@@ -2180,7 +2182,7 @@ function lesNode(n){
   if(n.type==="loop")return box("",`${ICON.loop}herhaal ${n.src==="num"?`<span class="num">${n.n}</span>`:`<span class="badge">${n.src==="stars"?"★ sterren":"teller"}</span>`} keer`,body(n.body));
   if(n.type==="whileB")return box(" k-while",`${ICON.whileB}zolang ${cond(n)}`,body(n.body));
   if(n.type==="until")return box(" k-until",`${ICON.until}herhaal tot de batterij`,body(n.body));
-  if(n.type==="if")return box(" k-if",`${ICON.if}als ${cond(n)}`,`${body(n.body)}<div class="else-label">anders</div>${body(n.els)}`);
+  if(n.type==="if")return box(" k-if",`${ICON.if}als ${cond(n)}`,`${body(n.body)}${n.els&&n.els.length?`<div class="else-label">anders</div>${body(n.els)}`:""}`);
   if(n.type==="setvar")return`<div class="chip t-setvar" data-id="${n.id}">${ICON.setvar}zet teller op <span class="num">${n.v}</span></div>`;
   return`<div class="chip t-${n.type}" data-id="${n.id}">${ICON[n.type]}${LABEL[n.type]}</div>`;
 }

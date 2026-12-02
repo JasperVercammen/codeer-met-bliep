@@ -63,3 +63,17 @@ test("an earlier mission's solution never earns three stars on a later one", () 
       }
   }
 });
+
+test("the first Logica missions cannot be won with three stars without 'niet'", () => {
+  const D = ["right", "down", "up", "left"];
+  for (const id of ["l1", "l2"]) {
+    const i = G.LEVELS.findIndex(L => L.id === id), boards = G.LEVELS[i].maps;
+    for (const x of D) for (const a of D) for (const c of D)
+      for (const p of [
+        [{ until: [{ if: x, then: [a], else: [] }, c] }],
+        [{ until: [c, { if: x, then: [a], else: [] }] }],
+        [{ until: [{ if: x, then: [a, c], else: [] }] }],
+        [{ until: [{ if: x, then: [a], else: [c] }] }],
+      ]) assert.ok(G.simulate(i, p, [], boards).some(r => r !== "win"), `${id}: ${JSON.stringify(p)}`);
+  }
+});
