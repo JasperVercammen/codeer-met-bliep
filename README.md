@@ -27,7 +27,7 @@ Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokk
 
 Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
 
-Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Vind jij het?
+Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Druk eerst op Start en kijk waar het misgaat. Repareer het daarna met zo weinig mogelijk veranderingen: dat geeft de meeste sterren.
 
 ## Tien planeten, 100 missies
 
