@@ -26,6 +26,14 @@ test("a failing program earns no stars", () => {
 });
 
 for (const [i, L] of G.LEVELS.entries()) {
-  if (L.daily || L.gen) continue;
-  test(`${L.id} solution earns 3 stars`, () => assert.equal(G.starsFor(i, L.sol, L.fnSol || []), 3));
+  if (L.daily) continue;
+  const boards = L.gen ? Array.from({ length: 20 }, () => L.gen()).flat() : null;
+  test(`${L.id} solution earns 3 stars`, () => assert.equal(G.starsFor(i, L.sol, L.fnSol || [], boards), 3));
 }
+
+test("daily challenge solutions earn 3 stars", () => {
+  for (let d = 1; d <= 28; d++) {
+    const day = `2026-02-${String(d).padStart(2, "0")}`;
+    for (const L of G.dailyFor(day)) assert.equal(G.starsFor(G.FIRST_DAILY, L.sol, [], L.maps, L), 3, `${day} ${L.daily}`);
+  }
+});

@@ -376,6 +376,7 @@ function stair(n){
 }
 const transpose=rows=>[...rows[0]].map((_,x)=>rows.map(r=>r[x]).join(""));
 const flipV=rows=>rows.slice().reverse();
+const flipH=rows=>rows.map(r=>[...r].reverse().join(""));
 function randomBoards(rand=Math.random){
   const rnd=n=>Math.floor(rand()*n);
   const out=[];
@@ -410,6 +411,22 @@ function rockRows(rand=Math.random){
     if(freeTop.length)top[freeTop[rnd(freeTop.length)]]="*";
     top[0]="R";top[W-1]="B";
     out.push([top.join(""),bot.join("")]);
+  }
+  return out;
+}
+function detourRows(rand=Math.random){
+  const rnd=n=>Math.floor(rand()*n),out=[];
+  let over=0,under=0;
+  for(let k=0;k<3;k++){
+    const W=9+rnd(3),rows=[0,1,2].map(()=>Array(W).fill("."));
+    for(let x=2+rnd(2);x<=W-2;x+=3+rnd(2)){
+      rows[1][x]="#";
+      const up=k===2&&!over?true:k===2&&!under?false:rand()<.5;
+      if(up){rows[2][x]="#";over++}else{rows[0][x-1]="#";under++}
+      if(x+1<W-1)rows[1][x+1]="*";
+    }
+    rows[1][0]="R";rows[1][W-1]="B";
+    out.push(rows.map(r=>r.join("")));
   }
   return out;
 }
@@ -528,9 +545,9 @@ const LEVELS=[
    howto:"Eerst twee keer omlaag, dan vier keer rechts.",map:["R.#..","..#..","....B"]},
   {id:"bug1",w:1,name:"Verkeerde pijl",best:6,sol:["right","right","down","down","right","right"],start:["right","right","down","up","right","right"],
    hint:"Speurneus! Dit programma heeft één foutje. Druk op Start en kijk waar Bliep misloopt. Kun jij het repareren?",
-   howto:"Het vierde blok moet omlaag zijn: rechts, rechts, omlaag, omlaag, rechts, rechts.",map:["R..#.","...#.","....B"]},
-  {id:"4",w:1,name:"Sterren sparen",best:6,sol:["right","right","right","right","down","down"],hint:"Pak onderweg alle sterren. Pas daarna telt de batterij.",
-   howto:"Vier keer rechts en dan twee keer omlaag. Zo pak je de sterren onderweg.",map:["R.*..","....*","....B"]},
+   howto:"Het vierde blok moet omlaag zijn: rechts, rechts, omlaag, omlaag, rechts, rechts.",map:["R..#.","...#.","#...B"]},
+  {id:"4",w:1,name:"Sterren sparen",best:6,sol:["down","right","down","right","right","right"],hint:"Pak onderweg alle sterren. Pas daarna telt de batterij.",
+   howto:"Omlaag, rechts (ster!), omlaag, dan drie keer rechts (ster!).",map:["R....",".*...","...*B"]},
   {id:"omweg",w:1,name:"Omweg",best:10,sol:["up","left","left","down","down","down","right","right","right","right"],
    hint:"Twee sterren, elk aan een andere kant. Welke pak je eerst?",map:["..*..","*.R..",".....","....B"]},
   {id:"kort",w:1,name:"Kortste weg",best:9,sol:["right","down","down","right","right","up","up","right","right"],
@@ -620,10 +637,10 @@ const LEVELS=[
    howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag.",maps:S3MAPS},
   {id:"glij",w:4,name:"Glijbaan",best:4,sol:[{until:[{if:"down",then:["down"],else:["right"]}]}],until:true,cond:true,
    hint:"Nu wil Bliep vooral naar beneden glijden. Pas je regel aan!",
-   howto:"Herhaal tot de batterij. Daarin: als omlaag vrij is: omlaag, anders: rechts.",maps:S3MAPS.map(transpose)},
-  {id:"bug3",w:4,name:"Omgedraaid",best:4,sol:[{until:[{if:"right",then:["right"],else:["down"]}]}],until:true,cond:true,start:[{until:[{if:"right",then:["down"],else:["right"]}]}],
-   hint:"Speurneus! De regel klopt bijna. Kijk wat Bliep doet als de weg vrij is, en wat anders.",
-   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag.",maps:S3MAPS},
+   howto:"Herhaal tot de batterij. Daarin: als omlaag vrij is: omlaag, anders: rechts.",maps:[["R..#","..##","....","...B"],["R....#","....##","#.....","#.....",".....B"],transpose(S3MAPS[2])]},
+  {id:"bug3",w:4,name:"Omgedraaid",best:4,sol:[{until:[{if:"left",then:["left"],else:["down"]}]}],until:true,cond:true,start:[{until:[{if:"left",then:["down"],else:["left"]}]}],
+   hint:"Speurneus! Bliep rijdt nu naar links. De regel klopt bijna. Kijk wat Bliep doet als de weg vrij is, en wat anders.",
+   howto:"Herhaal tot de batterij. Daarin: als links vrij is: links, anders: omlaag.",maps:S3MAPS.map(flipH)},
   {id:"omhoog",w:4,name:"Omhoog!",best:4,sol:[{until:[{if:"right",then:["right"],else:["up"]}]}],until:true,cond:true,
    hint:"Bliep begint onderaan en de batterij staat bovenaan.",
    howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omhoog.",maps:S3MAPS.map(flipV)},
@@ -631,16 +648,16 @@ const LEVELS=[
    hint:"Aan het einde van de tunnel ligt de batterij boven of onder Bliep. Zet een als-blok in een als-blok!",
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, anders: omlaag.",
    maps:[["######B","R......","#######"],["#####","R....","####B"],["#########","R........","########B"]]},
-  {id:"slalom",w:4,name:"Slalom",best:6,sol:[{until:[{if:"right",then:["right"],else:[{if:"up",then:["up"],else:["down"]}]}]}],until:true,cond:true,
-   hint:"Bliep rijdt naar rechts. Staat er een rots? Dan stapt hij omhoog of omlaag, waar het vrij is.",
-   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, anders: omlaag.",
-   maps:[["....#...","R.#..#..","..##...B"],["......B",".....#.","R..#..."],["R.#..B","......","......"]]},
+  {id:"slalom",w:4,name:"Slalom",best:6,sol:[{until:[{if:"right",then:["right"],else:[{if:"down",then:["down"],else:["up"]}]}]}],until:true,cond:true,
+   hint:"Bliep rijdt naar rechts. Staat er een rots? Kijk eerst of omlaag vrij is. Boven zit soms een val!",
+   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omlaag vrij is: omlaag, anders: omhoog.",
+   maps:[["..#.....","R.#..#.B","........"],["R..#..","...#..","......","....#B"],["......","R.#.#B",".#...."]]},
   {id:"rotsen",w:4,name:"Over de rotsen",best:7,sol:[{until:[{if:"right",then:["right"],else:["down","right","right","up"]}]}],until:true,cond:true,gen:rockRows,
    hint:"Bij elke Start nieuwe rotsen. Rij er onderdoor: omlaag, twee keer rechts, weer omhoog.",
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: omlaag, rechts, rechts, omhoog."},
-  {id:"18",w:4,name:"Verrassingsbord",best:4,sol:[{until:[{if:"right",then:["right"],else:["down"]}]}],until:true,cond:true,gen:randomBoards,
-   hint:"Bij elke Start maakt de computer nieuwe borden. Werkt jouw programma op borden die je nog nooit zag?",
-   howto:"Herhaal tot de batterij. Daarin: als rechts vrij is: rechts, anders: omlaag."},
+  {id:"18",w:4,name:"Verrassingsbord",best:12,sol:[{until:[{if:"right",then:["right"],else:[{if:"up",then:["up","right","right","down"],else:["down","right","right","up"]}]}]}],until:true,cond:true,gen:detourRows,
+   hint:"Eindbaas! Bij elke Start nieuwe rotsen. Soms kan Bliep erover, soms alleen eronderdoor. Na elke rots ligt een ster op de middelste rij.",
+   howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, rechts, rechts, omlaag. Anders: omlaag, rechts, rechts, omhoog."},
 
   {id:"l1",w:5,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"],else:[]},"right"]}],until:true,cond:true,logic:true,
    hint:"Nieuw: ‘niet’! Klik in het als-blok op ‘vrij is’ en het wordt ‘niet vrij is’. Bliep gaat altijd naar rechts. Alleen als dat niet kan, eerst omlaag.",
@@ -1083,7 +1100,7 @@ function resetWorld(){
   const base=mode==="draw"?{W:11,H:11,start:[5,5],goal:null,starts:[[5,5]],goals:[],stars:[],rocks:new Set(),doors:new Map(),keyItems:new Map(),gates:new Map(),buttons:new Set(),bdoors:new Set()}:parse(maps[bi]);
   const d=DIR_ORDER.indexOf(mode==="level"&&level().face||"right");
   world=Object.assign(base,{x:base.start[0],y:base.start[1],rx:base.start[0],ry:base.start[1],dir:d,face:DIRS[DIR_ORDER[d]],
-    got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0||base.gates.size>0,pressed:false,ai:0,bots:null,fill:0});
+    got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0||base.gates.size>0,pressed:false,ai:0,bots:null,fill:base.stars.length?0:1});
   if(base.starts.length>1)world.bots=base.starts.map(([x,y])=>({x,y,rx:x,ry:y,dir:d,face:DIRS[DIR_ORDER[d]],bump:0,bdir:[0,0],jump:0,sad:0}));
   sizeBoard();renderHud();
 }
@@ -1719,15 +1736,15 @@ async function runBoard(my){
   }
 }
 function simulate(i,spec,fnSpec=[],boards=null,lv=null){return headless(i,fromSpec(spec),fromSpec(fnSpec),boards,lv)}
-function looseLoop(i,prog,fn,boards){
+function looseLoop(i,prog,fn,boards,lv=null){
   const loops=[],walk=list=>list.forEach(n=>{if(n.type==="loop"&&(!n.src||n.src==="num"))loops.push(n);["body","els"].forEach(k=>n[k]&&walk(n[k]))});
   walk(prog);walk(fn);
-  return loops.some(n=>{n.n--;try{return headless(i,prog,fn,boards).every(r=>r==="win")}finally{n.n++}});
+  return loops.some(n=>{n.n--;try{return headless(i,prog,fn,boards,lv).every(r=>r==="win")}finally{n.n++}});
 }
-function starsFor(i,spec,fnSpec=[],boards=null){
+function starsFor(i,spec,fnSpec=[],boards=null,lv=null){
   const prog=fromSpec(spec),fn=fromSpec(fnSpec);
-  if(headless(i,prog,fn,boards).some(r=>r!=="win"))return 0;
-  return scoreFor(LEVELS[i],countSpec(spec)+countSpec(fnSpec),looseLoop(i,prog,fn,boards));
+  if(headless(i,prog,fn,boards,lv).some(r=>r!=="win"))return 0;
+  return scoreFor(lv||LEVELS[i],countSpec(spec)+countSpec(fnSpec),looseLoop(i,prog,fn,boards,lv));
 }
 function headless(i,prog,fn,boards=null,lv=null){
   const keep={mode,li,maps,bi,world,p:programs[i],f:fns[i],snd:soundOn,L:LEVELS[i]};
@@ -1738,7 +1755,7 @@ function headless(i,prog,fn,boards=null,lv=null){
       bi=b;resetWorld();const g=play();
       for(;;){const{value,done}=g.next();if(done)return value==="win"?"win":value.msg}
     });
-  }finally{({mode,li,maps,bi,world}=keep);LEVELS[i]=keep.L;programs[i]=keep.p;fns[i]=keep.f;soundOn=keep.snd}
+  }finally{({mode,li,maps,bi,world}=keep);LEVELS[i]=keep.L;programs[i]=keep.p;fns[i]=keep.f;soundOn=keep.snd;sizeBoard();renderHud()}
 }
 async function run(){
   if(running){runId++;setRunning(false);say("Gestopt. Pas je programma aan en probeer opnieuw.");return}

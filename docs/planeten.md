@@ -27,7 +27,7 @@ Within a planet, difficulty comes before the slot order.
 
 ## Stars
 
-At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A new block or sensor in a level, unseen in any earlier level, gets an unlock moment on the previous level's win screen.
+At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A block, sensor, loop source (★, teller) or en/of that no earlier level has gets an unlock moment on the previous level's win screen, until the new level has been played.
 
 ## Board tiles
 
@@ -42,7 +42,7 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 ## Tests
 
-`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★, checks that `start` and `bad` fail, and checks 28 days of daily challenges.
+`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges.
 
 ## 1. Stappen — Order of steps
 
