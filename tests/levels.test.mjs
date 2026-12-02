@@ -40,3 +40,23 @@ test("twin Blieps explain a locked door", () => {
   const [msg] = G.simulate(i, [{ loop: 4, body: ["right"] }], [], [["R.A.B", ".....", "r...b"]]);
   assert.match(msg, /deur zit op slot/);
 });
+
+test("every mission needs its own solution", () => {
+  const seen = new Map();
+  for (const { L } of levels) {
+    const key = JSON.stringify([L.sol, L.fnSol || []]);
+    assert.ok(!seen.has(key), `${L.name} has the same solution as ${seen.get(key)}`);
+    seen.set(key, L.name);
+  }
+});
+
+test("an earlier mission's solution never earns three stars on a later one", () => {
+  const cost = L => G.countSpec(L.sol) + G.countSpec(L.fnSol || []);
+  for (let k = 0; k < levels.length; k++) {
+    const { L, i } = levels[k];
+    for (const { L: P } of levels.slice(0, k).filter(({ L: P }) => P.w === L.w && cost(P) <= L.best)) {
+      const res = G.simulate(i, P.sol, P.fnSol || [], boardsOf(L));
+      assert.ok(res.some(r => r !== "win"), `${P.name}'s solution also solves ${L.name}`);
+    }
+  }
+});

@@ -23,7 +23,7 @@ Within a planet, difficulty comes before the slot order.
 | `start`, `startFn` | Speurneus program loaded into the level |
 | `bad` | Programs that must fail, so the planet's new idea is needed |
 | `maps`, `map`, `gen` | Boards; `gen` makes new boards at every Start |
-| `dropBoards`, `mazeBoards` | Seeded board generators for Logica and Doolhof |
+| `dropBoards`, `detourRows`, `starPaths`, `mazeBoards`, `trailMazes` | Board generators; `mazeBoards` is seeded for fixed mazes |
 
 ## Stars
 
@@ -42,7 +42,7 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 ## Tests
 
-`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges.
+`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars.
 
 ## 1. Stappen — Order of steps
 
@@ -110,7 +110,7 @@ New: Repeat until, if … else
 | 7 | Boven of onder? | `17` | 6 |  |
 | 8 | Slalom | `slalom` | 6 |  |
 | 9 | Over de rotsen | `rotsen` | 7 | Random boards |
-| 10 | Verrassingsbord | `18` | 4 | Random boards |
+| 10 | Verrassingsbord | `18` | 12 | Random boards |
 
 ## 5. Logica — And, or, not
 
@@ -126,8 +126,8 @@ New: `niet`, `en`, `of`, star sensor
 | 6 | Andersom met en | `l6` | 4 |  |
 | 7 | Duiken | `l7` | 5 |  |
 | 8 | Rots of ster | `l8` | 4 |  |
-| 9 | Omhoog denken | `l9` | 4 |  |
-| 10 | Logica-poort | `l10` | 4 | Random boards |
+| 9 | Boven en onder | `l9` | 8 |  |
+| 10 | Logica-poort | `l10` | 6 | Random boards |
 
 ## 6. Draaien — Robot's point of view
 
@@ -173,7 +173,7 @@ New: While, counter, teller − 1, `de teller (niet) 0 is`
 | 2 | Sterrenteller | `c2` | 5 |  |
 | 3 | Dubbel zoveel | `c5` | 6 |  |
 | 4 | Groeiende trap | `c3` | 7 |  |
-| 5 | Begint bij nul | `bug8` | 7 | Speurneus |
+| 5 | Begint bij nul | `bug8` | 6 | Speurneus |
 | 6 | Spiraal | `c4` | 6 |  |
 | 7 | Tel en kijk | `telkijk` | 5 |  |
 | 8 | Aftellen | `aftel` | 7 |  |
@@ -182,20 +182,20 @@ New: While, counter, teller − 1, `de teller (niet) 0 is`
 
 ## 9. Doolhof — Algorithms
 
-New: Wall-following in generated mazes
+New: Wall-following, islands that trap a hand on the wall, open rooms, star trails
 
 | # | Level | id | ★★★ blocks | Kind |
 |---|---|---|---|---|
 | 1 | Volg de muur | `d6` | 4 |  |
 | 2 | Rechterhand | `rechterhand` | 7 |  |
 | 3 | Linkerhand | `linkerhand` | 7 |  |
-| 4 | Doodlopend | `doodlopend` | 7 |  |
-| 5 | Verkeerde volgorde | `bug9` | 7 | Speurneus |
-| 6 | Sterrendoolhof | `sterdoolhof` | 7 |  |
-| 7 | Sleuteldoolhof | `sleuteldoolhof` | 7 |  |
+| 4 | Open veld | `doodlopend` | 10 |  |
+| 5 | Verkeerde draai | `bug9` | 5 | Speurneus |
+| 6 | Slakkenhuis | `sterdoolhof` | 4 |  |
+| 7 | Sleutelkamer | `sleuteldoolhof` | 6 |  |
 | 8 | Kortste regel | `kortsteregel` | 5 |  |
-| 9 | Eigen regel | `eigenregel` | 7 | Random boards |
-| 10 | Het grote doolhof | `grootdoolhof` | 5 | Random boards |
+| 9 | Eigen regel | `eigenregel` | 8 |  |
+| 10 | Het grote doolhof | `grootdoolhof` | 6 | Random boards |
 
 ## 10. Tweeling — Running at the same time
 
@@ -208,10 +208,10 @@ New: Two Blieps, `wacht`, button doors
 | 3 | Eén rots | `tw3` | 7 |  |
 | 4 | Wacht even | `tw4` | 4 |  |
 | 5 | Kapot wachten | `tw5` | 4 | Speurneus |
-| 6 | Niet botsen | `tw6` | 4 |  |
+| 6 | Niet botsen | `tw6` | 6 |  |
 | 7 | Knop voor de ander | `tw7` | 6 |  |
 | 8 | Sterren delen | `tw8` | 4 |  |
-| 9 | Samenwerken | `tw9` | 4 |  |
+| 9 | Samenwerken | `tw9` | 7 |  |
 | 10 | Melkwegfinale | `tw10` | 9 | Boss |
 
 
