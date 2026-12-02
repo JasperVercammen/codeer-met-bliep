@@ -64,16 +64,24 @@ test("an earlier mission's solution never earns three stars on a later one", () 
   }
 });
 
-test("the first Logica missions cannot be won with three stars without 'niet'", () => {
+test("the first Logica missions need 'niet' for three stars", () => {
   const D = ["right", "down", "up", "left"];
+  const conds = D.flatMap(x => [{ if: x }, ...["en", "of"].flatMap(join => D.map(dir => ({ if: x, join, c2: { dir } })))]);
+  const progs = [];
+  for (const c of conds) for (const a of D) {
+    progs.push([{ until: [{ ...c, then: [a] }] }]);
+    for (const b of D)
+      progs.push(
+        [{ until: [{ ...c, then: [a] }, b] }],
+        [{ until: [b, { ...c, then: [a] }] }],
+        [{ until: [{ ...c, then: [a, b] }] }],
+        [b, { until: [{ ...c, then: [a] }] }],
+      );
+    for (const x of D) progs.push([{ until: [{ ...c, then: [{ if: x, then: [a] }] }] }]);
+  }
+  for (const a of D) for (const b of D) for (const c of D) progs.push([{ until: [a, b, c] }], [a, { until: [b, c] }]);
   for (const id of ["l1", "l2"]) {
     const i = G.LEVELS.findIndex(L => L.id === id), boards = G.LEVELS[i].maps;
-    for (const x of D) for (const a of D) for (const c of D)
-      for (const p of [
-        [{ until: [{ if: x, then: [a], else: [] }, c] }],
-        [{ until: [c, { if: x, then: [a], else: [] }] }],
-        [{ until: [{ if: x, then: [a, c], else: [] }] }],
-        [{ until: [{ if: x, then: [a], else: [c] }] }],
-      ]) assert.ok(G.simulate(i, p, [], boards).some(r => r !== "win"), `${id}: ${JSON.stringify(p)}`);
+    for (const p of progs) assert.ok(G.simulate(i, p, [], boards).some(r => r !== "win"), `${id}: ${JSON.stringify(p)}`);
   }
 });

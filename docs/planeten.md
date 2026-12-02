@@ -22,6 +22,7 @@ Within a planet, difficulty comes before the slot order.
 | `sol`, `fnSol` | Reference solution; its block count is `best`, and the hint shows it when there is no `howto` |
 | `start`, `startFn` | Speurneus program loaded into the level |
 | `bad` | Programs that must fail, so the planet's new idea is needed |
+| `noElse` | The als-blok has no ‘anders’; used where ‘niet’ must be learned |
 | `maps`, `map`, `gen` | Boards; `gen` makes new boards at every Start |
 | `dropBoards`, `detourRows`, `starPaths`, `mazeBoards`, `trailMazes` | Board generators: seeded with `mulberry32` for fixed boards, `Math.random` for `gen` levels |
 
@@ -42,7 +43,7 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 ## Tests
 
-`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
+`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Niet vrij and Zijstapje are checked against every short program without ‘niet’. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
 
 ## 1. Stappen — Order of steps
 

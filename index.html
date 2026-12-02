@@ -781,14 +781,15 @@ const LEVELS=[
    hint:"Eindbaas! Bij elke Start nieuwe rotsen. Soms kan Bliep erover, soms alleen eronderdoor. Na elke rots ligt een ster op de middelste rij.",
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omhoog vrij is: omhoog, rechts, rechts, omlaag. Anders: omlaag, rechts, rechts, omhoog."},
 
-  {id:"l1",w:5,noElse:true,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"],else:[]},"right"]}],bad:[[{until:[{if:"right",then:["right"],else:["down"]}]}]],until:true,cond:true,logic:true,
+  {id:"l1",w:5,noElse:true,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"]},"right"]}],bad:[[{until:[{if:"down",then:["down"]},"right"]}]],until:true,cond:true,logic:true,
    hint:"Nieuw: ‘niet’! Klik in het als-blok op ‘vrij is’ en het wordt ‘niet vrij is’. Bliep gaat altijd naar rechts. Alleen als dat niet kan, eerst omlaag.",
    tip:"In deze missie heeft het als-blok geen ‘anders’. Bliep doet dus alleen iets als de regel klopt.",
    howto:"Herhaal tot de batterij: als rechts niet vrij is: omlaag. Daarna rechts.",
    maps:NIET_MAPS},
-  {id:"l2",w:5,noElse:true,name:"Zijstapje",best:4,sol:[{until:[{if:"down",s:"nfree",then:["right"],else:[]},"down"]}],bad:[[{until:[{if:"down",then:["down"],else:["right"]}]}]],until:true,cond:true,logic:true,
+  {id:"l2",w:5,noElse:true,name:"Zijstapje",best:4,sol:[{until:[{if:"down",s:"nfree",then:["right"]},"down"]}],bad:[[{until:[{if:"right",then:["right"]},"down"]}]],until:true,cond:true,logic:true,
    hint:"Nu glijdt Bliep naar beneden. Alleen als hij niet verder kan, stapt hij opzij.",
    howto:"Herhaal tot de batterij: als omlaag niet vrij is: rechts. Daarna omlaag.",
+   tip:"Ook hier heeft het als-blok geen ‘anders’. Gebruik ‘niet vrij is’.",
    maps:NIET_MAPS.map(transpose)},
   {id:"l3",w:5,name:"Sterrenspoor",best:4,sol:[{until:[{if:"down",s:"star",then:["down"],else:["right"]}]}],bad:[[{until:[{if:"right",then:["right"],else:["down"]}]}]],until:true,cond:true,logic:true,star:true,
    hint:"Geen rotsen! Volg de sterren. Klik op ‘vrij is’ tot er ‘een ster ligt’ staat.",
@@ -1053,7 +1054,6 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const TODAY=(()=>{try{const q=new URLSearchParams(location.search).get("dag");if(q&&/^\d{4}-\d\d-\d\d$/.test(q))return q}catch(e){}return ymd(new Date())})();
 const OPP={up:"down",down:"up",left:"right",right:"left"};
 const perp=d=>d==="up"||d==="down"?["left","right"]:["up","down"];
-const noElse=()=>mode==="level"&&!!level().noElse;
 function countSpec(spec){return spec.reduce((a,it)=>a+1+(typeof it==="string"||"setvar" in it?0:countSpec(it.body||it.until||[])+countSpec(it.then||[])+countSpec(it.else||[])),0)}
 function describe(spec){
   return spec.map(it=>{
@@ -1206,6 +1206,7 @@ const curFn=()=>mode==="draw"?fns.draw:fns[li];
 const level=()=>LEVELS[li];
 const rel=()=>mode==="level"&&!!level().turn;
 const hasFn=()=>mode==="draw"||!!level().func;
+const noElse=()=>mode==="level"&&!!level().noElse;
 let allOpen=false;
 try{allOpen=localStorage.getItem("bliep-alles")==="1"}catch(e){}
 const unlocked=i=>allOpen||i===0||!!LEVELS[i].daily||!!progress[LEVELS[i-1].id]||!!progress[LEVELS[i].id];
@@ -1457,7 +1458,7 @@ function draw(t){
 function frame(t){if(document.body.classList.contains("playing"))draw(t);requestAnimationFrame(frame)}
 
 /* ---------- programma ---------- */
-function count(nodes){return nodes.reduce((a,n)=>a+1+(n.body?count(n.body):0)+(n.els?count(n.els):0),0)}
+function count(nodes){return nodes.reduce((a,n)=>a+1+(n.body?count(n.body):0)+(n.els&&!noElse()?count(n.els):0),0)}
 const total=()=>count(cur())+(hasFn()?count(curFn()):0);
 function find(nodes,id){
   for(let i=0;i<nodes.length;i++){
