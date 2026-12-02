@@ -54,6 +54,7 @@ In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en ee
 
 - **Rangen**: met elke ster klim je van Ruimtecadet tot Melkweglegende.
 - **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
+- **Uitleg**: bij elk nieuw blok laat Bliep zien hoe het werkt. Daarna probeer je het zelf op een klein bord. Met *? Uitleg* kijk je het opnieuw.
 - **Hint**: de eerste klik geeft een tip, de tweede toont de oplossing.
 - **Slepen**: verplaats blokken of zet ze ertussen, ook op een tablet.
 
