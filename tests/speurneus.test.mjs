@@ -1,31 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { G } from "./game.mjs";
+import { starsFor } from "../js/engine.js";
+import { LEVELS, WORLDS } from "../js/levels/index.js";
+import { changesFor, fixBest, fromSpec } from "../js/program.js";
 
-const at = id => G.LEVELS.findIndex(L => L.id === id);
-const repairs = G.LEVELS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);
+const at = id => LEVELS.findIndex(L => L.id === id);
+const repairs = LEVELS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);
 
-test("every planet has a Speurneus mission", () => assert.equal(repairs.length, Object.keys(G.WORLDS).length));
+test("every planet has a Speurneus mission", () => assert.equal(repairs.length, Object.keys(WORLDS).length));
 
-for (const { L, i } of repairs) {
+for (const { L } of repairs) {
   test(`${L.id} is fixed with a few changes`, () => {
-    assert.equal(G.changesFor(i, L.start, L.startFn || []), 0);
-    assert.ok(G.fixBest(i) >= 1 && G.fixBest(i) <= 2, `fix needs ${G.fixBest(i)} changes`);
+    assert.equal(changesFor(L, fromSpec(L.start), fromSpec(L.startFn || [])), 0);
+    assert.ok(fixBest(L) >= 1 && fixBest(L) <= 2, `fix needs ${fixBest(L)} changes`);
   });
 }
 
 test("a loop count counts as one change", () => {
-  assert.equal(G.changesFor(at("bug2"), [{ loop: 4, body: ["right"] }, { loop: 2, body: ["down"] }]), 1);
+  assert.equal(changesFor(LEVELS[at("bug2")], fromSpec([{ loop: 4, body: ["right"] }, { loop: 2, body: ["down"] }]), []), 1);
 });
 
 test("changing more than needed loses a star", () => {
-  assert.equal(G.starsFor(at("bug1"), ["down", "right", "right", "down", "right", "right"]), 2);
+  assert.equal(starsFor(at("bug1"), ["down", "right", "right", "down", "right", "right"]), 2);
 });
 
 test("rebuilding from scratch earns one star", () => {
-  assert.equal(G.starsFor(at("bug2"), ["right", "right", "right", "right", "down", "down"]), 1);
+  assert.equal(starsFor(at("bug2"), ["right", "right", "right", "right", "down", "down"]), 1);
 });
 
 for (const { L, i } of repairs) {
-  test(`${L.id} broken program earns no stars`, () => assert.equal(G.starsFor(i, L.start, L.startFn || []), 0));
+  test(`${L.id} broken program earns no stars`, () => assert.equal(starsFor(i, L.start, L.startFn || []), 0));
 }

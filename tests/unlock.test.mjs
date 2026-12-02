@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { G } from "./game.mjs";
+import { newBlocks } from "../js/features.js";
+import { LEVELS } from "../js/levels/index.js";
 
-const names = id => G.newBlocks(G.LEVELS.findIndex(L => L.id === id)).map(c => c.name);
+const names = id => newBlocks(LEVELS.findIndex(L => L.id === id)).map(c => c.name);
 
 test("a level unlocks the blocks no earlier level had", () => {
   assert.deepEqual(names("6"), ["herhaal"]);
