@@ -25,3 +25,7 @@ test("changing more than needed loses a star", () => {
 test("rebuilding from scratch earns one star", () => {
   assert.equal(G.starsFor(at("bug2"), ["right", "right", "right", "right", "down", "down"]), 1);
 });
+
+for (const { L, i } of repairs) {
+  test(`${L.id} broken program earns no stars`, () => assert.equal(G.starsFor(i, L.start, L.startFn || []), 0));
+}

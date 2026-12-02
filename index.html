@@ -1120,7 +1120,7 @@ const save=()=>{try{localStorage.setItem("bliep-v1",JSON.stringify(progress))}ca
 
 let exampleIdx=0,mode="level",li=0,target=null,uid=1,running=false,runId=0,fast=false,soundOn=true,hintStep=0;
 try{soundOn=localStorage.getItem("bliep-geluid")!=="0"}catch(e){}
-let maps=[],bi=0,status=[],probe=false,crashId=null;
+let maps=[],bi=0,status=[],probe=false,crashId=null,lastBump=null;
 const programs={draw:[]},fns={draw:[]};
 LEVELS.forEach((_,i)=>{programs[i]=[];fns[i]=[]});
 const firstRegularOpen=()=>{const i=LEVELS.findIndex(L=>!L.daily&&!progress[L.id]);return i<0?FIRST_DAILY-1:i};
@@ -1404,7 +1404,7 @@ const hasFunc=n=>n.type==="func"||(n.body||[]).some(hasFunc)||(n.els||[]).some(h
 function validTarget(){if(target!==null&&target!=="fn"&&!findAny(parseInt(target,10)))target=null}
 function edited(){runId++;crashId=null;if(!running){status=[];renderBoards();resetWorld()}renderProgram()}
 function lookFirst(){
-  if(!probe)return false;
+  if(!probe||mode!=="level")return false;
   say("Eerst speuren! Druk op Start en kijk waar Bliep misloopt. Daarna mag je repareren.","bad");
   const b=$("#run");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");b.addEventListener("animationend",()=>b.classList.remove("shake"),{once:true});beep(260,.08,"triangle",.04);
   return true;
@@ -1447,7 +1447,7 @@ function distance(a,b){
   return row[b.length];
 }
 function changesFor(L,prog,fn){return distance(tokens(fromSpec(L.start)),tokens(prog))+distance(tokens(fromSpec(L.startFn||[])),tokens(fn))}
-const fixBest=L=>L.fixBest??(L.fixBest=changesFor(L,fromSpec(L.sol),fromSpec(L.fnSol||[])));
+const fixCache=new Map(),fixBest=L=>{if(!fixCache.has(L))fixCache.set(L,changesFor(L,fromSpec(L.sol),fromSpec(L.fnSol||[])));return fixCache.get(L)};
 const fixScore=(L,c)=>c<=fixBest(L)?3:c<=fixBest(L)+2?2:1;
 function loadStart(i){
   const L=LEVELS[i];
@@ -1823,14 +1823,13 @@ function* play(){
   world.sad=1;beep(200,.2,"triangle");
   return{msg:left?`Bliep heeft nog niet alle sterren. Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`:"Bliep is nog niet bij de batterij. Nog even proberen!"};
 }
-let lastRun=null;
 async function runBoard(my){
-  const g=play();lastRun=null;
+  const g=play();lastBump=null;
   for(;;){
     if(my!==runId)return"abort";
     const{value,done}=g.next();
     if(done)return value;
-    mark(value.st);lastRun=value.st;
+    mark(value.st);if(value.r&&!value.r.ok)lastBump=value.st;
     await sleep(!value.r?(fast?80:200):value.r.turn?(fast?120:300):(fast?170:420));
   }
 }
@@ -1858,9 +1857,10 @@ function headless(i,prog,fn,boards=null,lv=null){
   }finally{({mode,li,maps,bi,world}=keep);LEVELS[i]=keep.L;programs[i]=keep.p;fns[i]=keep.f;soundOn=keep.snd;sizeBoard();renderHud()}
 }
 async function run(){
-  if(running){runId++;setRunning(false);say("Gestopt. Pas je programma aan en probeer opnieuw.");return}
+  if(running){runId++;setRunning(false);renderProgram();say("Gestopt. Pas je programma aan en probeer opnieuw.");return}
   if(!cur().length){say("Je programma is nog leeg. Klik of sleep eerst een paar blokken!","bad");return}
   if(mode==="level"&&level().gen){maps=level().gen();bi=0}
+  const first=probe;probe=false;crashId=null;
   status=[];target=null;renderProgram();
   const my=++runId;setRunning(true);
   const n=mode==="draw"?1:maps.length;
@@ -1877,10 +1877,10 @@ async function run(){
       let msg=(n>1?`Bord ${b+1}: `:"")+res.msg;
       if(mode==="level"){
         status[b]="fail";renderBoards();
-        const found=probe;probe=false;crashId=lastRun?lastRun.n.id:null;renderProgram();
+        crashId=lastBump?lastBump.n.id:null;renderProgram();
         const ce=crashId!==null&&matchMedia("(min-width:861px)").matches&&document.querySelector(".crash");if(ce)ce.scrollIntoView({block:"nearest",behavior:"smooth"});
         if(crashId!==null)msg+=" Het blok met de rode rand was aan de beurt.";
-        if(level().start)msg=found?"Gevonden! "+msg+" Nu jij: verander alleen wat fout is.":msg+" Nog niet helemaal gerepareerd.";
+        if(level().start)msg=first?(crashId!==null?"Gevonden! ":"Zie je wat er misgaat? ")+msg+" Nu jij: verander alleen wat fout is.":msg+" Nog niet helemaal gerepareerd.";
       }
       say(msg,"bad");
       return;
@@ -1944,7 +1944,7 @@ function goLevel(i){
   renderBoards();renderPalette();resetWorld();renderProgram();say(L.hint);
 }
 function setMode(m){
-  runId++;setRunning(false);mode=m;target=null;
+  runId++;setRunning(false);mode=m;target=null;probe=false;crashId=null;
   $("#example").hidden=m!=="draw";
   if(m==="level"){goLevel(li);return}
   $("#lvTitle").textContent="Tekenblad";$("#lvMeta").textContent="Vrij spelen";
@@ -2433,10 +2433,10 @@ function win(r,info){
   const nx=nextOf(info),nm=getName(),fresh=nx!=null&&!G.progress[G.LEVELS[nx].id]?G.newBlocks(nx):[];
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="w-card panel hazard">
     <p class="kicker">${L.daily?`Missie van vandaag · ${G.DIFF[L.daily]}`:`Missie ${info.i+1} · ${L.name}`}</p>
-    <h1>${info.L.start?(score===3?"Zaak opgelost!":"Gerepareerd!"):score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
+    <h1>${L.start?(score===3?"Zaak opgelost!":"Gerepareerd!"):score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
     <div class="w-stars">${[0,1,2].map(k=>`<span class="w-star ${k<score?"on":""}" style="--d:${.45+k*.35}s">${starSVG(false)}<span class="f">${starSVG(true)}</span></span>`).join("")}</div>
     <p class="w-text">${nm?`Goed gedaan, ${esc(nm)}! `:""}${winText(info)}</p>
-    ${info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto||howtoOf(L.sol,L.fnSol)}</p>`:""}
+    ${!L.start&&info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto||howtoOf(L.sol,L.fnSol)}</p>`:""}
     <div class="w-rank"><div class="nm"><span class="rn">${rb.name}</span><span>★ ${tot}${gained?` <em>+${gained}</em>`:""}</span></div><div class="xp"><i style="width:${rankPct(before,rb)}%"></i></div>
       <p class="w-newrank">Nieuwe rang: <b>${ra.name}</b></p></div>
     ${fresh.length?`<div class="w-unlock" role="status"><h2>${fresh.length>1?"Nieuwe blokken!":"Nieuw blok!"}</h2><div class="cards">${fresh.map((c,k)=>c.html.replace('class="blk','style="--d:'+(.25+k*.3)+'s" class="blk')).join("")}</div>
