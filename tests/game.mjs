@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const src = html.slice(html.indexOf("<script>") + 8, html.indexOf("</script>", html.indexOf("<script>")));
+const src = readFileSync(new URL("../js/game.js", import.meta.url), "utf8");
 
 const dummy = new Proxy(function () {}, {
   get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k === "then" ? undefined : dummy),
