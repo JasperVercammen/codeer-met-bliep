@@ -404,11 +404,9 @@ function rockRows(rand=Math.random){
   const out=[];
   for(let k=0;k<3;k++){
     const W=8+rnd(3),top=Array(W).fill("."),bot=Array(W).fill("."),used=new Set();
-    for(let x=2+rnd(2);x<=W-3;x+=3+rnd(2)){top[x]="#";used.add(x-1);used.add(x);used.add(x+1)}
+    for(let x=2+rnd(2);x<=W-3;x+=3+rnd(2)){top[x]="#";top[x+1]="*";used.add(x-1);used.add(x);used.add(x+1)}
     const freeBot=[...Array(W).keys()].filter(x=>!used.has(x));
     if(freeBot.length&&rand()<.7)bot[freeBot[rnd(freeBot.length)]]="#";
-    const freeTop=[...Array(W).keys()].filter(x=>x>0&&x<W-1&&top[x]===".");
-    if(freeTop.length)top[freeTop[rnd(freeTop.length)]]="*";
     top[0]="R";top[W-1]="B";
     out.push([top.join(""),bot.join("")]);
   }
@@ -432,25 +430,30 @@ function detourRows(rand=Math.random){
 }
 function starPaths(rand=Math.random){
   const rnd=n=>Math.floor(rand()*n),out=[];
-  let ups=0;
+  let ups=0,rocks=0;
   while(out.length<3){
     const W=6+rnd(3),H=4+rnd(2),g=[...Array(H)].map(()=>Array(W).fill("."));
-    let x=0,y=rnd(H),sy=y,u=0;
+    let x=0,y=rnd(H),sy=y,u=0,r=0,noUp=false;
     while(x<W-1){
-      if(x>0&&rand()<.75){
-        const ty=rnd(H);
-        if(ty!==y){const d=ty>y?1:-1;if(d<0)u++;while(y!==ty){y+=d;g[y][x]="*"}}
+      const ty=x>0&&rand()<.75?rnd(H):y,d=Math.sign(ty-y);
+      if(d<0&&noUp){x++;noUp=false;continue}
+      noUp=false;
+      if(d<0)u++;
+      while(y!==ty){
+        if(d>0&&rand()<.4){g[y][x+1]="#";r++;noUp=true}else g[y+d][x]="*";
+        y+=d;
       }
       x++;
     }
-    if(g.flat().filter(c=>c==="*").length<4||out.length===2&&!ups&&!u)continue;
-    ups+=u;
+    const stars=g.flat().filter(c=>c==="*").length;
+    if(stars+r<4||out.length===2&&(!ups&&!u||!rocks&&!r))continue;
+    ups+=u;rocks+=r;
     g[sy][0]="R";g[y][W-1]="B";
     out.push(g.map(r=>r.join("")));
   }
   return out;
 }
-function dropBoards(rand,{mark="star",edge=true,single=false,endRight=false,endDown=false,extra=0}={}){
+function dropBoards(rand,{mark="star",edge=true,single=false,endRight=false,endDown=false}={}){
   const rnd=n=>Math.floor(rand()*n),out=[];
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   for(let k=0;k<3;k++){
@@ -471,17 +474,14 @@ function dropBoards(rand,{mark="star",edge=true,single=false,endRight=false,endD
       path.add(x+","+y);
     }
     if(marks<2){k--;continue}
-    for(let t=0,placed=0;t<80&&placed<extra;t++){
-      const rx=rnd(W),ry=rnd(H);
-      if(!path.has(rx+","+ry)&&g[ry][rx]==="."){g[ry][rx]="#";placed++}
-    }
     g[0][0]="R";g[H-1][W-1]="B";
     out.push(g.map(r=>r.join("")));
   }
   return out;
 }
+const MAZE_D=[[1,0],[0,1],[-1,0],[0,-1]];
 function trailMazes(rand=Math.random){
-  const rnd=n=>Math.floor(rand()*n),out=[],D=[[1,0],[0,1],[-1,0],[0,-1]];
+  const rnd=n=>Math.floor(rand()*n),out=[],D=MAZE_D;
   const rules=[f=>f(1)?1:f(0)?0:3,f=>f(3)?3:f(0)?0:1,f=>f(0)?0:1,f=>f(0)?0:3,f=>f(0)?0:f(1)?1:3];
   const solves=(g,W,H,stars,rule)=>{
     let x=0,y=0,d=0,left=new Set(stars);
@@ -495,66 +495,45 @@ function trailMazes(rand=Math.random){
     return false;
   };
   for(let tries=0;out.length<3;tries++){
-    const cx=5,cy=4,W=2*cx-1,H=2*cy-1,g=[...Array(H)].map(()=>Array(W).fill("#"));
-    const stack=[[0,0]];g[0][0]=".";
-    while(stack.length){
-      const[x,y]=stack[stack.length-1],nb=D.map(([dx,dy])=>[x+2*dx,y+2*dy,dx,dy]).filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H&&g[b][a]==="#");
-      if(!nb.length){stack.pop();continue}
-      const[a,b,dx,dy]=nb[rnd(nb.length)];g[y+dy][x+dx]=".";g[b][a]=".";stack.push([a,b]);
-    }
+    const g=carveMaze(rnd,5,4),W=g[0].length,H=g.length;
     for(let k=0;k<4;k++){const x=1+rnd(W-2),y=1+rnd(H-2);if((x+y)%2&&g[y][x]==="#")g[y][x]="."}
     const prev=new Map([["0,0",null]]),q=[[0,0]];
     while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D){const a=x+dx,b=y+dy,k=a+","+b;if(a>=0&&b>=0&&a<W&&b<H&&g[b][a]!=="#"&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b])}}}
     const path=[];for(let c=prev.get((W-1)+","+(H-1));c&&c+""!=="0,0";c=prev.get(c+""))path.push(c+"");
-    if(tries<200&&rules.some(r=>solves(g,W,H,path,r)))continue;
+    if(tries<5000&&rules.some(r=>solves(g,W,H,path,r)))continue;
     for(const c of path){const[x,y]=c.split(",").map(Number);g[y][x]="*"}
     g[0][0]="R";g[H-1][W-1]="B";
     out.push(g.map(r=>r.join("")));
   }
   return out;
 }
-function mazeBoards(rand,{hand="r",stars=0,key=false,cw=0,ch=0}={}){
-  const rnd=n=>Math.floor(rand()*n),out=[],D=[[1,0],[0,1],[-1,0],[0,-1]];
+function carveMaze(rnd,cx,cy){
+  const W=2*cx-1,H=2*cy-1,g=[...Array(H)].map(()=>Array(W).fill("#")),stack=[[0,0]];g[0][0]=".";
+  while(stack.length){
+    const[x,y]=stack[stack.length-1],nb=MAZE_D.map(([dx,dy])=>[x+2*dx,y+2*dy,dx,dy]).filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H&&g[b][a]==="#");
+    if(!nb.length){stack.pop();continue}
+    const[a,b,dx,dy]=nb[rnd(nb.length)];g[y+dy][x+dx]=".";g[b][a]=".";stack.push([a,b]);
+  }
+  return g;
+}
+function mazeBoards(rand,{stars=0}={}){
+  const rnd=n=>Math.floor(rand()*n),out=[];
   const walk=(g,W,H)=>{
-    const open=(x,y,keys)=>x>=0&&y>=0&&x<W&&y<H&&g[y][x]!=="#"&&(g[y][x]!=="A"||keys>0);
-    let x=0,y=0,d=0,keys=0,moves=0;const seen=[];const got=new Set();
-    const turn=hand==="r"?1:3;
+    const open=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&g[y][x]!=="#";
+    let x=0,y=0,d=0,moves=0;const seen=[];
     while(moves<300){
-      if(x===W-1&&y===H-1)return{seen,got};
-      const s=D[(d+turn)%4],f=D[d];
-      if(open(x+s[0],y+s[1],keys)){d=(d+turn)%4}
-      else if(!open(x+f[0],y+f[1],keys)){d=(d+4-turn)%4;continue}
-      x+=D[d][0];y+=D[d][1];moves++;
-      if(g[y][x]==="a"){keys++;g[y][x]="."}else if(g[y][x]==="A"){keys--;g[y][x]="."}
-      got.add(x+","+y);seen.push([x,y]);
+      if(x===W-1&&y===H-1)return seen;
+      const s=MAZE_D[(d+1)%4],f=MAZE_D[d];
+      if(open(x+s[0],y+s[1]))d=(d+1)%4;
+      else if(!open(x+f[0],y+f[1])){d=(d+3)%4;continue}
+      x+=MAZE_D[d][0];y+=MAZE_D[d][1];moves++;seen.push([x,y]);
     }
     return null;
   };
   while(out.length<3){
-    const cx=cw||3+rnd(3),cy=ch||3+rnd(2),W=2*cx-1,H=2*cy-1,g=[...Array(H)].map(()=>Array(W).fill("#"));
-    const stack=[[0,0]];g[0][0]=".";
-    while(stack.length){
-      const[x,y]=stack[stack.length-1],nb=D.map(([dx,dy])=>[x+2*dx,y+2*dy,dx,dy]).filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H&&g[b][a]==="#");
-      if(!nb.length){stack.pop();continue}
-      const[a,b,dx,dy]=nb[rnd(nb.length)];g[y+dy][x+dx]=".";g[b][a]=".";stack.push([a,b]);
-    }
-    if(key){
-      const prev=new Map([["0,0",null]]),q=[[0,0]];
-      while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D){const a=x+dx,b=y+dy,k=a+","+b;if(a>=0&&b>=0&&a<W&&b<H&&g[b][a]!=="#"&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b])}}}
-      const path=[];for(let c=[W-1,H-1];c;c=prev.get(c+""))path.unshift(c);
-      const links=path.slice(path.length>>1,-1).filter(([x,y])=>x%2||y%2);
-      if(!links.length)continue;
-      const[dx,dy]=links[rnd(links.length)];g[dy][dx]="A";
-      const before=new Set(),q2=[[0,0]];before.add("0,0");
-      while(q2.length){const[x,y]=q2.shift();for(const[ex,ey]of D){const a=x+ex,b=y+ey,k=a+","+b;if(a>=0&&b>=0&&a<W&&b<H&&g[b][a]==="."&&!before.has(k)){before.add(k);q2.push([a,b])}}}
-      const spots=[...before].filter(k=>k!=="0,0");
-      if(!spots.length)continue;
-      const[kx,ky]=spots[rnd(spots.length)].split(",").map(Number);g[ky][kx]="a";
-    }
-    const trial=g.map(r=>r.slice()),run=walk(trial,W,H);
-    if(!run)continue;
-    const cand=run.seen.filter(([x,y])=>g[y][x]==="."&&!(x===W-1&&y===H-1)).map(c=>c+"");
-    const picks=[...new Set(cand)];
+    const g=carveMaze(rnd,3+rnd(3),3+rnd(2)),W=g[0].length,H=g.length,seen=walk(g,W,H);
+    if(!seen)continue;
+    const picks=[...new Set(seen.filter(([x,y])=>!(x===W-1&&y===H-1)).map(c=>c+""))];
     if(picks.length<stars)continue;
     for(let i=0;i<stars;i++){const[x,y]=picks.splice(rnd(picks.length),1)[0].split(",").map(Number);g[y][x]="*"}
     g[0][0]="R";g[H-1][W-1]="B";
@@ -707,7 +686,7 @@ const LEVELS=[
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: als omlaag vrij is: omlaag, anders: omhoog.",
    maps:[["..#.....","R.#..#.B","........"],["R..#..","...#..","......","....#B"],["......","R.#.#B",".#...."]]},
   {id:"rotsen",w:4,name:"Over de rotsen",best:7,sol:[{until:[{if:"right",then:["right"],else:["down","right","right","up"]}]}],until:true,cond:true,gen:rockRows,
-   hint:"Bij elke Start nieuwe rotsen. Rij er onderdoor: omlaag, twee keer rechts, weer omhoog.",
+   hint:"Bij elke Start nieuwe rotsen. Rij er onderdoor: omlaag, twee keer rechts, weer omhoog. Achter elke rots ligt een ster.",
    howto:"Herhaal tot de batterij. Als rechts vrij is: rechts. Anders: omlaag, rechts, rechts, omhoog."},
   {id:"18",w:4,name:"Verrassingsbord",best:12,sol:[{until:[{if:"right",then:["right"],else:[{if:"up",then:["up","right","right","down"],else:["down","right","right","up"]}]}]}],until:true,cond:true,gen:detourRows,
    hint:"Eindbaas! Bij elke Start nieuwe rotsen. Soms kan Bliep erover, soms alleen eronderdoor. Na elke rots ligt een ster op de middelste rij.",
@@ -751,9 +730,9 @@ const LEVELS=[
    hint:"Sterren boven én onder de weg. Haal ze allemaal op. Er zijn meerdere goede regels!",
    howto:"Herhaal tot de batterij: als omhoog een ster ligt: omhoog, omlaag. Als omlaag een ster ligt: omlaag, omhoog. Daarna rechts.",
    maps:[["..*...*.","R......B",".*..*..."],[".*.*...","R.....B","...*.*."],["....*.","R....B","..*..."]]},
-  {id:"l10",w:5,name:"Logica-poort",best:6,sol:[{until:[{if:"down",s:"star",then:["down"],else:[{if:"up",s:"star",then:["up"],else:["right"]}]}]}],until:true,cond:true,logic:true,star:true,gen:()=>starPaths(Math.random),
-   hint:"Eindbaas! Bij elke Start een nieuw sterrenpad, soms omhoog, soms omlaag. Volg de sterren naar de batterij.",
-   howto:"Herhaal tot de batterij: als omlaag een ster ligt: omlaag. Anders: als omhoog een ster ligt: omhoog, anders: rechts."},
+  {id:"l10",w:5,name:"Logica-poort",best:6,sol:[{until:[{if:"down",s:"star",join:"of",c2:{dir:"right",s:"nfree"},then:["down"],else:[{if:"up",s:"star",then:["up"],else:["right"]}]}]}],bad:[[{until:[{if:"down",s:"star",then:["down"],else:[{if:"up",s:"star",then:["up"],else:["right"]}]}]}]],until:true,cond:true,logic:true,star:true,gen:()=>starPaths(Math.random),
+   hint:"Eindbaas! Bij elke Start een nieuw pad, soms omhoog, soms omlaag. Omlaag gaat Bliep bij een ster onder hem of een rots voor hem. Omhoog alleen bij een ster.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt of rechts niet vrij is: omlaag. Anders: als omhoog een ster ligt: omhoog, anders: rechts."},
 
   {id:"d1",w:6,name:"Kijk goed!",best:6,sol:["fwd","fwd","fwd","turnR","fwd","fwd"],turn:true,face:"right",
    hint:"Nieuw: Bliep heeft geen pijlen meer! Hij rijdt vooruit of draait op zijn plek. Het gele pijltje laat zien waar hij naartoe kijkt.",
@@ -883,7 +862,7 @@ const LEVELS=[
    maps:ISLANDS},
   {id:"doodlopend",w:9,name:"Open veld",best:10,turn:true,until:true,cond:true,face:"right",whileB:true,sol:[{w:"fwd",body:["fwd"]},"turnL",{until:[{if:"rhand",then:["turnR","fwd"],else:[{if:"fwd",then:["fwd"],else:["turnL"]}]}]}],
    hint:"Bliep staat midden in een grote kamer. Daar heeft zijn hand niets om vast te houden! Rij eerst rechtdoor tot de muur, draai links, en volg dan de muur met je rechterhand.",
-   howto:"Zolang vooruit vrij is: vooruit. Draai links. Herhaal tot de batterij: de rechterhand-regel.",
+   howto:"Zolang vooruit vrij is: vooruit. Draai links. Herhaal tot de batterij: als rechts vrij is: draai rechts, vooruit. Anders: als vooruit vrij is: vooruit, anders: draai links.",
    maps:ROOMS},
   {id:"bug9",w:9,name:"Verkeerde draai",best:5,turn:true,until:true,cond:true,face:"right",whileB:true,logic:true,sol:[{until:["turnL",{w:"fwd",s:"nfree",body:["turnR"]},"fwd"]}],start:[{until:["turnL",{w:"fwd",s:"nfree",body:["turnL"]},"fwd"]}],
    hint:"Speurneus! Een korte linkerhand-regel: draai links, en zolang vooruit niet vrij is: draai… Welke kant op moet Bliep dan zoeken?",
@@ -894,14 +873,16 @@ const LEVELS=[
    howto:"Herhaal tot de batterij: als vooruit vrij is: vooruit, anders: draai links.",
    maps:[["*......",".#####.","...B##.","######.","R.....*"],["*........",".#######.",".#B....#.",".#####.#.","......*#.","########.","R.......*"],["*.....R",".######",".##B...",".#####.","......*"]]},
   {id:"sleuteldoolhof",w:9,name:"Sleutelkamer",best:6,turn:true,until:true,cond:true,face:"right",sol:[{until:[{if:"fwd",then:["fwd"],else:[{if:"rhand",then:["turnR"],else:["turnL"]}]}]}],
-   hint:"De batterij ligt in een geheime kamer. Een hand aan de muur brengt je er nooit! Rij rechtdoor, en kies bij een muur: rechts als het kan, anders links.",
+   hint:"De batterij ligt in een geheime kamer achter een deur. Pak onderweg de sleutel! Een hand aan de muur brengt je er nooit. Rij rechtdoor, en kies bij een muur: rechts als het kan, anders links.",
    howto:"Herhaal tot de batterij: als vooruit vrij is: vooruit. Anders: als rechts vrij is: draai rechts, anders: draai links.",
    maps:[[".........",".#######.",".##.AB##.","Ra..####.",".#######.","........."],["...........",".#########.",".#########.","R.a..A.###.",".#####.###.",".#####..B#.",".#########.","..........."],["........",".######.",".#B.###.",".##.###.","Ra.A###.",".######.","........"]]},
   {id:"kortsteregel",w:9,name:"Kortste regel",best:5,turn:true,until:true,cond:true,face:"right",whileB:true,logic:true,sol:[{until:["turnR",{w:"fwd",s:"nfree",body:["turnL"]},"fwd"]}],
-   hint:"Nu zit het eiland aan de andere kant. Kan de rechterhand-regel korter? Draai eerst rechts. Zolang vooruit niet vrij is: draai links. Dan vooruit.",
+   hint:"Weer een eiland, maar nu aan de linkerkant van Bliep. Kan de rechterhand-regel korter? Draai eerst rechts. Zolang vooruit niet vrij is: draai links. Dan vooruit.",
+   howto:"Herhaal tot de batterij: draai rechts. Zolang vooruit niet vrij is: draai links. Vooruit.",
    maps:ISLANDS.map(flipV)},
   {id:"eigenregel",w:9,name:"Eigen regel",best:8,turn:true,until:true,cond:true,face:"right",whileB:true,logic:true,sol:[{w:"fwd",body:["fwd"]},"turnL",{until:["turnR",{w:"fwd",s:"nfree",body:["turnL"]},"fwd"]}],
    hint:"Weer een open veld. Rij eerst naar een muur en volg hem dan. Linkerhand of rechterhand: jij kiest! Lukt het met 8 blokken?",
+   howto:"Zolang vooruit vrij is: vooruit. Draai links. Herhaal tot de batterij: draai rechts. Zolang vooruit niet vrij is: draai links. Vooruit.",
    maps:ROOMS.map(flipV)},
   {id:"grootdoolhof",w:9,name:"Het grote doolhof",best:6,turn:true,until:true,cond:true,face:"right",logic:true,star:true,sol:[{until:[{if:"rhand",s:"star",then:["turnR"],else:[]},{if:"lhand",s:"star",then:["turnL"],else:[]},"fwd"]}],gen:()=>trailMazes(Math.random),
    hint:"Eindbaas! Doolhoven met eilanden: geen hand helpt hier. Maar de sterren wijzen de weg. Ligt er rechts een ster? Draai rechts. Links? Draai links. Dan vooruit.",
@@ -914,7 +895,8 @@ const LEVELS=[
   {id:"tw3",w:10,name:"Eén rots",best:7,until:true,cond:true,
    sol:[{until:[{if:"right",then:["right"],else:["up","right","right","down"]}]}],
    bad:[["right","up",{loop:2,body:["right"]},"down",{loop:2,body:["right"]}]],
-   hint:"Maar één Bliep heeft een rots. Die rijdt er bovenlangs, de ander gewoon rechtdoor. Een als-blok helpt!",map:["......","R.#..B","..#...","r....b"]},
+   hint:"Maar één Bliep heeft een rots. Die rijdt er bovenlangs, de ander gewoon rechtdoor. Een als-blok helpt!",
+   howto:"Herhaal tot de batterij: als rechts vrij is: rechts. Anders: omhoog, rechts, rechts, omlaag.",map:["......","R.#..B","..#...","r....b"]},
   {id:"tw4",w:10,name:"Wacht even",best:4,until:true,cond:true,wait:true,sol:[{until:[{if:"right",then:["right"],else:["wait"]}]}],bad:[[{until:["right"]}]],
    hint:"Nieuw: wacht! De deur van Bliep 2 gaat pas open als Bliep 1 over de knop rijdt. Tot dan wacht Bliep 2.",
    map:["R....K..B","#########","r.D.....b"]},
@@ -935,6 +917,7 @@ const LEVELS=[
    map:["R....B",".*.*..","r....b","..*.*."]},
   {id:"tw9",w:10,name:"Samenwerken",best:7,until:true,cond:true,wait:true,loop:true,logic:true,star:true,sol:[{until:[{if:"down",s:"star",then:["down","up"],else:[]},{if:"right",then:["right"],else:["wait"]}]}],
    hint:"Sterren onder de weg, een knop en een deur. Duik naar de sterren en wacht als het moet. Er zijn meerdere goede manieren.",
+   howto:"Herhaal tot de batterij: als omlaag een ster ligt: omlaag, omhoog. Daarna: als rechts vrij is: rechts, anders: wacht.",
    map:["R...K...B",".*....*..","#########","r.D.....b","...*....."]},
   {id:"tw10",w:10,name:"Melkwegfinale",best:9,until:true,cond:true,wait:true,
    sol:[{until:[{if:"right",then:["right"],else:[{if:"down",then:["down","right","right","up"],else:["wait"]}]}]}],
@@ -2347,7 +2330,7 @@ function win(r,info){
     <h1>${score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
     <div class="w-stars">${[0,1,2].map(k=>`<span class="w-star ${k<score?"on":""}" style="--d:${.45+k*.35}s">${starSVG(false)}<span class="f">${starSVG(true)}</span></span>`).join("")}</div>
     <p class="w-text">${nm?`Goed gedaan, ${esc(nm)}! `:""}${winText(info)}</p>
-    ${info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto}</p>`:""}
+    ${info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto||howtoOf(L.sol,L.fnSol)}</p>`:""}
     <div class="w-rank"><div class="nm"><span class="rn">${rb.name}</span><span>★ ${tot}${gained?` <em>+${gained}</em>`:""}</span></div><div class="xp"><i style="width:${rankPct(before,rb)}%"></i></div>
       <p class="w-newrank">Nieuwe rang: <b>${ra.name}</b></p></div>
     ${fresh.length?`<div class="w-unlock" role="status"><h2>${fresh.length>1?"Nieuwe blokken!":"Nieuw blok!"}</h2><div class="cards">${fresh.map((c,k)=>c.html.replace('class="blk','style="--d:'+(.25+k*.3)+'s" class="blk')).join("")}</div>

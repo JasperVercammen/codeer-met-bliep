@@ -5,7 +5,8 @@ import { G } from "./game.mjs";
 const all = G.LEVELS.map((L, i) => ({ L, i }));
 const levels = all.filter(({ L }) => !L.daily);
 
-const boardsOf = L => (L.gen ? Array.from({ length: 50 }, () => L.gen()).flat() : L.maps || [L.map]);
+const setsOf = L => (L.gen ? Array.from({ length: 50 }, () => L.gen()) : [L.maps || [L.map]]);
+const boardsOf = L => setsOf(L).flat();
 
 for (const { L, i } of all) {
   test(`${L.id} ${L.name}`, () => {
@@ -54,9 +55,11 @@ test("an earlier mission's solution never earns three stars on a later one", () 
   const cost = L => G.countSpec(L.sol) + G.countSpec(L.fnSol || []);
   for (let k = 0; k < levels.length; k++) {
     const { L, i } = levels[k];
-    for (const { L: P } of levels.slice(0, k).filter(({ L: P }) => P.w === L.w && cost(P) <= L.best)) {
-      const res = G.simulate(i, P.sol, P.fnSol || [], boardsOf(L));
-      assert.ok(res.some(r => r !== "win"), `${P.name}'s solution also solves ${L.name}`);
-    }
+    const earlier = levels.slice(0, k).map(e => e.L).filter(P => P.w === L.w && cost(P) <= L.best);
+    for (const boards of setsOf(L))
+      for (const P of earlier) {
+        const res = G.simulate(i, P.sol, P.fnSol || [], boards);
+        assert.ok(res.some(r => r !== "win"), `${P.name}'s solution also solves ${L.name}\n${boards.map(b => b.join("\n")).join("\n\n")}`);
+      }
   }
 });
