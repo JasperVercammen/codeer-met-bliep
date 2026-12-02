@@ -1,5 +1,6 @@
 import { G } from "../api.js";
-import { bliepSVG, homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
+import { homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
+import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
 
@@ -7,7 +8,8 @@ export const N=G.FIRST_DAILY;
 
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-export const root=$("#scr"),back=$("#back"),bg=$("#bgstars");
+const root=$("#scr"),back=$("#back");
+export const bg=$("#bgstars");
 let screen="title",lastLevel=null;
 
 /* ---------- gegevens ---------- */
@@ -21,7 +23,6 @@ export const curLevel=()=>{
   if(!Number.isInteger(lp)||lp<0||lp>=N){lp=0;for(let i=0;i<N;i++)if(starsOf(i)>0)lp=i}
   return starsOf(lp)>0&&lp+1<N&&G.unlocked(lp+1)?lp+1:lp;
 };
-export const WCOL={1:["#bfe9c4","#2bb673","#14663f"],2:["#ffd6ec","#e84fa0","#8a1f59"],3:["#e3d6ff","#8b5cf6","#4a2a99"],4:["#ffe7b0","#ff9f1c","#a35a00"],5:["#c6f4ee","#14b8a6","#0b5c54"],6:["#d9ecff","#3d7bff","#1a3f99"],7:["#ffd9cf","#ff6b57","#9a2b1c"],8:["#d6dcff","#5560e8","#262c8a"],9:["#eedcc6","#b07a45","#5e3b1c"],10:["#e5f6c6","#8cc63f","#466b14"]};
 const RANKS=[[0,"Ruimtecadet"],[10,"Piloot"],[30,"Navigator"],[60,"Kapitein"],[110,"Commandant"],[180,"Sterrenadmiraal"],[270,"Melkweglegende"]];
 function rankOf(s){let k=0;RANKS.forEach((r,i)=>{if(s>=r[0])k=i});const next=RANKS[k+1];return{k,name:RANKS[k][1],from:RANKS[k][0],to:next?next[0]:RANKS[k][0]}}
 const rankPct=(s,r)=>r.to===r.from?100:Math.round((s-r.from)/(r.to-r.from)*100);

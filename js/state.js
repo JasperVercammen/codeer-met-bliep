@@ -18,7 +18,7 @@ try{S.soundOn=localStorage.getItem("bliep-geluid")!=="0"}catch(e){}
 S.maps=[];S.bi=0;S.status=[];S.probe=false;S.crashId=null;S.lastBump=null;
 export const programs={draw:[]},fns={draw:[]};
 LEVELS.forEach((_,i)=>{programs[i]=[];fns[i]=[]});
-export const firstRegularOpen=()=>{const i=LEVELS.findIndex(L=>!L.daily&&!progress[L.id]);return i<0?FIRST_DAILY-1:i};
+const firstRegularOpen=()=>{const i=LEVELS.findIndex(L=>!L.daily&&!progress[L.id]);return i<0?FIRST_DAILY-1:i};
 S.li=firstRegularOpen();
 
 export const cur=()=>S.mode==="draw"?programs.draw:programs[S.li];

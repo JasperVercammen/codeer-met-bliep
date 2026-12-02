@@ -58,5 +58,6 @@ function distance(a,b){
   return row[b.length];
 }
 export function changesFor(L,prog,fn){return distance(tokens(fromSpec(L.start)),tokens(prog))+distance(tokens(fromSpec(L.startFn||[])),tokens(fn))}
-export const fixCache=new Map(),fixBest=L=>{if(!fixCache.has(L))fixCache.set(L,changesFor(L,fromSpec(L.sol),fromSpec(L.fnSol||[])));return fixCache.get(L)};
+const fixCache=new Map();
+export const fixBest=L=>{if(!fixCache.has(L))fixCache.set(L,changesFor(L,fromSpec(L.sol),fromSpec(L.fnSol||[])));return fixCache.get(L)};
 export const fixScore=(L,c)=>c<=fixBest(L)?3:c<=fixBest(L)+2?2:1;

@@ -1,6 +1,6 @@
 import { G } from "../api.js";
-import { rocketImg, starPath } from "./art.js";
-import { N, WCOL, bg, clamp, curLevel, starsOf, worlds } from "./screens.js";
+import { WCOL, rocketImg, starPath } from "./art.js";
+import { N, bg, clamp, curLevel, starsOf, worlds } from "./screens.js";
 import { sleep } from "../util.js";
 
 function skyFx(){

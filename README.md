@@ -127,7 +127,8 @@ node --test
 | `js/features.js` | Welke blokken een level gebruikt en welke nieuw zijn |
 | `js/lessons.js` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `js/sound.js` | Geluidjes |
-| `js/api.js` | `window.bliepGame`: wat de schermen van het spel gebruiken |
+| `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
+| `js/util.js` | Kleine hulpjes: `$` en `sleep` |
 | `js/levels/` | Eén bestand per planeet (`01-stappen.js` … `10-tweeling.js`), `generators.js` voor willekeurige borden, `daily.js` voor de uitdagingen van de dag, `index.js` zet alles op een rij |
 | `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), levels en modi (`level.js`), uitleg (`lessons.js`), en de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`, `art.js`) |
 | `sw.js` | Service worker voor offline spelen |

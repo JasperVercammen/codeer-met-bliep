@@ -1,7 +1,4 @@
-import { G } from "../api.js";
-import { WCOL } from "./screens.js";
-
-export const bliepSVG=G.bliepSVG;
+export const WCOL={1:["#bfe9c4","#2bb673","#14663f"],2:["#ffd6ec","#e84fa0","#8a1f59"],3:["#e3d6ff","#8b5cf6","#4a2a99"],4:["#ffe7b0","#ff9f1c","#a35a00"],5:["#c6f4ee","#14b8a6","#0b5c54"],6:["#d9ecff","#3d7bff","#1a3f99"],7:["#ffd9cf","#ff6b57","#9a2b1c"],8:["#d6dcff","#5560e8","#262c8a"],9:["#eedcc6","#b07a45","#5e3b1c"],10:["#e5f6c6","#8cc63f","#466b14"]};
 export const starPath="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z";
 export const starSVG=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${starPath}" fill="${on?"#ffc93c":"none"}" stroke="${on?"#1d2b3a":"rgba(255,255,255,.35)"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const rocketSVG=`<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg"><path d="M28 112 Q40 150 52 112 Z" fill="#ffc93c"/><path d="M33 112 Q40 138 47 112 Z" fill="#ff6b57"/><path d="M14 92 L4 118 L22 108 Z" fill="#ff6b57" stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"/><path d="M66 92 L76 118 L58 108 Z" fill="#ff6b57" stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"/><path d="M40 4 C64 26 66 70 60 112 H20 C14 70 16 26 40 4 Z" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><circle cx="40" cy="56" r="17" fill="#173a4a" stroke="#1d2b3a" stroke-width="3"/><circle cx="34" cy="55" r="3" fill="#ffc93c"/><circle cx="46" cy="55" r="3" fill="#ffc93c"/><path d="M35 61q5 3 10 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M27 22 Q40 10 53 22" stroke="#ff6b57" stroke-width="5" fill="none"/></svg>`;
