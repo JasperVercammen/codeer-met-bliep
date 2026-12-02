@@ -322,7 +322,7 @@ body.les-open{overflow:hidden}
 .les-card{width:100%;min-width:0;max-width:820px;margin:auto;padding:16px 18px 18px;animation:sfadein .3s both}
 .les-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .les-top .kicker{margin-right:auto}
-.les-skip{border:2px solid var(--edge);background:#3a4552;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem;box-shadow:0 2px 0 var(--edge)}
+.les-skip{border-radius:999px;padding:5px 12px;font:800 .85rem var(--body);letter-spacing:0}
 .les-tabs{order:3;width:100%;display:flex;gap:6px;flex-wrap:wrap}
 .les-tab{border:2px solid var(--edge);background:var(--deep);border-radius:8px;padding:3px 10px;font-weight:800;font-size:.85rem}
 .les-tab.on{background:var(--acc);color:#fff}
@@ -361,7 +361,7 @@ body.les-open{overflow:hidden}
 .les-bl{position:absolute;left:6px;top:-12px;font:800 .7rem var(--mono);font-style:normal;background:var(--paper);border-radius:6px;padding:0 6px}
 .les-cell{display:block;margin:2px;border-radius:5px;background:#285a69;position:relative}
 .les-cell.alt{background:#2f6574}
-.les-cell.rock{background:#7d8796;border-radius:40% 45% 35% 40%;box-shadow:inset 0 -5px 0 #4c5868,inset 4px 4px 0 rgba(255,255,255,.18)}
+.les-cell.rock{background:#7d8796;border-radius:40% 45% 35% 40%;box-shadow:inset 0 -5px 0 var(--line),inset 4px 4px 0 rgba(255,255,255,.18)}
 .les-cell.star::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:var(--sun);font-size:calc(var(--c)*.6);transition:transform .3s,opacity .3s}
 .les-cell.star.got::after{transform:scale(1.8);opacity:0}
 .les-cell.goal::after{content:"";position:absolute;left:32%;right:32%;top:20%;bottom:20%;border:2px solid var(--ink);border-radius:4px;background:linear-gradient(#3a4a5c 30%,var(--green) 30%)}
@@ -380,13 +380,12 @@ body.les-open{overflow:hidden}
 .les-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .les-choice{border:3px solid var(--line);border-radius:12px;background:var(--panel2);padding:8px;box-shadow:0 3px 0 var(--edge);max-width:100%}
 .les-choice .chip,.les-choice .loop{pointer-events:none}
-.les-choice:hover{border-color:var(--sun)}
-.les-choice.picked{border-color:var(--sun)}
+.les-choice:hover,.les-choice.picked{border-color:var(--sun)}
 .les-choice.right{border-color:var(--green);background:#1f3a2c}
 .les-choice.wrong{border-color:var(--coral);opacity:.5}
 .les-word{display:inline-block;font:800 1.3rem var(--display);padding:2px 16px;background:var(--lemon);color:var(--ink);border:2px solid var(--ink);border-radius:8px}
 .les-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
-.les-open{cursor:pointer;color:var(--sun)}
+.les-btn{cursor:pointer;color:var(--sun)}
 @media (max-width:640px){.les-stage{grid-template-columns:minmax(0,1fr)}.les-play{order:-1;position:sticky;top:-16px;z-index:2;background:var(--paper);padding:8px 0;margin-top:-8px}.les-card{padding:14px 12px 16px}.les-card h2{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){.les-gap{animation:none}.les-bot{transition:none}}
 @media (prefers-reduced-motion:reduce){.w-unlock .blk{animation-duration:.01s}.w-unlock i{display:none}.w-btns .sbtn.go.pulse{animation:none}}
@@ -420,7 +419,7 @@ body.les-open{overflow:hidden}
 
     <div class="right">
       <div class="card">
-        <div class="ph"><h3>Blokken</h3><button class="pill les-open" id="lesOpen" hidden>? Uitleg</button></div>
+        <div class="ph"><h3>Blokken</h3><button class="pill les-btn" id="lesOpen" hidden>? Uitleg</button></div>
         <div class="palette" id="palette"></div>
         <p class="tip" id="tip"></p>
       </div>
@@ -2084,6 +2083,12 @@ document.querySelector(".brand svg").addEventListener("click",()=>{
 });
 let typed="";
 addEventListener("keydown",e=>{
+  if(les){
+    if(e.key==="Escape")closeLessons();
+    else if(e.key==="Tab"){const f=[...lesEl.querySelectorAll("button:not([disabled]):not([hidden])")],a=f.indexOf(document.activeElement);
+      if(f.length&&(a<0||(e.shiftKey?a===0:a===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}
+    return;
+  }
   if(e.key.length!==1||e.target.closest&&e.target.closest("input"))return;
   typed=(typed+e.key.toLowerCase()).slice(-5);
   if(typed==="bliep"){typed="";toggleAllOpen()}
@@ -2107,7 +2112,7 @@ const LESSONS=[
    look:{maps:[["R.#","..B"]],spec:[{until:[{if:"right",then:["right"],else:["down"]}]}]},
    try:{ask:"Wat moet Bliep doen als rechts niet vrij is?",maps:[["R..#","...B"],["R#..","...B"]],spec:[{until:[{if:"right",then:["right"],else:["?"]}]}],choices:["up","down","left"],ok:1}},
   {id:"niet",keys:["s:nfree"],title:"Niet",
-   say:["‘niet’ draait de vraag om.","‘Als rechts niet vrij is’ betekent: daar staat iets in de weg.","Klik in het als-blok op ‘vrij is’ om ‘niet’ te kiezen."],
+   say:["‘niet’ draait de vraag om.","Niet vrij? Dan staat er iets in de weg.","Klik in het als-blok op ‘vrij is’ om ‘niet’ te kiezen."],
    look:{maps:[["R.#.","...B"]],spec:[{until:[{if:"right",s:"nfree",then:["down"],else:[]},"right"]}]},
    try:{ask:"Bliep rijdt omlaag. Wat doet hij als omlaag niet vrij is?",maps:[["R.","#.","..",".B"]],spec:[{until:[{if:"down",s:"nfree",then:["?"],else:[]},"down"]}],choices:["left","right","up"],ok:1}},
   {id:"enof",keys:["j:join"],title:"En / of",
@@ -2127,7 +2132,7 @@ const LESSONS=[
    look:{maps:[["R..","...","..B"]],spec:[{w:"right",body:["right"]},{w:"down",body:["down"]}]},
    try:{ask:"Welk blok werkt op allebei de borden?",maps:[["R..","..B"],["R....","....B"]],spec:[{w:"down",body:["down"]},"?"],choices:["right",{w:"right",body:["right"]},{loop:2,body:["right"]}],ok:1}},
   {id:"sterteller",keys:["l:stars"],lv:{src:["stars"]},title:"Herhaal ★ keer",
-   say:["Het herhaal-blok kan ook sterren tellen.","Kies ★ met de ⇄-knop. Dan herhaalt het zo vaak als Bliep sterren heeft."],
+   say:["Het herhaal-blok kan ook sterren tellen.","Kies ★ met de ⇄-knop.","Dan herhaalt het één keer voor elke ster van Bliep."],
    look:{maps:[["R**.","....","...B"]],spec:[{w:"right",body:["right"]},{loop:"stars",body:["down"]}]},
    try:{ask:"Welk blok werkt op allebei de borden?",maps:[["R*..","...B"],["R***","....","....","...B"]],spec:[{w:"right",body:["right"]},"?"],choices:[{loop:1,body:["down"]},{loop:"stars",body:["down"]},"down"],ok:1}},
   {id:"teller",keys:["b:setvar","b:incvar","l:var"],lv:{vars:true,src:["var"]},title:"De teller",
@@ -2144,8 +2149,8 @@ const LESSONS=[
    try:{ask:"Wat doet Bliep 2 voor de dichte deur?",maps:[["R..K.B","######","r.D..b"]],spec:[{until:[{if:"right",then:["right"],else:["?"]}]}],choices:["up","wait","down"],ok:1}},
 ];
 const fillGap=(spec,v)=>JSON.parse(JSON.stringify(spec).replace('"?"',JSON.stringify(v)));
-function lessonsFor(i){const f=newFeatures(i);return LESSONS.filter(l=>l.keys.some(k=>f.includes(k)))}
-function lessonsAbout(L){const f=featuresOf(L);return LESSONS.filter(l=>l.keys.some(k=>f.includes(k)))}
+const lessonsOf=f=>LESSONS.filter(l=>l.keys.some(k=>f.includes(k)));
+const lessonsFor=i=>lessonsOf(newFeatures(i)),lessonsAbout=L=>lessonsOf(featuresOf(L));
 let lesSeen;try{lesSeen=new Set(JSON.parse(localStorage.getItem("bliep-uitleg")||"[]"))}catch(e){lesSeen=new Set()}
 const pendingLessons=i=>lessonsFor(i).filter(l=>!lesSeen.has(l.id));
 function markSeen(list){list.forEach(l=>lesSeen.add(l.id));try{localStorage.setItem("bliep-uitleg",JSON.stringify([...lesSeen]))}catch(e){}}
@@ -2165,7 +2170,7 @@ function lessonTrace(l,part,prog,fn){
     bots:(world.bots?world.bots.map((_,k)=>botAt(k)):[world]).map(o=>({x:o.x,y:o.y,dir:o.dir})),ai:world.ai,got:[...world.got],v:world.v,pressed:world.pressed})});
   return runs.map((frames,k)=>({frames,res:res[k]}));
 }
-const robotSVG=`<svg viewBox="0 0 56 60" aria-hidden="true"><line x1="28" y1="7" x2="28" y2="16" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="10" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="34" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="7" y="16" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="22" width="30" height="18" rx="6" fill="#173a4a"/><circle cx="22" cy="30" r="3.6" fill="#ffc93c"/><circle cx="34" cy="30" r="3.6" fill="#ffc93c"/><path d="M24 35.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const bliepSVG=()=>`<svg class="bliep" viewBox="0 0 56 60" aria-hidden="true"><line x1="28" y1="7" x2="28" y2="16" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="10" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="34" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="7" y="16" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="22" width="30" height="18" rx="6" fill="#173a4a"/><g class="eyes"><circle cx="22" cy="30" r="3.6" fill="#ffc93c"/><circle cx="34" cy="30" r="3.6" fill="#ffc93c"/></g><path d="M24 35.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 const GAP=`<span class="les-gap">?</span>`;
 function lesNode(n){
   if(n.type==="?")return`<div class="chip les-gap" data-id="${n.id}">?</div>`;
@@ -2183,10 +2188,10 @@ const choiceHTML=c=>c==="en"||c==="of"?`<span class="les-word">${c}</span>`:lesN
 let les=null;
 const lesEl=$("#les");
 function openLessons(list,k=0,replay=false){
-  les={list,k,token:0,replay,busy:false};document.body.classList.add("les-open");lesEl.hidden=false;lesLook();
+  les={list,k,token:0,replay,busy:false,viewed:new Set()};document.body.classList.add("les-open");lesEl.hidden=false;lesLook();
 }
 function closeLessons(){
-  if(!les)return;markSeen(les.list);les.token++;les=null;lesEl.hidden=true;document.body.classList.remove("les-open");
+  if(!les)return;markSeen(les.replay?les.list.filter((_,k)=>les.viewed.has(k)):les.list);les.token++;les=null;lesEl.hidden=true;document.body.classList.remove("les-open");
   const r=$("#run");if(r)r.focus({preventScroll:true});
 }
 function teach(i){if(mode!=="level")return;const p=pendingLessons(i);if(p.length)openLessons(p)}
@@ -2194,7 +2199,7 @@ function lesFrame(l,step){
   const n=les.list.length;
   return`<div class="les-top"><span class="kicker">${les.replay?"Uitleg":n>1?"Nieuwe blokken":"Nieuw blok"}</span>
     ${n>1?`<div class="les-tabs">${les.list.map((x,k)=>`<button class="les-tab${k===les.k?" on":""}" data-tab="${k}">${x.title}</button>`).join("")}</div>`:""}
-    <button class="les-skip" data-close>${les.replay?"Sluiten":"Overslaan"} ✕</button></div>
+    <button class="sbtn les-skip" data-close>${les.replay?"Sluiten":"Overslaan"} ✕</button></div>
     <h2 id="lesTitle">${step===1?l.title:"Jouw beurt!"}</h2>
     <ol class="les-steps"><li class="${step===1?"on":"done"}">Kijk</li><li class="${step===2?"on":""}">Probeer</li></ol>`;
 }
@@ -2211,7 +2216,7 @@ function lesProgram(prog,fn,fresh=-1){
   const f=lesEl.querySelector('[data-p="fn"]');if(f)f.innerHTML=fn.map(lesNode).join("");
 }
 function lesLook(){
-  const l=les.list[les.k],tok=++les.token;les.busy=false;
+  const l=les.list[les.k],tok=++les.token;les.busy=false;les.viewed.add(les.k);
   lesEl.innerHTML=`<div class="les-card panel hazard" role="dialog" aria-modal="true" aria-labelledby="lesTitle">${lesFrame(l,1)}
     <div class="les-cards">${l.keys.map(k=>cardOf(k).html).join("")}</div>
     <div class="les-say">${l.say.map(s=>`<p>${s}</p>`).join("")}</div>${lesStage(l,"look")}
@@ -2228,7 +2233,7 @@ function lesTry(){
   const l=les.list[les.k],t=l.try;++les.token;les.busy=false;
   const last=les.k===les.list.length-1;
   lesEl.innerHTML=`<div class="les-card panel hazard" role="dialog" aria-modal="true" aria-labelledby="lesTitle">${lesFrame(l,2)}
-    <div class="les-say"><p>${t.ask}</p><p class="les-sub">Tik op een blok. Dan zet Bliep het op het vraagteken.</p></div>${lesStage(l,"try")}
+    <div class="les-say"><p>${t.ask}</p><p class="les-sub">Kies een blok. Dan zet Bliep het op het vraagteken.</p></div>${lesStage(l,"try")}
     <div class="les-choices">${t.choices.map((c,k)=>`<button class="les-choice" data-c="${k}" aria-label="Kies ${typeof c==="string"?(LABEL[c]||c):"dit blok"}">${choiceHTML(c)}</button>`).join("")}</div>
     <div class="les-btns"><button class="sbtn" data-back>← Kijk nog eens</button><button class="sbtn go" data-done hidden>${last?(les.replay?"Klaar!":"Naar de missie!"):"Volgend blok →"}</button></div></div>`;
   const fn=fromSpec(t.fn||[]);
@@ -2272,7 +2277,7 @@ function lesBoards(l,part){
       const kind=ch==="#"?"rock":ch==="*"?"star":ch==="K"?"btn":ch==="D"?"door":gi>=0?"goal"+(gi?" g2":""):"";
       h+=`<i class="les-cell ${kind}${(x+y)%2?" alt":""}" data-k="${k}"></i>`;
     }));
-    w.starts.slice(0,w.goals.length>1?2:1).forEach((s,k)=>{h+=`<span class="les-bot${k?" b2":""}" data-bot="${k}">${robotSVG}${turnLv?`<b class="nose"></b>`:""}</span>`});
+    w.starts.slice(0,w.goals.length>1?2:1).forEach((_,k)=>{h+=`<span class="les-bot${k?" b2":""}" data-bot="${k}">${bliepSVG()}${turnLv?`<b class="nose"></b>`:""}</span>`});
     el.style.cssText=`--c:${c}px;grid-template-columns:repeat(${rows[0].length},var(--c));grid-template-rows:repeat(${rows.length},var(--c))`;
     el.innerHTML=h+(boards.length>1?`<em class="les-bl">Bord ${b+1}</em>`:"");
     el.classList.remove("ok","fail","cur");
@@ -2321,14 +2326,13 @@ lesEl.addEventListener("click",e=>{
   if(e.target===lesEl||e.target.closest("[data-close]")){closeLessons();return}
   const t=e.target.closest("[data-tab]");if(t){les.busy=false;les.k=+t.dataset.tab;lesLook()}
 });
-addEventListener("keydown",e=>{if(les&&e.key==="Escape")closeLessons()});
 $("#lesOpen").addEventListener("click",()=>{
   if(running||mode!=="level")return;
   const list=lessonsAbout(level()),fresh=lessonsFor(li),k=fresh.length?list.indexOf(fresh[0]):list.length-1;
   openLessons(list,Math.max(0,k),true);
 });
 let onWin=null,onUnlock=null;
-window.bliepGame={LEVELS,DAILY,FIRST_DAILY,WORLDS,DIFF,progress,TODAY,unlocked,goLevel,setMode,streak,beep,firstRegularOpen,toggleAllOpen,promptInstall,standalone,simulate,starsFor,newBlocks,countSpec,dailyFor,LESSONS,lessonsFor,pendingLessons,markSeen,lessonResults,fillGap,teach,
+window.bliepGame={LEVELS,DAILY,FIRST_DAILY,WORLDS,DIFF,progress,TODAY,unlocked,goLevel,setMode,streak,beep,firstRegularOpen,toggleAllOpen,promptInstall,standalone,simulate,starsFor,newBlocks,countSpec,dailyFor,bliepSVG,LESSONS,lessonsFor,pendingLessons,markSeen,lessonResults,fillGap,teach,
   changesFor:(i,spec,fnSpec=[])=>changesFor(LEVELS[i],fromSpec(spec),fromSpec(fnSpec)),fixBest:i=>fixBest(LEVELS[i]),
   get mode(){return mode},get canInstall(){return!!installEvt},stop(){runId++;setRunning(false)},
   set onWin(f){onWin=f},set onUnlock(f){onUnlock=f}};
@@ -2389,7 +2393,7 @@ function playedDays(){
 }
 
 /* ---------- plaatjes ---------- */
-const bliepSVG=()=>`<svg class="bliep" viewBox="0 0 56 60" aria-hidden="true"><line x1="28" y1="7" x2="28" y2="16" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="10" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="34" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="7" y="16" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="22" width="30" height="18" rx="6" fill="#173a4a"/><g class="eyes"><circle cx="22" cy="30" r="3.6" fill="#ffc93c"/><circle cx="34" cy="30" r="3.6" fill="#ffc93c"/></g><path d="M24 35.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const bliepSVG=G.bliepSVG;
 const starPath="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z";
 const starSVG=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${starPath}" fill="${on?"#ffc93c":"none"}" stroke="${on?"#1d2b3a":"rgba(255,255,255,.35)"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const rocketSVG=`<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg"><path d="M28 112 Q40 150 52 112 Z" fill="#ffc93c"/><path d="M33 112 Q40 138 47 112 Z" fill="#ff6b57"/><path d="M14 92 L4 118 L22 108 Z" fill="#ff6b57" stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"/><path d="M66 92 L76 118 L58 108 Z" fill="#ff6b57" stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"/><path d="M40 4 C64 26 66 70 60 112 H20 C14 70 16 26 40 4 Z" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><circle cx="40" cy="56" r="17" fill="#173a4a" stroke="#1d2b3a" stroke-width="3"/><circle cx="34" cy="55" r="3" fill="#ffc93c"/><circle cx="46" cy="55" r="3" fill="#ffc93c"/><path d="M35 61q5 3 10 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M27 22 Q40 10 53 22" stroke="#ff6b57" stroke-width="5" fill="none"/></svg>`;

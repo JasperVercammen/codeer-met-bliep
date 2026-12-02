@@ -27,7 +27,7 @@ Within a planet, difficulty comes before the slot order.
 
 ## Stars
 
-At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A block, sensor, loop source (★, teller) or en/of that no earlier level has gets an unlock moment on the previous level's win screen, until the new level has been played.
+At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A block, sensor, loop source (★, teller) or en/of that no earlier level has gets an unlock moment on the previous level's win screen, until the new level has been played. On the new level an uitleg opens once per block (`LESSONS`, seen ids in `localStorage` `bliep-uitleg`): a demo where Bliep says what he checks, then a practice board where the kid picks the missing block. It can be skipped, and the *? Uitleg* button replays it.
 
 ## Board tiles
 
@@ -42,7 +42,7 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 ## Tests
 
-`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets.
+`node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
 
 ## 1. Stappen — Order of steps
 
