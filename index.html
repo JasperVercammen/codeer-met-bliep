@@ -276,7 +276,7 @@ body:not(.playing) .app{display:none}
 .k-worlds{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
 .k-worlds button{width:34px;height:34px;border-radius:50%;border:2px solid #2b3440;box-shadow:0 3px 0 var(--edge);color:#fff;font-family:var(--display);font-weight:800;cursor:pointer;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.5);opacity:.6;transition:transform .2s,opacity .2s}
 .k-worlds button.on{opacity:1;transform:scale(1.25);border-color:var(--acc);box-shadow:0 0 0 3px #fff,0 3px 0 var(--edge)}
-.k-hint{position:absolute;left:0;right:0;top:calc(16px + env(safe-area-inset-top,0px));text-align:center;margin:0;color:#c7cfda;font:700 .9rem var(--mono);pointer-events:none;transition:opacity .6s}
+.k-hint{position:absolute;left:0;right:0;top:calc(16px + env(safe-area-inset-top,0px));text-align:center;margin:0;padding:0 64px;color:#c7cfda;font:700 .9rem var(--mono);pointer-events:none;transition:opacity .6s}
 .k-hint.gone{opacity:0}
 .k-toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 @media (max-width:560px){.k-rank{flex-basis:100%;max-width:none}.k-toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
