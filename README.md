@@ -89,7 +89,7 @@ Bliep werkt als app op je beginscherm, ook zonder internet.
 
 ## Voor ouders
 
-- **Privacy**: geen account, geen reclame. Voortgang, naam en programma's blijven in de eigen browser. Bliep vraagt of hij mag meetellen; alleen na een ja van een ouder stuurt hij anonieme tellingen naar [GoatCounter](https://www.goatcounter.com) (missie geopend, gelukt met hoeveel sterren, hint gevraagd), zonder cookies. Aan- of uitzetten kan altijd in het missiecentrum.
+- **Privacy**: geen account, geen reclame. Voortgang, naam en programma's blijven in de eigen browser. Bliep vraagt of hij mag meetellen; alleen na een ja van een ouder stuurt hij anonieme tellingen naar [GoatCounter](https://www.goatcounter.com): missie of dagmissie geopend, gelukt met hoeveel sterren, hint of oplossing bekeken, tekenblad geopend. GoatCounter ziet daarbij de browser, de schermgrootte en het land; geen cookies, geen naam, geen programma's. Aan- of uitzetten kan altijd in het missiecentrum.
 - **Tip**: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.
 
 <details>
