@@ -7,6 +7,7 @@ import { S, cur, curFn, level, progress, save } from "../state.js";
 import { renderProgram } from "./blocks.js";
 import { renderBoards, say } from "./level.js";
 import { $, sleep } from "../util.js";
+import { tel } from "../tellen.js";
 
 const elFor=id=>document.querySelector(`.chip[data-id="${id}"],.loop[data-id="${id}"]`);
 function mark(st){
@@ -68,6 +69,7 @@ function win(loose){
   const L=level(),n=total(),fix=L.start?changesFor(L,cur(),curFn()):null,old=progress[L.id]||0;
   const score=L.start?Math.max(1,fixScore(L,fix)-(loose?1:0)):scoreFor(L,n,loose);
   progress[L.id]=Math.max(old,score);save();
+  tel(`${L.daily?`dag-${L.daily}`:`missie-${S.li+1}`}/gelukt-${score}ster`,L.daily?`Dag ${L.daily}: ${score} ster`:`${S.li+1}. ${L.name}: ${score} ster`);
   world.jump=1;
   say(S.maps.length>1?"Joepie! Je programma werkt op alle borden!":world.bots?"Joepie! Allebei de Blieps hebben weer stroom!":"Joepie! Bliep heeft weer stroom!","good");
   const my=S.runId,i=S.li;
@@ -76,7 +78,8 @@ function win(loose){
 $("#run").addEventListener("click",run);
 $("#hint").addEventListener("click",()=>{
   if(S.mode==="draw"){say("Probeer eens een toverblok dat een vierkantje tekent, en gebruik het een paar keer. Of druk op Voorbeeld.","hint");return}
-  const L=level();
+  const L=level(),tag=L.daily?`dag-${L.daily}`:`missie-${S.li+1}`;
+  tel(`${tag}/${S.hintStep===0?"hint":"oplossing"}`,L.daily?`Dag ${L.daily}`:`${S.li+1}. ${L.name}`);
   if(S.hintStep===0&&L.start){
     say(`Je hoeft maar ${fixBest(L)} ${fixBest(L)===1?"ding":"dingen"} te veranderen. Doe alsof jij Bliep bent en volg het programma blok voor blok. Klik nog een keer op Hint als je de oplossing wilt zien.`,"hint");S.hintStep=1;
   }else if(S.hintStep===0){

@@ -89,7 +89,7 @@ Bliep werkt als app op je beginscherm, ook zonder internet.
 
 ## Voor ouders
 
-- **Privacy**: geen account, geen tracking, geen reclame. Voortgang en naam worden alleen in de eigen browser bewaard.
+- **Privacy**: geen account, geen reclame. Voortgang, naam en programma's blijven in de eigen browser. Bliep vraagt of hij mag meetellen; alleen na een ja van een ouder stuurt hij anonieme tellingen naar [GoatCounter](https://www.goatcounter.com) (missie geopend, gelukt met hoeveel sterren, hint gevraagd), zonder cookies. Aan- of uitzetten kan altijd in het missiecentrum.
 - **Tip**: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.
 
 <details>
@@ -127,6 +127,7 @@ node --test
 | `js/features.js` | Welke blokken een level gebruikt en welke nieuw zijn |
 | `js/lessons.js` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `js/sound.js` | Geluidjes |
+| `js/tellen.js` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
 | `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
 | `js/util.js` | Kleine hulpjes: `$` en `sleep` |
 | `js/levels/` | Eén bestand per planeet (`01-stappen.js` … `10-tweeling.js`), `generators.js` voor willekeurige borden, `daily.js` voor de uitdagingen van de dag, `index.js` zet alles op een rij |
