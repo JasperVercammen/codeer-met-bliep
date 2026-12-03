@@ -3,6 +3,7 @@ import { homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
+import { asked, counting, setCounting, tel } from "../tellen.js";
 
 export const N=G.FIRST_DAILY;
 
@@ -67,11 +68,12 @@ function play(i){
   back.textContent=G.LEVELS[i].daily?"← Menu":"← Sterrenkaart";
   if(G.mode!=="level")G.setMode("level");
   G.goLevel(i);scrollTo(0,0);G.teach(i);
+  const L=G.LEVELS[i];tel(L.daily?`dag-${L.daily}/open`:`missie-${i+1}/open`,L.daily?`Dag ${G.DIFF[L.daily]}`:`${i+1}. ${L.name}`);
 }
 function drawMode(){
   lastLevel=null;screen="play";root.hidden=true;root.innerHTML="";
   document.body.classList.add("playing");back.textContent="← Menu";
-  G.setMode("draw");scrollTo(0,0);
+  G.setMode("draw");scrollTo(0,0);tel("tekenblad","Tekenblad");
 }
 back.onclick=()=>{
   if(lastLevel===null||G.LEVELS[lastLevel].daily)show("menu");
@@ -143,6 +145,7 @@ function menu(r){
         <div class="m-week" aria-label="Deze week">${playedDays().map(d=>`<span class="m-day${d.on?" on":""}${d.today?" today":""}"><i>${d.on?"★":""}</i>${d.lbl}</span>`).join("")}</div>
       </section>
       <button class="m-draw panel" data-draw>${penIcon}<span><b>Tekenblad</b><small>Vrij tekenen met Bliep</small></span></button>
+      <button class="m-tel" data-tel>${counting()?"Bliep telt mee":"Bliep telt niet mee"} · <u>aanpassen</u></button>
       ${install?`<button class="m-install panel" data-install>${homeIcon}<span><b>Zet Bliep op je beginscherm</b><small>Dan werkt hij ook zonder internet</small></span></button>`:""}
     </div>
   </div></div>`;
@@ -157,7 +160,37 @@ function menu(r){
     const t=document.createElement("div");t.className="m-toast panel";t.textContent="Tik in Safari op Deel en kies Zet op beginscherm.";
     r.appendChild(t);setTimeout(()=>t.remove(),4000);
   };
+  r.querySelector("[data-tel]").onclick=()=>{click();askCount(r,true)};
+  if(!asked())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
   logoTaps(r.querySelector(".m-brand svg"));
+}
+
+/* ---------- mag Bliep tellen? ---------- */
+function askCount(r,parent){
+  const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
+  const box=document.createElement("div");box.className="ask";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
+  const done=on=>{if(on!=null)setCounting(on);box.remove();if(on!=null)show("menu")};
+  const kid=()=>{box.innerHTML=`<div class="ask-card panel hazard">${bliepSVG()}<div class="ask-say">
+      <p class="kicker">Bliep heeft een vraag</p>
+      <h2>Mag ik meetellen?</h2>
+      <p>Ik wil graag weten welke missies lukken en waar piloten vast komen te zitten. Dan kan ik de missies nog leuker maken!</p>
+      <p>Ik tel alleen <b>hoe vaak</b>. Je naam en je programma's blijven bij jou.</p>
+      <div class="ask-btns"><button class="sbtn go" data-yes>Vraag het aan een grote mens</button><button class="sbtn" data-no>Nee, liever niet</button></div></div></div>`;
+    box.querySelector("[data-yes]").onclick=()=>{click();grown()};
+    box.querySelector("[data-no]").onclick=()=>{click();done(false)};
+    box.querySelector("[data-yes]").focus()};
+  const grown=()=>{box.innerHTML=`<div class="ask-card panel hazard">${bliepSVG()}<form class="ask-say">
+      <p class="kicker">Voor ouders</p>
+      <h2>Anoniem meetellen</h2>
+      <p>Bliep stuurt alleen tellingen naar <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: welke missie geopend, gelukt met hoeveel sterren, of een hint gevraagd. Geen cookies, geen naam, geen programma's, geen reclame. Je kunt dit hier altijd weer uitzetten.</p>
+      <label class="ask-gate"><span>Ben je een grote mens? Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <div class="ask-btns"><button class="sbtn go">Ja, dat mag</button><button class="sbtn" type="button" data-no>${counting()?"Nee, zet uit":"Nee"}</button></div></form></div>`;
+    const inp=box.querySelector("input");
+    box.querySelector("form").onsubmit=e=>{e.preventDefault();if(+inp.value===a*b){click();done(true)}else{inp.value="";inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),400);inp.focus()}};
+    box.querySelector("[data-no]").onclick=()=>{click();done(false)};
+    inp.focus()};
+  box.onclick=e=>{if(e.target===box&&asked())done(null)};
+  r.appendChild(box);parent?grown():kid();
 }
 
 /* ---------- sterrenkaart ---------- */
