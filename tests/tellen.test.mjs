@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./storage.mjs";
-import { asked, counting, setCounting, tel } from "../js/tellen.js";
+import { asked, counting, setCounting, tel, telMissie } from "../js/tellen.js";
 
 const sent = [];
 globalThis.goatcounter = { count: e => sent.push(e) };
@@ -26,4 +26,11 @@ test("after a yes only the event itself is sent", () => {
   assert.equal(localStorage.getItem("bliep-tellen"), "ja");
   tel("missie-3/gelukt-3ster", "3. De bocht");
   assert.deepEqual(sent, [{ path: "missie-3/gelukt-3ster", title: "3. De bocht", event: true }]);
+});
+
+test("missions and dailies are named by number and difficulty", () => {
+  sent.length = 0;
+  telMissie({ name: "De bocht" }, 2, "open");
+  telMissie({ name: "Wandeling", daily: "e" }, 100, "hint");
+  assert.deepEqual(sent.map(e => [e.path, e.title]), [["missie-3/open", "3. De bocht"], ["dag-e/hint", "Dag Makkelijk"]]);
 });

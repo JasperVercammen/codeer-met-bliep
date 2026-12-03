@@ -3,7 +3,7 @@ import { homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
-import { asked, counting, setCounting, tel } from "../tellen.js";
+import { asked, counting, setCounting, tel, telMissie } from "../tellen.js";
 
 export const N=G.FIRST_DAILY;
 
@@ -68,7 +68,7 @@ function play(i){
   back.textContent=G.LEVELS[i].daily?"← Menu":"← Sterrenkaart";
   if(G.mode!=="level")G.setMode("level");
   G.goLevel(i);scrollTo(0,0);G.teach(i);
-  const L=G.LEVELS[i];tel(L.daily?`dag-${L.daily}/open`:`missie-${i+1}/open`,L.daily?`Dag ${G.DIFF[L.daily]}`:`${i+1}. ${L.name}`);
+  telMissie(G.LEVELS[i],i,"open");
 }
 function drawMode(){
   lastLevel=null;screen="play";root.hidden=true;root.innerHTML="";
@@ -118,7 +118,7 @@ function title(r){
 }
 
 /* ---------- missiecentrum ---------- */
-function menu(r){
+function menu(r,arg){
   const tot=regStars(),rk=rankOf(tot),ci=curLevel(),L=G.LEVELS[ci],wx=worlds().find(x=>x.w===L.w);
   const done=wx.idx.filter(i=>starsOf(i)>0).length,sk=+G.streak()||0,nm=getName();
   const install=!G.standalone&&(G.canInstall||/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document);
@@ -161,18 +161,21 @@ function menu(r){
     r.appendChild(t);setTimeout(()=>t.remove(),4000);
   };
   r.querySelector("[data-tel]").onclick=()=>{click();askCount(r,true)};
-  if(!asked())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
+  if(arg.tel)r.querySelector("[data-tel]").focus();
+  else if(!asked())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
   logoTaps(r.querySelector(".m-brand svg"));
 }
 
 /* ---------- mag Bliep tellen? ---------- */
 function askCount(r,parent){
-  const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
-  const box=document.createElement("div");box.className="ask";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
-  const done=on=>{if(on!=null)setCounting(on);box.remove();if(on!=null)show("menu")};
+  const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);
+  const scene=r.querySelector(".s-scene"),box=document.createElement("div");
+  box.className="ask";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","ask-h");
+  const done=on=>{removeEventListener("keydown",onKey);scene.inert=false;box.remove();if(on!=null)setCounting(on);show("menu",{tel:parent})};
+  const onKey=e=>{if(e.key==="Escape")done(asked()?null:false)};
   const kid=()=>{box.innerHTML=`<div class="ask-card panel hazard">${bliepSVG()}<div class="ask-say">
       <p class="kicker">Bliep heeft een vraag</p>
-      <h2>Mag ik meetellen?</h2>
+      <h2 id="ask-h">Mag ik meetellen?</h2>
       <p>Ik wil graag weten welke missies lukken en waar piloten vast komen te zitten. Dan kan ik de missies nog leuker maken!</p>
       <p>Ik tel alleen <b>hoe vaak</b>. Je naam en je programma's blijven bij jou.</p>
       <div class="ask-btns"><button class="sbtn go" data-yes>Vraag het aan een grote mens</button><button class="sbtn" data-no>Nee, liever niet</button></div></div></div>`;
@@ -181,8 +184,8 @@ function askCount(r,parent){
     box.querySelector("[data-yes]").focus()};
   const grown=()=>{box.innerHTML=`<div class="ask-card panel hazard">${bliepSVG()}<form class="ask-say">
       <p class="kicker">Voor ouders</p>
-      <h2>Anoniem meetellen</h2>
-      <p>Bliep stuurt alleen tellingen naar <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: welke missie geopend, gelukt met hoeveel sterren, of een hint gevraagd. Geen cookies, geen naam, geen programma's, geen reclame. Je kunt dit hier altijd weer uitzetten.</p>
+      <h2 id="ask-h">Anoniem meetellen</h2>
+      <p>Bliep stuurt alleen tellingen naar <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: welke missie of dagmissie geopend, gelukt met hoeveel sterren, hint of oplossing bekeken, en het tekenblad geopend. GoatCounter ziet daarbij, zoals elke website, de browser, de schermgrootte en het land. Geen cookies, geen naam, geen programma's, geen reclame. Je kunt dit hier altijd weer uitzetten.</p>
       <label class="ask-gate"><span>Ben je een grote mens? Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
       <div class="ask-btns"><button class="sbtn go">Ja, dat mag</button><button class="sbtn" type="button" data-no>${counting()?"Nee, zet uit":"Nee"}</button></div></form></div>`;
     const inp=box.querySelector("input");
@@ -190,6 +193,7 @@ function askCount(r,parent){
     box.querySelector("[data-no]").onclick=()=>{click();done(false)};
     inp.focus()};
   box.onclick=e=>{if(e.target===box&&asked())done(null)};
+  addEventListener("keydown",onKey);scene.inert=true;
   r.appendChild(box);parent?grown():kid();
 }
 
