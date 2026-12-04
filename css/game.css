@@ -201,7 +201,7 @@ body:not(.playing) .app{display:none}
 .t-pick b{font-family:var(--display);font-size:1.1rem;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-pick:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 .t-pilot.on .t-pick{border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}
-.t-edit{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:8px;border:2px solid var(--edge);background:#3a4552;color:var(--text);font-size:.95rem;cursor:pointer}
+.t-edit{position:absolute;top:2px;right:2px;width:40px;height:40px;font-size:1.1rem;border-radius:8px;border:2px solid var(--edge);background:#3a4552;color:var(--text);cursor:pointer}
 .t-add{border-style:dashed;color:var(--ink-soft);justify-content:center}
 .t-add b{white-space:normal}
 .t-plus{font:800 2.4rem/56px var(--display);color:var(--acc);height:56px}
@@ -216,6 +216,7 @@ body:not(.playing) .app{display:none}
 .t-del p{margin:6px 0 10px;font-weight:700}
 .t-del b{color:var(--lemon)}
 .t-del .ask-gate{align-items:center}
+.t-err{margin:12px 0 0;color:var(--coral);font-weight:800}
 .t-other{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink-soft);font:600 .85rem var(--mono);text-decoration:underline;cursor:pointer}
 .t-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:9rem;color:var(--lemon);text-shadow:0 0 40px var(--coral);pointer-events:none}
 .t-count span{animation:scount .6s ease-out forwards}

@@ -9,45 +9,65 @@ export const ROBOTS=[
   {body:"#b8c2cc",eyes:"#ff6b57",ball:"#ffc93c",extra:"duo",label:"Zilveren robot"},
 ];
 export const MAX_PLAYERS=8;
-const LIST="bliep-piloten",FIRST="p0";
+const LIST="bliep-piloten",FIRST="p0",NAME="bliep-naam";
 const PER_PLAYER=["bliep-v1","bliep-laatste","bliep-uitleg"];
 
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const storedKeys=()=>{try{return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))}catch(e){return[]}};
+const keyOf=(base,id)=>!id||id===FIRST?base:`${base}~${id}`;
+
+function read(){
+  try{const d=JSON.parse(get(LIST)||"null");if(d&&Array.isArray(d.list))return d}catch(e){}
+  return null;
+}
+function rebuild(){
+  const list=[];
+  if(get(NAME)||PER_PLAYER.some(k=>get(k)))list.push({id:FIRST,name:get(NAME)||"Piloot",robot:0});
+  const ids=new Set(storedKeys().filter(k=>PER_PLAYER.some(b=>k.startsWith(b+"~"))).map(k=>k.slice(k.indexOf("~")+1)));
+  ids.forEach(id=>list.push({id,name:`Piloot ${list.length+1}`,robot:list.length%ROBOTS.length}));
+  return{active:list.length?list[0].id:null,list};
+}
+const valid=d=>{if(!d.list.some(p=>p.id===d.active))d.active=d.list.length?d.list[0].id:null;return d};
 
 let data,loadedId;
 export function loadPlayers(){
-  data=null;
-  try{const d=JSON.parse(get(LIST)||"null");if(d&&Array.isArray(d.list))data=d}catch(e){}
-  if(!data){
-    const nm=get("bliep-naam")||"";
-    data=nm||get("bliep-v1")?{active:FIRST,list:[{id:FIRST,name:nm||"Piloot",robot:0}]}:{active:null,list:[]};
-    if(data.list.length)put(LIST,JSON.stringify(data));
-  }
+  const stored=read();
+  data=valid(stored||rebuild());
+  if(!stored&&data.list.length)put(LIST,JSON.stringify(data));
   loadedId=data.active;
 }
 loadPlayers();
+const fresh=()=>{const d=read();if(d)data=valid(d)};
 const store=()=>put(LIST,JSON.stringify(data));
 
-export const key=(base,id=data.active)=>!id||id===FIRST?base:`${base}~${id}`;
+export const key=(base,id=loadedId)=>keyOf(base,id);
 export const players=()=>data.list;
 export const active=()=>data.list.find(p=>p.id===data.active)||null;
 export const robotOf=p=>ROBOTS[p&&p.robot]||ROBOTS[0];
 export const myRobot=()=>robotOf(active());
-export const isLoaded=id=>key(PER_PLAYER[0],id)===key(PER_PLAYER[0],loadedId);
+export const isLoaded=id=>keyOf(PER_PLAYER[0],id)===keyOf(PER_PLAYER[0],loadedId);
 
-export function setActive(id){data.active=id;store()}
+export function setActive(id){fresh();data.active=id;return store()}
 export function addPlayer(name,robot){
+  fresh();
   const used=new Set(data.list.map(p=>p.id));
-  const id=used.has(FIRST)?"p"+Date.now().toString(36)+data.list.length:FIRST;
-  const p={id,name,robot};data.list.push(p);data.active=id;store();return p;
+  let id=FIRST,n=data.list.length;
+  while(used.has(id))id="p"+Date.now().toString(36)+n++;
+  const p={id,name,robot},prev=data.active;data.list.push(p);data.active=id;
+  if(store())return p;
+  data.list.pop();data.active=prev;return null;
 }
-export function updatePlayer(id,ch){const p=data.list.find(x=>x.id===id);if(p){Object.assign(p,ch);store()}}
+export function updatePlayer(id,ch){
+  fresh();const p=data.list.find(x=>x.id===id);if(!p)return;
+  Object.assign(p,ch);store();
+  if(id===FIRST&&ch.name)put(NAME,ch.name);
+}
 export function removePlayer(id){
-  PER_PLAYER.forEach(k=>del(key(k,id)));
-  if(id===FIRST)del("bliep-naam");
+  fresh();
+  PER_PLAYER.forEach(k=>del(keyOf(k,id)));
+  if(id===FIRST)del(NAME);
   data.list=data.list.filter(p=>p.id!==id);
-  if(data.active===id)data.active=data.list[0]?data.list[0].id:null;
-  store();
+  valid(data);store();
 }

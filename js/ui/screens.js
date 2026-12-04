@@ -97,6 +97,7 @@ function title(r){
       <div class="t-logo">${bliepSVG()}<h1>Codeer met <span>Bliep</span></h1></div>
       <p class="t-sub">Programmeer je raket langs ${Object.keys(G.WORLDS).length} planeten</p>
       <div class="t-body"></div>
+      <p class="t-err" role="alert" hidden>Bliep kan op dit toestel niets bewaren. Vraag een grote mens om hulp.</p>
     </div></div><div class="t-count"></div></div>`;
   const S=space(r.querySelector("canvas"),{s:0,auto:.45,sway:true,labels:false,back:1100,hy:.32});
   const body=r.querySelector(".t-body");
@@ -110,22 +111,25 @@ function title(r){
     if(screen==="title")show("menu");
   };
   const launch=id=>{
-    if(isLoaded(id)){setActive(id);go();return}
-    setActive(id);try{sessionStorage.setItem(LAUNCH,"1")}catch(e){}location.reload();
+    if(id&&isLoaded(id)){setActive(id);go();return}
+    if(!id||!setActive(id)){const err=r.querySelector(".t-err");err.hidden=false;return}
+    try{sessionStorage.setItem(LAUNCH,id)}catch(e){}location.reload();
   };
+  let escBack=null;
+  body.onkeydown=e=>{if(e.key==="Escape"&&escBack){e.preventDefault();click();escBack()}};
   const shake=el=>{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400)};
-  const pick=()=>{
-    const act=active();
+  const pick=focusId=>{
+    const act=active();escBack=null;
     body.innerHTML=`<p class="kicker">Wie gaat er vliegen?</p><div class="t-pilots">
       ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}">${robotSVG(robotOf(p))}<b>${esc(p.name)}</b></button><button class="t-edit" data-edit="${p.id}" aria-label="${esc(p.name)} aanpassen">✎</button></div>`).join("")}
       ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>`;
     body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>launch(b.dataset.id));
     body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{click();form(players().find(p=>p.id===b.dataset.edit))});
     const add=body.querySelector("[data-add]");if(add)add.onclick=()=>{click();form(null)};
-    (body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
+    (body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
   };
   const form=p=>{
-    let robot=p?p.robot:players().length%ROBOTS.length;
+    let robot=p?p.robot:players().length%ROBOTS.length;escBack=players().length?()=>pick(p&&p.id):null;
     body.innerHTML=`<form class="t-form"><label class="kicker" for="t-name">${p?"Pas je piloot aan":"Hoe heet jij, piloot?"}</label>
       <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"></div>
       <p class="kicker t-rlbl" id="t-rlbl">Kies je robot</p>
@@ -138,17 +142,17 @@ function title(r){
     body.querySelector(".t-robots").onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();robot=(robot+d+ROBOTS.length)%ROBOTS.length;mark();body.querySelector(`[data-robot="${robot}"]`).focus()};
     mark();
     body.querySelector("form").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();shake(inp);return}
-      if(p){updatePlayer(p.id,{name:v,robot});click();pick();return}
-      launch(addPlayer(v,robot).id)};
-    const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick()};
+      if(p){updatePlayer(p.id,{name:v,robot});click();pick(p.id);return}
+      const np=addPlayer(v,robot);launch(np&&np.id)};
+    const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick(p&&p.id)};
     const delBtn=body.querySelector("[data-del]");if(delBtn)delBtn.onclick=()=>{click();remove(p)};
     inp.focus();
   };
   const remove=p=>{
-    const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);
+    const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);escBack=()=>form(p);
     body.innerHTML=`<form class="t-form t-del"><p class="kicker">Voor ouders</p>
       <p>Piloot <b>${esc(p.name)}</b> verwijderen? Alle sterren en missies van ${esc(p.name)} zijn dan weg.</p>
-      <label class="ask-gate"><span>Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <label class="ask-gate"><span>Ben je een grote mens? Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
       <div class="t-btns"><button type="button" class="sbtn" data-cancel>Terug</button><button class="sbtn go">Verwijder</button></div></form>`;
     const inp=body.querySelector("input");
     body.querySelector("form").onsubmit=e=>{e.preventDefault();if(+inp.value!==a*b){inp.value="";inp.focus();shake(inp);return}
@@ -156,9 +160,9 @@ function title(r){
     body.querySelector("[data-cancel]").onclick=()=>{click();form(p)};
     inp.focus();
   };
-  let auto=false;try{auto=sessionStorage.getItem(LAUNCH)==="1";sessionStorage.removeItem(LAUNCH)}catch(e){}
+  let auto=null;try{auto=sessionStorage.getItem(LAUNCH);sessionStorage.removeItem(LAUNCH)}catch(e){}
   players().length?pick():form(null);
-  if(auto&&active())go();
+  if(auto&&active()&&active().id===auto&&isLoaded(auto))go();
   logoTaps(r.querySelector(".t-logo svg"));
 }
 

@@ -1,12 +1,12 @@
+import { robotSVG } from "./art.js";
 import { DIR_ORDER, ICON, LABEL, clauseText, condText } from "../defs.js";
 import { parse } from "../engine.js";
 import { cardOf } from "../features.js";
 import { fillGap, lessonTrace, lessonsAbout, lessonsFor, markSeen, pendingLessons } from "../lessons.js";
+import { ROBOTS, myRobot } from "../players.js";
 import { fromSpec } from "../program.js";
 import { beep } from "../sound.js";
-import { ROBOTS, myRobot } from "../players.js";
 import { S, level } from "../state.js";
-import { robotSVG } from "./art.js";
 import { $, sleep } from "../util.js";
 
 export const bliepSVG=()=>robotSVG(ROBOTS[0]);
