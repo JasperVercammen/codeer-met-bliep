@@ -118,19 +118,22 @@ function title(r){
   let escBack=null;
   body.onkeydown=e=>{if(e.key==="Escape"&&escBack){e.preventDefault();click();escBack()}};
   const shake=el=>{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400)};
-  const pick=focusId=>{
-    const act=active();escBack=null;
-    body.innerHTML=`<p class="kicker">Wie gaat er vliegen?</p><div class="t-pilots">
-      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}">${robotSVG(robotOf(p))}<b>${esc(p.name)}</b></button><button class="t-edit" data-edit="${p.id}" aria-label="${esc(p.name)} aanpassen">✎</button></div>`).join("")}
-      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>`;
-    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>launch(b.dataset.id));
-    body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{click();form(players().find(p=>p.id===b.dataset.edit))});
+  let editing=false;
+  const pick=(focusId,toggled)=>{
+    if(!players().length){editing=false;form(null);return}
+    const act=active();escBack=editing?()=>{editing=false;pick(focusId,true)}:null;
+    body.innerHTML=`<p class="kicker" aria-live="polite">${editing?"Tik op een piloot om aan te passen":"Wie gaat er vliegen?"}</p><div class="t-pilots${editing?" edit":""}">
+      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}"${editing?` aria-label="${esc(p.name)} aanpassen"`:""}>${robotSVG(robotOf(p))}<b>${esc(p.name)}</b>${editing?`<span class="t-badge" aria-hidden="true">✎</span>`:""}</button></div>`).join("")}
+      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>
+      ${editing?`<div class="t-btns"><button class="sbtn go" data-mode>Klaar</button></div>`:`<button type="button" class="t-other" data-mode>Piloten aanpassen</button>`}`;
+    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(!editing){launch(b.dataset.id);return}click();form(players().find(p=>p.id===b.dataset.id))});
     const add=body.querySelector("[data-add]");if(add)add.onclick=()=>{click();form(null)};
-    (body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
+    body.querySelector("[data-mode]").onclick=()=>{click();editing=!editing;pick(focusId,true)};
+    (toggled&&body.querySelector("[data-mode]")||body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
   };
   const form=p=>{
-    let robot=p?p.robot:players().length%ROBOTS.length;escBack=players().length?()=>pick(p&&p.id):null;
-    body.innerHTML=`<form class="t-form"><label class="kicker" for="t-name">${p?"Pas je piloot aan":"Hoe heet jij, piloot?"}</label>
+    let robot=p&&ROBOTS[p.robot]?p.robot:p?0:players().length%ROBOTS.length;escBack=players().length?()=>pick(p&&p.id):null;
+    body.innerHTML=`<form class="t-form"><label class="kicker" for="t-name" tabindex="-1">${p?"Pas je piloot aan":"Hoe heet jij, piloot?"}</label>
       <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"></div>
       <p class="kicker t-rlbl" id="t-rlbl">Kies je robot</p>
       <div class="t-robots" role="radiogroup" aria-labelledby="t-rlbl">${ROBOTS.map((b,k)=>`<button type="button" role="radio" data-robot="${k}" aria-label="${b.label}">${robotSVG(b)}</button>`).join("")}</div>
@@ -143,10 +146,11 @@ function title(r){
     mark();
     body.querySelector("form").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();shake(inp);return}
       if(p){updatePlayer(p.id,{name:v,robot});click();pick(p.id);return}
+      if(editing){const prev=active(),np=addPlayer(v,robot);if(!np){r.querySelector(".t-err").hidden=false;return}if(prev)setActive(prev.id);click();pick(np.id);return}
       const np=addPlayer(v,robot);launch(np&&np.id)};
     const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick(p&&p.id)};
     const delBtn=body.querySelector("[data-del]");if(delBtn)delBtn.onclick=()=>{click();remove(p)};
-    inp.focus();
+    if(inp.value)body.querySelector(".t-form>label").focus();else inp.focus();
   };
   const remove=p=>{
     const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);escBack=()=>form(p);
