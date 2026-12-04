@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-04
-- Discussion: GitHub issue "Maths universe V1: practise + − × ÷ with Bliep"
+- Discussion: [#17](https://github.com/JasperVercammen/codeer-met-bliep/issues/17)
 
 ## Context
 

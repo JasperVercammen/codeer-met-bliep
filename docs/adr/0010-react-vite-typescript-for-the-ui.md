@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-04
-- Discussion: GitHub issue "Move the UI to React + Vite + TypeScript"
+- Discussion: [#15](https://github.com/JasperVercammen/codeer-met-bliep/issues/15)
 
 ## Context
 

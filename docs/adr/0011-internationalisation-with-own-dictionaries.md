@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-04
-- Discussion: GitHub issue "Internationalisation: extract texts and add English"
+- Discussion: [#16](https://github.com/JasperVercammen/codeer-met-bliep/issues/16)
 
 ## Context
 
