@@ -2,6 +2,7 @@ import { LABEL } from "./defs.js";
 import { botAt, headless, simulate, test, world } from "./engine.js";
 import { featuresOf, newFeatures } from "./features.js";
 import { stair } from "./levels/generators.js";
+import { key } from "./players.js";
 
 export const LESSONS=[
   {id:"herhaal",keys:["b:loop"],title:"Het herhaal-blok",
@@ -60,9 +61,9 @@ export const LESSONS=[
 export const fillGap=(spec,v)=>JSON.parse(JSON.stringify(spec).replace('"?"',JSON.stringify(v)));
 const lessonsOf=f=>LESSONS.filter(l=>l.keys.some(k=>f.includes(k)));
 export const lessonsFor=i=>lessonsOf(newFeatures(i)),lessonsAbout=L=>lessonsOf(featuresOf(L));
-let lesSeen;try{lesSeen=new Set(JSON.parse(localStorage.getItem("bliep-uitleg")||"[]"))}catch(e){lesSeen=new Set()}
+let lesSeen;try{lesSeen=new Set(JSON.parse(localStorage.getItem(key("bliep-uitleg"))||"[]"))}catch(e){lesSeen=new Set()}
 export const pendingLessons=i=>lessonsFor(i).filter(l=>!lesSeen.has(l.id));
-export function markSeen(list){list.forEach(l=>lesSeen.add(l.id));try{localStorage.setItem("bliep-uitleg",JSON.stringify([...lesSeen]))}catch(e){}}
+export function markSeen(list){list.forEach(l=>lesSeen.add(l.id));try{localStorage.setItem(key("bliep-uitleg"),JSON.stringify([...lesSeen]))}catch(e){}}
 const lessonLevel=(l,boards)=>({...(l.lv||{}),maps:boards});
 export function lessonResults(l,part,spec){const p=l[part],boards=p.maps;return simulate(0,spec||p.spec,p.fn||[],boards,lessonLevel(l,boards))}
 const ASK={free:d=>`is ${d} vrij`,nfree:d=>`is ${d} niet vrij`,star:d=>`ligt ${d} een ster`,nstar:d=>`ligt ${d} geen ster`,zero:()=>"is de teller 0",nzero:()=>"is de teller niet 0"};

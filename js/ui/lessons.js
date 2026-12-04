@@ -1,13 +1,15 @@
+import { robotSVG } from "./art.js";
 import { DIR_ORDER, ICON, LABEL, clauseText, condText } from "../defs.js";
 import { parse } from "../engine.js";
 import { cardOf } from "../features.js";
 import { fillGap, lessonTrace, lessonsAbout, lessonsFor, markSeen, pendingLessons } from "../lessons.js";
+import { ROBOTS, myRobot } from "../players.js";
 import { fromSpec } from "../program.js";
 import { beep } from "../sound.js";
 import { S, level } from "../state.js";
 import { $, sleep } from "../util.js";
 
-export const bliepSVG=()=>`<svg class="bliep" viewBox="0 0 56 60" aria-hidden="true"><line x1="28" y1="7" x2="28" y2="16" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="10" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="34" y="48" width="12" height="7" rx="2" fill="#1d2b3a"/><rect x="7" y="16" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="22" width="30" height="18" rx="6" fill="#173a4a"/><g class="eyes"><circle cx="22" cy="30" r="3.6" fill="#ffc93c"/><circle cx="34" cy="30" r="3.6" fill="#ffc93c"/></g><path d="M24 35.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+export const bliepSVG=()=>robotSVG(ROBOTS[0]);
 const GAP=`<span class="les-gap">?</span>`;
 function lesNode(n){
   if(n.type==="?")return`<div class="chip les-gap" data-id="${n.id}">?</div>`;
@@ -114,7 +116,7 @@ function lesBoards(l,part){
       const kind=ch==="#"?"rock":ch==="*"?"star":ch==="K"?"btn":ch==="D"?"door":gi>=0?"goal"+(gi?" g2":""):"";
       h+=`<i class="les-cell ${kind}${(x+y)%2?" alt":""}" data-k="${k}"></i>`;
     }));
-    w.starts.slice(0,w.goals.length>1?2:1).forEach((_,k)=>{h+=`<span class="les-bot${k?" b2":""}" data-bot="${k}">${bliepSVG()}${turnLv?`<b class="nose"></b>`:""}</span>`});
+    w.starts.slice(0,w.goals.length>1?2:1).forEach((_,k)=>{h+=`<span class="les-bot${k?" b2":""}" data-bot="${k}">${robotSVG(myRobot())}${turnLv?`<b class="nose"></b>`:""}</span>`});
     el.style.cssText=`--c:${c}px;grid-template-columns:repeat(${rows[0].length},var(--c));grid-template-rows:repeat(${rows.length},var(--c))`;
     el.innerHTML=h+(boards.length>1?`<em class="les-bl">Bord ${b+1}</em>`:"");
     el.classList.remove("ok","fail","cur");

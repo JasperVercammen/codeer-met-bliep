@@ -1,9 +1,10 @@
 import { G } from "../api.js";
-import { homeIcon, penIcon, planetCSS, starSVG } from "./art.js";
+import { homeIcon, penIcon, planetCSS, robotSVG, starSVG } from "./art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
 import { asked, counting, setCounting, tel, telMissie } from "../tellen.js";
+import { MAX_PLAYERS, ROBOTS, active, addPlayer, isLoaded, key, myRobot, players, removePlayer, robotOf, setActive, updatePlayer } from "../players.js";
 
 export const N=G.FIRST_DAILY;
 
@@ -17,8 +18,8 @@ let screen="title",lastLevel=null;
 export const starsOf=i=>G.progress[G.LEVELS[i].id]||0;
 const regStars=()=>G.LEVELS.slice(0,N).reduce((a,L)=>a+(G.progress[L.id]||0),0);
 export const worlds=()=>Object.keys(G.WORLDS).map(w=>({w:+w,name:G.WORLDS[w],idx:G.LEVELS.slice(0,N).map((L,i)=>L.w===+w?i:-1).filter(i=>i>=0)})).filter(x=>x.idx.length);
-const getLast=()=>{try{const v=localStorage.getItem("bliep-laatste");return v===null?null:+v}catch(e){return null}};
-const setLast=i=>{try{localStorage.setItem("bliep-laatste",i)}catch(e){}};
+const getLast=()=>{try{const v=localStorage.getItem(key("bliep-laatste"));return v===null?null:+v}catch(e){return null}};
+const setLast=i=>{try{localStorage.setItem(key("bliep-laatste"),i)}catch(e){}};
 export const curLevel=()=>{
   let lp=getLast();
   if(!Number.isInteger(lp)||lp<0||lp>=N){lp=0;for(let i=0;i<N;i++)if(starsOf(i)>0)lp=i}
@@ -42,8 +43,7 @@ function winText(info){
   return`Gelukt met ${n} blokken. Het kan ook met ${L.best}.`;
 }
 const nextOf=info=>info.L.daily?null:(info.i+1<N?info.i+1:null);
-const getName=()=>{try{return localStorage.getItem("bliep-naam")||""}catch(e){return""}};
-const setName=n=>{try{localStorage.setItem("bliep-naam",n)}catch(e){}};
+const getName=()=>{const p=active();return p?p.name:""};
 function playedDays(){
   const set=new Set(Object.keys(G.progress).filter(k=>k.startsWith("daily-")).map(k=>k.slice(6,16)));
   const t=new Date(G.TODAY+"T12:00:00"),dow=(t.getDay()+6)%7,out=[];
@@ -90,21 +90,19 @@ const click=()=>G.beep(600,.06,"triangle",.05);
 function logoTaps(el){let taps=[];el.addEventListener("click",e=>{e.stopPropagation();const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);if(taps.length>=7){taps=[];G.toggleAllOpen()}})}
 
 /* ---------- titel ---------- */
+const LAUNCH="bliep-lanceer";
 function title(r){
-  const nm=getName();
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="t-shade"></div><div class="t-wrap">
     <div class="t-panel panel hazard">
       <div class="t-logo">${bliepSVG()}<h1>Codeer met <span>Bliep</span></h1></div>
       <p class="t-sub">Programmeer je raket langs ${Object.keys(G.WORLDS).length} planeten</p>
-      <form class="t-form" ${nm?"hidden":""}><label class="kicker" for="t-name">Hoe heet jij, piloot?</label>
-        <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"><button class="sbtn go">Lanceer</button></div></form>
-      <div class="t-welcome" ${nm?"":"hidden"}><p>Welkom terug, <b>${esc(nm)}</b>!</p><button class="sbtn go" data-go>Lanceer</button><button class="t-other" type="button">Ben jij iemand anders?</button></div>
+      <div class="t-body"></div>
+      <p class="t-err" role="alert" hidden>Bliep kan op dit toestel niets bewaren. Vraag een grote mens om hulp.</p>
     </div></div><div class="t-count"></div></div>`;
   const S=space(r.querySelector("canvas"),{s:0,auto:.45,sway:true,labels:false,back:1100,hy:.32});
-  const form=r.querySelector(".t-form"),wel=r.querySelector(".t-welcome"),inp=r.querySelector("#t-name");
-  r.querySelector(".t-other").onclick=()=>{wel.hidden=true;form.hidden=false;inp.focus()};
+  const body=r.querySelector(".t-body");
   const go=async()=>{
-    r.querySelectorAll(".sbtn").forEach(b=>b.disabled=true);
+    r.querySelectorAll(".t-body button").forEach(b=>b.disabled=true);
     r.querySelector(".t-wrap").classList.add("gone");const c=r.querySelector(".t-count");
     for(const n of[3,2,1]){if(screen!=="title")return;c.innerHTML=`<span>${n}</span>`;G.beep(440,.12,"square",.05);await sleep(600)}
     c.innerHTML=`<span>GO!</span>`;G.beep(880,.25,"square",.05);for(let i=0;i<10;i++)G.beep(90+i*30,.12,"sawtooth",.03,i*.08);
@@ -112,8 +110,59 @@ function title(r){
     for(;;){const u=(performance.now()-t0)/1400;if(u>=1||screen!=="title")break;S.camT=Math.min(S.camT+.015+.16*u*u,N-1.5);if(u>.55&&!faded){faded=true;sc.classList.add("fade")}await sleep(16)}
     if(screen==="title")show("menu");
   };
-  form.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),400);return}setName(v);go()};
-  r.querySelector("[data-go]").onclick=go;
+  const launch=id=>{
+    if(id&&isLoaded(id)){setActive(id);go();return}
+    if(!id||!setActive(id)){const err=r.querySelector(".t-err");err.hidden=false;return}
+    try{sessionStorage.setItem(LAUNCH,id)}catch(e){}location.reload();
+  };
+  let escBack=null;
+  body.onkeydown=e=>{if(e.key==="Escape"&&escBack){e.preventDefault();click();escBack()}};
+  const shake=el=>{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400)};
+  const pick=focusId=>{
+    const act=active();escBack=null;
+    body.innerHTML=`<p class="kicker">Wie gaat er vliegen?</p><div class="t-pilots">
+      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}">${robotSVG(robotOf(p))}<b>${esc(p.name)}</b></button><button class="t-edit" data-edit="${p.id}" aria-label="${esc(p.name)} aanpassen">✎</button></div>`).join("")}
+      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>`;
+    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>launch(b.dataset.id));
+    body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{click();form(players().find(p=>p.id===b.dataset.edit))});
+    const add=body.querySelector("[data-add]");if(add)add.onclick=()=>{click();form(null)};
+    (body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
+  };
+  const form=p=>{
+    let robot=p?p.robot:players().length%ROBOTS.length;escBack=players().length?()=>pick(p&&p.id):null;
+    body.innerHTML=`<form class="t-form"><label class="kicker" for="t-name">${p?"Pas je piloot aan":"Hoe heet jij, piloot?"}</label>
+      <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"></div>
+      <p class="kicker t-rlbl" id="t-rlbl">Kies je robot</p>
+      <div class="t-robots" role="radiogroup" aria-labelledby="t-rlbl">${ROBOTS.map((b,k)=>`<button type="button" role="radio" data-robot="${k}" aria-label="${b.label}">${robotSVG(b)}</button>`).join("")}</div>
+      <div class="t-btns">${players().length?`<button type="button" class="sbtn" data-cancel>Terug</button>`:""}<button class="sbtn go">${p?"Bewaar":"Lanceer"}</button></div>
+      ${p?`<button type="button" class="t-other" data-del>Piloot verwijderen</button>`:""}</form>`;
+    const inp=body.querySelector("#t-name");inp.value=p?p.name:"";
+    const mark=()=>body.querySelectorAll("[data-robot]").forEach(b=>{const on=+b.dataset.robot===robot;b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1});
+    body.querySelectorAll("[data-robot]").forEach(b=>b.onclick=()=>{robot=+b.dataset.robot;mark();G.beep(500+robot*60,.08,"triangle",.05)});
+    body.querySelector(".t-robots").onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();robot=(robot+d+ROBOTS.length)%ROBOTS.length;mark();body.querySelector(`[data-robot="${robot}"]`).focus()};
+    mark();
+    body.querySelector("form").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();shake(inp);return}
+      if(p){updatePlayer(p.id,{name:v,robot});click();pick(p.id);return}
+      const np=addPlayer(v,robot);launch(np&&np.id)};
+    const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick(p&&p.id)};
+    const delBtn=body.querySelector("[data-del]");if(delBtn)delBtn.onclick=()=>{click();remove(p)};
+    inp.focus();
+  };
+  const remove=p=>{
+    const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);escBack=()=>form(p);
+    body.innerHTML=`<form class="t-form t-del"><p class="kicker">Voor ouders</p>
+      <p>Piloot <b>${esc(p.name)}</b> verwijderen? Alle sterren en missies van ${esc(p.name)} zijn dan weg.</p>
+      <label class="ask-gate"><span>Ben je een grote mens? Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <div class="t-btns"><button type="button" class="sbtn" data-cancel>Terug</button><button class="sbtn go">Verwijder</button></div></form>`;
+    const inp=body.querySelector("input");
+    body.querySelector("form").onsubmit=e=>{e.preventDefault();if(+inp.value!==a*b){inp.value="";inp.focus();shake(inp);return}
+      const reload=isLoaded(p.id);removePlayer(p.id);if(reload){location.reload();return}click();players().length?pick():form(null)};
+    body.querySelector("[data-cancel]").onclick=()=>{click();form(p)};
+    inp.focus();
+  };
+  let auto=null;try{auto=sessionStorage.getItem(LAUNCH);sessionStorage.removeItem(LAUNCH)}catch(e){}
+  players().length?pick():form(null);
+  if(auto&&active()&&active().id===auto&&isLoaded(auto))go();
   logoTaps(r.querySelector(".t-logo svg"));
 }
 
@@ -123,7 +172,7 @@ function menu(r,arg){
   const done=wx.idx.filter(i=>starsOf(i)>0).length,sk=+G.streak()||0,nm=getName();
   const install=!G.standalone&&(G.canInstall||/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document);
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="m-grid">
-    <header class="m-head"><div class="m-brand">${bliepSVG()}<b>${nm?`Hoi ${esc(nm)}!`:"Bliep"}</b></div>
+    <header class="m-head"><div class="m-brand">${robotSVG(myRobot())}<b>${nm?`Hoi ${esc(nm)}!`:"Bliep"}</b></div>
       <div class="m-rank panel"><span class="kicker">Rang</span><b>${rk.name}</b><span>★ ${tot}</span></div></header>
     <button class="m-main panel hazard">
       <span class="m-art"><canvas class="s-canvas"></canvas></span>
@@ -145,6 +194,7 @@ function menu(r,arg){
         <div class="m-week" aria-label="Deze week">${playedDays().map(d=>`<span class="m-day${d.on?" on":""}${d.today?" today":""}"><i>${d.on?"★":""}</i>${d.lbl}</span>`).join("")}</div>
       </section>
       <button class="m-draw panel" data-draw>${penIcon}<span><b>Tekenblad</b><small>Vrij tekenen met Bliep</small></span></button>
+      <button class="m-tel" data-who>Speelt er iemand anders? · <u>wissel van piloot</u></button>
       <button class="m-tel" data-tel>${counting()?"Bliep telt mee":"Bliep telt niet mee"} · <u>aanpassen</u></button>
       ${install?`<button class="m-install panel" data-install>${homeIcon}<span><b>Zet Bliep op je beginscherm</b><small>Dan werkt hij ook zonder internet</small></span></button>`:""}
     </div>
@@ -161,6 +211,7 @@ function menu(r,arg){
     r.appendChild(t);setTimeout(()=>t.remove(),4000);
   };
   r.querySelector("[data-tel]").onclick=()=>{click();askCount(r,true)};
+  r.querySelector("[data-who]").onclick=()=>{click();show("title")};
   if(arg.tel)r.querySelector("[data-tel]").focus();
   else if(!asked())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
   logoTaps(r.querySelector(".m-brand svg"));
