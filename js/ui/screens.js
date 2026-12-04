@@ -118,14 +118,16 @@ function title(r){
   let escBack=null;
   body.onkeydown=e=>{if(e.key==="Escape"&&escBack){e.preventDefault();click();escBack()}};
   const shake=el=>{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400)};
+  let editing=false;
   const pick=focusId=>{
-    const act=active();escBack=null;
-    body.innerHTML=`<p class="kicker">Wie gaat er vliegen?</p><div class="t-pilots">
-      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}">${robotSVG(robotOf(p))}<b>${esc(p.name)}</b></button><button class="t-edit" data-edit="${p.id}" aria-label="${esc(p.name)} aanpassen">✎</button></div>`).join("")}
-      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>`;
-    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>launch(b.dataset.id));
-    body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{click();form(players().find(p=>p.id===b.dataset.edit))});
+    const act=active();escBack=editing?()=>{editing=false;pick(focusId)}:null;
+    body.innerHTML=`<p class="kicker">${editing?"Tik op een piloot om aan te passen":"Wie gaat er vliegen?"}</p><div class="t-pilots${editing?" edit":""}">
+      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}"${editing?` aria-label="${esc(p.name)} aanpassen"`:""}>${robotSVG(robotOf(p))}<b>${esc(p.name)}</b>${editing?`<span class="t-badge" aria-hidden="true">✎</span>`:""}</button></div>`).join("")}
+      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>
+      ${editing?`<div class="t-btns"><button class="sbtn go" data-mode>Klaar</button></div>`:`<button type="button" class="t-other" data-mode>Piloten aanpassen</button>`}`;
+    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(!editing){launch(b.dataset.id);return}click();form(players().find(p=>p.id===b.dataset.id))});
     const add=body.querySelector("[data-add]");if(add)add.onclick=()=>{click();form(null)};
+    body.querySelector("[data-mode]").onclick=()=>{click();editing=!editing;pick(focusId)};
     (body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
   };
   const form=p=>{
@@ -146,7 +148,7 @@ function title(r){
       const np=addPlayer(v,robot);launch(np&&np.id)};
     const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick(p&&p.id)};
     const delBtn=body.querySelector("[data-del]");if(delBtn)delBtn.onclick=()=>{click();remove(p)};
-    inp.focus();
+    if(inp.value)body.querySelector('[aria-checked="true"]').focus();else inp.focus();
   };
   const remove=p=>{
     const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);escBack=()=>form(p);

@@ -194,17 +194,21 @@ body:not(.playing) .app{display:none}
 .t-row input{flex:1;min-width:0;background:var(--deep);border:2px solid var(--edge);border-radius:8px;color:var(--term);font:700 1.15rem var(--mono);padding:10px 12px;outline:none}
 .t-row input:focus{border-color:var(--acc)}
 .t-row input::placeholder{color:#4f6b5d}
-.t-pilots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:10px}
+.t-pilots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:1fr;gap:10px;margin-top:10px}
 .t-pilot{position:relative}
-.t-pick{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:var(--deep);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--edge);color:var(--text);cursor:pointer;font:inherit}
+.t-pick{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px 10px;background:var(--deep);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--edge);color:var(--text);cursor:pointer;font:inherit}
 .t-pick svg{width:56px}
 .t-pick b{font-family:var(--display);font-size:1.1rem;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-pick:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 .t-pilot.on .t-pick{border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}
-.t-edit{position:absolute;top:2px;right:2px;width:40px;height:40px;font-size:1.1rem;border-radius:8px;border:2px solid var(--edge);background:#3a4552;color:var(--text);cursor:pointer}
-.t-add{border-style:dashed;color:var(--ink-soft);justify-content:center}
+.t-badge{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;font-size:.95rem;border-radius:8px;border:2px solid var(--edge);background:var(--acc);color:#fff}
+.t-pilots.edit .t-pilot .t-pick{border-style:dashed;animation:swiggle .5s ease-in-out infinite alternate}
+.t-pilots.edit .t-pilot:nth-child(2n) .t-pick{animation-delay:-.25s}
+@keyframes swiggle{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.t-pilots.edit .t-pilot .t-pick{animation:none}}
+.t-add{border-style:dashed;color:var(--ink-soft)}
 .t-add b{white-space:normal}
-.t-plus{font:800 2.4rem/56px var(--display);color:var(--acc);height:56px}
+.t-plus{font:800 2.4rem/60px var(--display);color:var(--acc);height:60px}
 .t-rlbl{margin:16px 0 8px}
 .t-robots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .t-robots button{padding:8px 4px;background:var(--deep);border:2px solid var(--edge);border-radius:10px;cursor:pointer}
