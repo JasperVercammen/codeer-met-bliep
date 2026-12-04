@@ -21,7 +21,7 @@
 
 ## Hoe werkt het?
 
-Vul je naam in en lanceer je raket. Op de sterrenkaart vlieg je langs tien planeten. Tik op een missie en de raket vliegt erheen.
+Vul je naam in, kies je robot en lanceer je raket. Op de sterrenkaart vlieg je langs tien planeten. Tik op een missie en de raket vliegt erheen.
 
 Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
 
@@ -73,6 +73,7 @@ In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en ee
 
 ## Nog meer
 
+- **Meerdere piloten**: broers, zussen en vriendjes spelen op hetzelfde toestel, elk met een eigen naam, robot en voortgang. Tik op je robot om te vliegen, of op *Nieuwe piloot*. Met ✎ pas je naam of robot aan. Een piloot verwijderen vraagt eerst een rekensom voor een grote mens. In het missiecentrum wissel je met *wissel van piloot*.
 - **Rangen**: met elke ster klim je van Ruimtecadet tot Melkweglegende.
 - **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
 - **Uitleg**: bij elk nieuw blok laat Bliep zien hoe het werkt. Daarna probeer je het zelf op een klein bord. Met *? Uitleg* kijk je het opnieuw.
@@ -127,6 +128,7 @@ node --test
 | `js/features.js` | Welke blokken een level gebruikt en welke nieuw zijn |
 | `js/lessons.js` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `js/sound.js` | Geluidjes |
+| `js/players.js` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
 | `js/tellen.js` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
 | `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
 | `js/util.js` | Kleine hulpjes: `$` en `sleep` |

@@ -194,9 +194,28 @@ body:not(.playing) .app{display:none}
 .t-row input{flex:1;min-width:0;background:var(--deep);border:2px solid var(--edge);border-radius:8px;color:var(--term);font:700 1.15rem var(--mono);padding:10px 12px;outline:none}
 .t-row input:focus{border-color:var(--acc)}
 .t-row input::placeholder{color:#4f6b5d}
-.t-welcome p{margin:0 0 14px;font-weight:700;font-size:1.15rem}
-.t-welcome b{color:var(--lemon)}
-.t-welcome .sbtn{font-size:1.3rem;padding:12px 40px}
+.t-pilots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:10px}
+.t-pilot{position:relative}
+.t-pick{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:var(--deep);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--edge);color:var(--text);cursor:pointer;font:inherit}
+.t-pick svg{width:56px}
+.t-pick b{font-family:var(--display);font-size:1.1rem;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-pick:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.t-pilot.on .t-pick{border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}
+.t-edit{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:8px;border:2px solid var(--edge);background:#3a4552;color:var(--text);font-size:.95rem;cursor:pointer}
+.t-add{border-style:dashed;color:var(--ink-soft);justify-content:center}
+.t-add b{white-space:normal}
+.t-plus{font:800 2.4rem/56px var(--display);color:var(--acc);height:56px}
+.t-rlbl{margin:16px 0 8px}
+.t-robots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t-robots button{padding:8px 4px;background:var(--deep);border:2px solid var(--edge);border-radius:10px;cursor:pointer}
+.t-robots button svg{width:44px;display:block;margin:auto}
+.t-robots button[aria-checked="true"]{border-color:var(--acc);background:#3a2f1c;box-shadow:0 0 0 3px rgba(255,122,26,.35)}
+.t-robots button[aria-checked="true"] svg{animation:sfloat 2s ease-in-out infinite}
+.t-btns{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.t-btns .sbtn.go{font-size:1.15rem;padding:12px 30px}
+.t-del p{margin:6px 0 10px;font-weight:700}
+.t-del b{color:var(--lemon)}
+.t-del .ask-gate{align-items:center}
 .t-other{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink-soft);font:600 .85rem var(--mono);text-decoration:underline;cursor:pointer}
 .t-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:9rem;color:var(--lemon);text-shadow:0 0 40px var(--coral);pointer-events:none}
 .t-count span{animation:scount .6s ease-out forwards}

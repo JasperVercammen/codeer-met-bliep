@@ -1,5 +1,6 @@
 import { COLORS, KEYCOL, keySVG } from "../defs.js";
 import { gateOpen, swapTo, view, world } from "../engine.js";
+import { myRobot } from "../players.js";
 import { S, cur, curFn, level, rel } from "../state.js";
 import { $ } from "../util.js";
 
@@ -37,15 +38,19 @@ function drawRobot(cx,cy,s,t){
     ctx.fillStyle="#ffc93c";ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.035);ctx.lineJoin="round";
     ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(bx+px,by+py);ctx.lineTo(bx-px,by-py);ctx.closePath();ctx.fill();ctx.stroke();
   }
+  const R=myRobot(),ball=S.mode==="draw"?COLORS[world.color]:world.bots?(world.ai===1?"#3d7bff":"#ff6b57"):R.ball;
   ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.045);ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(cx,cy-h/2);ctx.lineTo(cx,cy-h/2-s*.15);ctx.stroke();
-  const bob=Math.sin(t/260)*s*.02;
-  ctx.fillStyle=S.mode==="draw"?COLORS[world.color]:world.ai===1?"#3d7bff":"#ff6b57";ctx.beginPath();ctx.arc(cx,cy-h/2-s*.19+bob,s*.075,0,Math.PI*2);ctx.fill();ctx.stroke();
+  const bob=Math.sin(t/260)*s*.02,ants=R.extra==="duo"?[-w*.22,w*.22]:[0];
+  for(const ax of ants){
+    ctx.beginPath();ctx.moveTo(cx+ax,cy-h/2);ctx.lineTo(cx+ax,cy-h/2-s*.15);ctx.stroke();
+    ctx.fillStyle=ball;ctx.beginPath();ctx.arc(cx+ax,cy-h/2-s*.19+bob,s*.075,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  if(R.extra==="ears"){ctx.fillStyle=ball;for(const sx of[-1,1]){rr(cx+sx*w*.5-s*.06,cy-h*.25,s*.12,h*.45,s*.04);ctx.fill();ctx.stroke()}}
   ctx.fillStyle="#1d2b3a";rr(cx-w*.42,cy+h*.38,w*.26,s*.1,s*.04);ctx.fill();rr(cx+w*.16,cy+h*.38,w*.26,s*.1,s*.04);ctx.fill();
-  ctx.fillStyle="#f2f5f7";rr(cx-w/2,cy-h/2,w,h,s*.15);ctx.fill();ctx.stroke();
+  ctx.fillStyle=R.body;rr(cx-w/2,cy-h/2,w,h,s*.15);ctx.fill();ctx.stroke();
   ctx.fillStyle="#173a4a";rr(cx-w*.36,cy-h*.33,w*.72,h*.56,s*.09);ctx.fill();
   const ex=f[0]*s*.055,ey=f[1]*s*.04,blink=(t%3600)<130;
-  ctx.fillStyle="#ffc93c";ctx.strokeStyle="#ffc93c";
+  ctx.fillStyle=R.eyes;ctx.strokeStyle=R.eyes;
   for(const sx of[-1,1]){
     const px=cx+sx*w*.15+ex,py=cy-h*.1+ey;
     if(blink||world.sad>0){ctx.lineWidth=Math.max(2,s*.035);ctx.beginPath();ctx.moveTo(px-s*.05,py);ctx.lineTo(px+s*.05,py);ctx.stroke()}

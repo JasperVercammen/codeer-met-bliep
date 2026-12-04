@@ -1,4 +1,4 @@
-const VERSION = "bliep-v4";
+const VERSION = "bliep-v5";
 const CORE = [
   "./",
   "index.html",
@@ -22,6 +22,7 @@ const CORE = [
   "js/levels/generators.js",
   "js/levels/index.js",
   "js/main.js",
+  "js/players.js",
   "js/program.js",
   "js/sound.js",
   "js/state.js",
