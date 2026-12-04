@@ -174,7 +174,8 @@ body:not(.playing) .app{display:none}
 .s-canvas{position:absolute;inset:0;width:100%;height:100%}
 .s-scene .st{display:inline-flex;gap:2px}
 .s-scene .st svg{width:15px;height:15px}
-.bliep .eyes{transform-box:view-box;transform-origin:28px 30px;animation:sblink 4s infinite}
+.bliep .eyes{transform-box:view-box;transform-origin:28px 30px;animation:sblink var(--bl,4s) var(--bd,0s) infinite}
+@media (prefers-reduced-motion:reduce){.bliep .eyes{animation:none}}
 @keyframes sblink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .shake{animation:sshake .4s}
 @keyframes sshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -204,7 +205,7 @@ body:not(.playing) .app{display:none}
 .t-badge{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;font-size:.95rem;border-radius:8px;border:2px solid var(--edge);background:var(--acc);color:#fff}
 .t-pilots.edit .t-pilot .t-pick{border-style:dashed;animation:swiggle .5s ease-in-out infinite alternate}
 .t-pilots.edit .t-pilot:nth-child(2n) .t-pick{animation-delay:-.25s}
-@keyframes swiggle{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes swiggle{from{rotate:-1.2deg}to{rotate:1.2deg}}
 @media (prefers-reduced-motion:reduce){.t-pilots.edit .t-pilot .t-pick{animation:none}}
 .t-add{border-style:dashed;color:var(--ink-soft)}
 .t-add b{white-space:normal}

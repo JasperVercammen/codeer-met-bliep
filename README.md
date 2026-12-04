@@ -73,7 +73,7 @@ In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en ee
 
 ## Nog meer
 
-- **Meerdere piloten**: broers, zussen en vriendjes spelen op hetzelfde toestel, elk met een eigen naam, robot en voortgang. Tik op je robot om te vliegen, of op *Nieuwe piloot*. Met ✎ pas je naam of robot aan. Een piloot verwijderen vraagt eerst een rekensom voor een grote mens. In het missiecentrum wissel je met *wissel van piloot*.
+- **Meerdere piloten**: broers, zussen en vriendjes spelen op hetzelfde toestel, elk met een eigen naam, robot en voortgang. Tik op je robot om te vliegen, of op *Nieuwe piloot*. Via *Piloten aanpassen* tik je op een piloot om de naam of robot te veranderen; *Klaar* brengt je terug. Een piloot verwijderen vraagt eerst een rekensom voor een grote mens. In het missiecentrum wissel je met *wissel van piloot*.
 - **Rangen**: met elke ster klim je van Ruimtecadet tot Melkweglegende.
 - **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
 - **Uitleg**: bij elk nieuw blok laat Bliep zien hoe het werkt. Daarna probeer je het zelf op een klein bord. Met *? Uitleg* kijk je het opnieuw.
