@@ -137,5 +137,8 @@ node --test
 | `sw.js` | Service worker voor offline spelen |
 | `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `icons/` | App-iconen |
+| `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
+| `docs/glossary.md` | Woordenlijst: de Nederlandse speltermen, in het Engels en waar ze in de code staan |
+| `docs/adr/` | Architectuurbeslissingen: wat we kozen en waarom (Engels) |
 
 Elke push naar `main` komt binnen een minuut online via GitHub Pages.
