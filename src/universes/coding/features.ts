@@ -1,18 +1,18 @@
 import type { Mission } from "./types.ts";
 import { ICON, LABEL, SENSE } from "./defs.ts";
-import { LEVELS } from "./levels/index.ts";
+import { MISSIONS } from "./levels/index.ts";
 
 export function typesOf(L:Mission){
   const t=L.turn?["fwd","turnL","turnR"]:["up","down","left","right"];
   if(L.loop)t.push("loop");if(L.func)t.push("func");if(L.until)t.push("until");if(L.whileB)t.push("whileB");if(L.cond)t.push("if");
-  if(L.vars)t.push("setvar","incvar");if(L.dec)t.push("decvar");if(L.wait)t.push("wait");
+  if(L.counter)t.push("setvar","incvar");if(L.countDown)t.push("decvar");if(L.wait)t.push("wait");
   return t;
 }
 export function sensesOf(L:Mission){
-  return["free",...(L.logic?["nfree"]:[]),...(L.star?["star"]:[]),...(L.logic&&L.star?["nstar"]:[]),...(L.count?["zero","nzero"]:[])];
+  return["free",...(L.logic?["nfree"]:[]),...(L.starSensor?["star"]:[]),...(L.logic&&L.starSensor?["nstar"]:[]),...(L.counterSensors?["zero","nzero"]:[])];
 }
 export function featuresOf(L:Mission):string[]{
-  return[...typesOf(L).map(t=>"b:"+t),...sensesOf(L).slice(1).map(x=>"s:"+x),...(L.src||[]).map(x=>"l:"+x),...(L.logic?["j:join"]:[])];
+  return[...typesOf(L).map(t=>"b:"+t),...sensesOf(L).slice(1).map(x=>"s:"+x),...(L.loopSources||[]).map(x=>"l:"+x),...(L.logic?["j:join"]:[])];
 }
 export function cardOf(f:string){
   const[k,v]=f.split(":"),blk=(t,icon,txt)=>({name:txt,html:`<span class="blk t-${t}">${icon}${txt}</span>`});
@@ -22,8 +22,8 @@ export function cardOf(f:string){
   return blk("if",ICON.if,"en / of");
 }
 export function newFeatures(i:number){
-  const L=LEVELS[i];if(!L||L.daily||!i)return[];
-  const seen=new Set(LEVELS.slice(0,i).filter(x=>!x.daily).flatMap(featuresOf));
+  const L=MISSIONS[i];if(!L||L.daily||!i)return[];
+  const seen=new Set(MISSIONS.slice(0,i).filter(x=>!x.daily).flatMap(featuresOf));
   return featuresOf(L).filter(f=>!seen.has(f));
 }
 export const newBlocks=(i:number)=>newFeatures(i).map(cardOf);

@@ -1,5 +1,5 @@
 import type { Mission } from "../universes/coding/types.ts";
-import { DIFF } from "../universes/coding/levels/daily.ts";
+import { DIFFICULTY_NAMES } from "../universes/coding/levels/daily.ts";
 
 const KEY="bliep-tellen";
 let choice:string|null=null,loaded=false;
@@ -31,6 +31,6 @@ export function tel(path:string,title?:string){
   flush();
 }
 
-export const telMissie=(L:Mission,i:number,what:string)=>tel(L.daily?`dag-${L.daily}/${what}`:`missie-${i+1}/${what}`,L.daily?`Dag ${DIFF[L.daily]}`:`${i+1}. ${L.name}`);
+export const telMissie=(L:Mission,i:number,what:string)=>tel(L.daily?`dag-${L.daily}/${what}`:`missie-${i+1}/${what}`,L.daily?`Dag ${DIFFICULTY_NAMES[L.daily]}`:`${i+1}. ${L.name}`);
 
 if(choice==="ja")load();

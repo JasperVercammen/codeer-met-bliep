@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import "./storage.mjs";
 import { newBlocks } from "../src/universes/coding/features.ts";
 import { LESSONS, fillGap, lessonResults, lessonsFor, markSeen, pendingLessons } from "../src/universes/coding/lessons.ts";
-import { LEVELS } from "../src/universes/coding/levels/index.ts";
+import { MISSIONS } from "../src/universes/coding/levels/index.ts";
 
-const at = id => LEVELS.findIndex(L => L.id === id);
+const at = id => MISSIONS.findIndex(L => L.id === id);
 
 for (const l of LESSONS) {
   test(`uitleg ${l.id}: the demo wins on every board`, () => {
@@ -21,7 +21,7 @@ for (const l of LESSONS) {
 }
 
 test("every block a level introduces has an uitleg", () => {
-  LEVELS.forEach((L, i) => {
+  MISSIONS.forEach((L, i) => {
     for (const c of newBlocks(i)) assert.ok(lessonsFor(i).length, `${L.id} introduces ${c.name} without uitleg`);
   });
 });

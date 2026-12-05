@@ -2,9 +2,9 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DIR_ORDER } from "../src/universes/coding/defs.ts";
-import { botAt, headless, world } from "../src/universes/coding/engine.ts";
+import { botAt, runHeadless, world } from "../src/universes/coding/engine.ts";
 import { dailyFor, mulberry32 } from "../src/universes/coding/levels/daily.ts";
-import { FIRST_DAILY, LEVELS } from "../src/universes/coding/levels/index.ts";
+import { FIRST_DAILY, MISSIONS } from "../src/universes/coding/levels/index.ts";
 import { fromSpec } from "../src/universes/coding/program.ts";
 import { outcomeText } from "../js/ui/messages.js";
 
@@ -24,39 +24,41 @@ function seeded(seed, fn) {
   }
 }
 
+const FAIL_LABEL = { edge: "rand", rock: "rots", otherBliep: "bliep", buttonDoor: "knopdeur", gate: "poort", door: "deur" };
+
 const pose = b => `${b.x},${b.y} ${DIR_ORDER[b.dir]}`;
 
 function snap(value) {
-  const what = !value ? "start" : value.r ? value.st.n.type : `check ${value.st.n.type}`;
-  const where = world.bots ? world.bots.map((_, i) => pose(botAt(i))).join(" | ") + ` @${world.ai + 1}` : pose(world);
+  const what = !value ? "start" : value.result ? value.step.node.type : `check ${value.step.node.type}`;
+  const where = world.bots ? world.bots.map((_, i) => pose(botAt(i))).join(" | ") + ` @${world.activeBot + 1}` : pose(world);
   const parts = [what, where];
-  if (world.stars.length) parts.push(`stars ${world.got.size}/${world.stars.length}`);
-  if (world.keys.a || world.keys.c) parts.push(`keys a${world.keys.a} c${world.keys.c}`);
-  if (world.v) parts.push(`v${world.v}`);
-  if (world.pressed) parts.push("pressed");
-  if (value?.r && !value.r.ok) parts.push(`fail ${value.r.why}`);
+  if (world.stars.length) parts.push(`stars ${world.collected.size}/${world.stars.length}`);
+  if (world.heldKeys.a || world.heldKeys.c) parts.push(`keys a${world.heldKeys.a} c${world.heldKeys.c}`);
+  if (world.counter) parts.push(`v${world.counter}`);
+  if (world.buttonPressed) parts.push("pressed");
+  if (value?.result && !value.result.ok) parts.push(`fail ${FAIL_LABEL[value.result.why]}`);
   return parts.join(" ");
 }
 
 function trace(i, spec, fnSpec, boards, lv) {
   const steps = boards.map(() => []);
-  const outcomes = headless(i, fromSpec(spec), fromSpec(fnSpec), boards, lv, (value, b) => steps[b].push(snap(value)));
+  const outcomes = runHeadless(i, fromSpec(spec), fromSpec(fnSpec), boards, lv, (value, b) => steps[b].push(snap(value)));
   return boards.map((board, b) => ({ board, outcome: outcomeText(outcomes[b]), steps: steps[b] }));
 }
 
 const boardsOf = L =>
-  L.gen ? seeded(seedOf(L.id), () => Array.from({ length: GEN_SETS }, () => L.gen()).flat()) : L.maps || [L.map];
+  L.generateBoards ? seeded(seedOf(L.id), () => Array.from({ length: GEN_SETS }, () => L.generateBoards()).flat()) : L.boards || [L.board];
 
 function runsOf(L, i, lv = null) {
   const boards = boardsOf(L);
-  const runs = { sol: trace(i, L.sol, L.fnSol || [], boards, lv) };
-  if (L.start) runs.start = trace(i, L.start, L.startFn || [], boards, lv);
-  (L.bad || []).forEach((bad, k) => (runs[`bad${k + 1}`] = trace(i, bad, [], boards, lv)));
+  const runs = { sol: trace(i, L.solution, L.magicSolution || [], boards, lv) };
+  if (L.start) runs.start = trace(i, L.start, L.startMagic || [], boards, lv);
+  (L.mustFail || []).forEach((bad, k) => (runs[`bad${k + 1}`] = trace(i, bad, [], boards, lv)));
   return runs;
 }
 
 const actual = {};
-LEVELS.forEach((L, i) => {
+MISSIONS.forEach((L, i) => {
   if (!L.daily) actual[L.id] = runsOf(L, i);
 });
 for (const day of DAYS) for (const L of dailyFor(day)) actual[L.id] = runsOf(L, FIRST_DAILY, L);
