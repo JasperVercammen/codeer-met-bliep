@@ -1,10 +1,10 @@
-import { KEYCOL } from "../../src/universes/coding/defs.ts";
+import { KEY_COLORS } from "../../src/universes/coding/defs.ts";
 
 function blockedMsg(r){
-  if(r.why==="deur")return`De ${KEYCOL[r.col].name} deur zit op slot. Pak eerst een ${KEYCOL[r.col].name} sleutel!`;
-  if(r.why==="poort")return r.gate==="en"?"De EN-poort gaat pas open als Bliep de gele én de blauwe sleutel heeft.":"De OF-poort gaat open met een gele of een blauwe sleutel. Bliep heeft er nog geen.";
-  return{bliep:"Bonk! De twee Blieps botsen tegen elkaar. Kan er eentje even wachten?",knopdeur:"Deze deur gaat pas open als een Bliep over de knop is gereden.",
-    rots:"Bonk! Bliep botst tegen een rots.",rand:"Oeps! Daar is de rand van het bord. Bliep kan daar niet verder."}[r.why];
+  if(r.why==="door")return`De ${KEY_COLORS[r.color].name} deur zit op slot. Pak eerst een ${KEY_COLORS[r.color].name} sleutel!`;
+  if(r.why==="gate")return r.gate==="and"?"De EN-poort gaat pas open als Bliep de gele én de blauwe sleutel heeft.":"De OF-poort gaat open met een gele of een blauwe sleutel. Bliep heeft er nog geen.";
+  return{otherBliep:"Bonk! De twee Blieps botsen tegen elkaar. Kan er eentje even wachten?",buttonDoor:"Deze deur gaat pas open als een Bliep over de knop is gereden.",
+    rock:"Bonk! Bliep botst tegen een rots.",edge:"Oeps! Daar is de rand van het bord. Bliep kan daar niet verder."}[r.why];
 }
 const missing=left=>`Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`;
 export function failMessage(f){

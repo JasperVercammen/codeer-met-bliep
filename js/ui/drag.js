@@ -1,5 +1,5 @@
-import { hasFunc } from "../../src/universes/coding/program.ts";
-import { findAny, getList, inFn } from "../../src/universes/coding/editing.ts";
+import { usesMagic } from "../../src/universes/coding/program.ts";
+import { findAny, getList, inMagic } from "../../src/universes/coding/editing.ts";
 import { beep } from "../sound.js";
 import { S } from "../state.js";
 import { addBlock, edited, noSelfFunc } from "./blocks.js";
@@ -75,8 +75,8 @@ document.addEventListener("pointerup",e=>{
       else{
         const r=findAny(d.src.id);
         if(r){
-          if(hasFunc(r.node)&&inFn(key))noSelfFunc();
-          else{r.list.splice(r.i,1);getList(key).splice(index,0,r.node);beep(620,.05,"triangle",.04);edited()}
+          if(usesMagic(r.node)&&inMagic(key))noSelfFunc();
+          else{r.list.splice(r.index,1);getList(key).splice(index,0,r.node);beep(620,.05,"triangle",.04);edited()}
         }
       }
     }

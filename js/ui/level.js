@@ -1,6 +1,6 @@
 import { lessonsAbout } from "../../src/universes/coding/lessons.ts";
-import { DIFF } from "../../src/universes/coding/levels/daily.ts";
-import { changesFor, fixBest, nextId } from "../../src/universes/coding/program.ts";
+import { DIFFICULTY_NAMES } from "../../src/universes/coding/levels/daily.ts";
+import { changesFor, fixPar, nextId } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, fns, level, programs } from "../state.js";
 import { edited, loadStart, renderPalette, renderProgram } from "./blocks.js";
@@ -17,7 +17,7 @@ export function renderBoards(){
   el.innerHTML=`<span class="lbl">Borden:</span>`+S.maps.map((_,i)=>{
     const s=S.status[i]||"";
     return `<button class="bt${i===S.bi?" cur":""}${s?" "+s:""}" data-b="${i}">Bord ${i+1}${s==="ok"?" ✓":s==="fail"?" ✗":""}</button>`;
-  }).join("")+(level().gen?`<span class="note">Bij elke Start nieuwe borden!</span>`:"");
+  }).join("")+(level().generateBoards?`<span class="note">Bij elke Start nieuwe borden!</span>`:"");
 }
 $("#boards").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b&&!S.running){S.bi=+b.dataset.b;renderBoards();resetBoard()}});
 const DRAGTIP=" Sleep blokken om ze te verplaatsen of ertussen te zetten.";
@@ -26,9 +26,9 @@ export function goLevel(i){
   const L=level();
   if(L.start&&!programs[i].length&&!fns[i].length)loadStart(i);
   S.probe=!!L.start&&changesFor(L,programs[i],fns[i])===0;
-  S.maps=L.gen?L.gen():(L.maps||[L.map]);S.bi=0;S.status=[];
+  S.maps=L.generateBoards?L.generateBoards():(L.boards||[L.board]);S.bi=0;S.status=[];
   $("#lvTitle").textContent=L.name;
-  $("#lvMeta").innerHTML=(L.start?"Speurneus · ":"")+(L.daily?`Vandaag · ${DIFF[L.daily]}`:`Wereld ${L.w} · level ${i+1}`)+(L.start?` · <b>★★★</b> met ${fixBest(L)} ${fixBest(L)===1?"verandering":"veranderingen"}`:` · <b>★★★</b> met ${L.best} blokken`);
+  $("#lvMeta").innerHTML=(L.start?"Speurneus · ":"")+(L.daily?`Vandaag · ${DIFFICULTY_NAMES[L.daily]}`:`Wereld ${L.planet} · level ${i+1}`)+(L.start?` · <b>★★★</b> met ${fixPar(L)} ${fixPar(L)===1?"verandering":"veranderingen"}`:` · <b>★★★</b> met ${L.par} blokken`);
   $("#tip").textContent=(L.tip||(L.loop||L.until||L.cond||L.whileB?"Na een oranje, groen of geel blok gaan nieuwe blokken erin. Klik ergens anders om daar verder te gaan.":"Klik op een blok om het onderaan je programma te zetten."))+DRAGTIP;
   $("#lesOpen").hidden=!lessonsAbout(L).length;
   renderBoards();renderPalette();resetBoard();renderProgram();say(L.hint);

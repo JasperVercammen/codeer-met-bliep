@@ -14,7 +14,7 @@ export function beep(f,d=.08,type="square",vol=.04,delay=0){
 export function stepSounds(events){
   for(const e of events){
     if(e.type==="color")beep(880,.05,"triangle");
-    else if(e.type==="counter")beep(700+e.v*40,.06,"triangle");
+    else if(e.type==="counter")beep(700+e.value*40,.06,"triangle");
     else if(e.type==="wait")beep(300,.05,"triangle",.03);
     else if(e.type==="turn")beep(e.side==="L"?520:600,.05,"triangle",.035);
     else if(e.type==="door"){beep(330,.08,"square",.04);beep(660,.12,"square",.04,.08)}

@@ -15,9 +15,9 @@ export const bg=$("#bgstars");
 let screen="title",lastLevel=null;
 
 /* ---------- gegevens ---------- */
-export const starsOf=i=>G.progress[G.LEVELS[i].id]||0;
-const regStars=()=>G.LEVELS.slice(0,N).reduce((a,L)=>a+(G.progress[L.id]||0),0);
-export const worlds=()=>Object.keys(G.WORLDS).map(w=>({w:+w,name:G.WORLDS[w],idx:G.LEVELS.slice(0,N).map((L,i)=>L.w===+w?i:-1).filter(i=>i>=0)})).filter(x=>x.idx.length);
+export const starsOf=i=>G.progress[G.MISSIONS[i].id]||0;
+const regStars=()=>G.MISSIONS.slice(0,N).reduce((a,L)=>a+(G.progress[L.id]||0),0);
+export const worlds=()=>Object.keys(G.PLANET_NAMES).map(w=>({w:+w,name:G.PLANET_NAMES[w],idx:G.MISSIONS.slice(0,N).map((L,i)=>L.planet===+w?i:-1).filter(i=>i>=0)})).filter(x=>x.idx.length);
 const getLast=()=>{try{const v=localStorage.getItem(key("bliep-laatste"));return v===null?null:+v}catch(e){return null}};
 const setLast=i=>{try{localStorage.setItem(key("bliep-laatste"),i)}catch(e){}};
 export const curLevel=()=>{
@@ -32,15 +32,15 @@ function lockedMsg(i){let p=i-1;while(p>0&&!G.unlocked(p))p--;return`Nog op slot
 function winText(info){
   const{L,score,n}=info;
   if(L.start){
-    const c=info.fix,b=info.fixBest,w=k=>`${k} ${k===1?"verandering":"veranderingen"}`;
+    const c=info.fix,b=info.fixPar,w=k=>`${k} ${k===1?"verandering":"veranderingen"}`;
     if(info.loose)return`Gerepareerd! Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.`;
     if(c<=b)return`Gerepareerd met maar ${w(c)}. Echt speurneuswerk!`;
     return`Gerepareerd met ${w(c)}. Het foutje kon ook met ${w(b)}: verander alleen wat kapot is.`;
   }
   if(info.loose)return`Gelukt! Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.`;
-  if(n<L.best)return`Met maar ${n} blokken. Nog korter dan de oplossing van Bliep!`;
+  if(n<L.par)return`Met maar ${n} blokken. Nog korter dan de oplossing van Bliep!`;
   if(score===3)return`Met ${n} blokken. Korter kan het niet.`;
-  return`Gelukt met ${n} blokken. Het kan ook met ${L.best}.`;
+  return`Gelukt met ${n} blokken. Het kan ook met ${L.par}.`;
 }
 const nextOf=info=>info.L.daily?null:(info.i+1<N?info.i+1:null);
 const getName=()=>{const p=active();return p?p.name:""};
@@ -48,8 +48,8 @@ function playedDays(){
   const set=new Set(Object.keys(G.progress).filter(k=>k.startsWith("daily-")).map(k=>k.slice(6,16)));
   const t=new Date(G.TODAY+"T12:00:00"),dow=(t.getDay()+6)%7,out=[];
   for(let k=0;k<7;k++){const d=new Date(t);d.setDate(t.getDate()-dow+k);
-    const ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    out.push({lbl:"mdwdvzz"[k],on:set.has(ymd),today:k===dow,future:k>dow})}
+    const dateKey=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    out.push({lbl:"mdwdvzz"[k],on:set.has(dateKey),today:k===dow,future:k>dow})}
   return out;
 }
 twinkle(bg);
@@ -63,12 +63,12 @@ function show(s,arg){
 }
 function play(i){
   lastLevel=i;screen="play";root.hidden=true;root.innerHTML="";
-  if(!G.LEVELS[i].daily)setLast(i);
+  if(!G.MISSIONS[i].daily)setLast(i);
   document.body.classList.add("playing");
-  back.textContent=G.LEVELS[i].daily?"← Menu":"← Sterrenkaart";
+  back.textContent=G.MISSIONS[i].daily?"← Menu":"← Sterrenkaart";
   if(G.mode!=="level")G.setMode("level");
   G.goLevel(i);scrollTo(0,0);G.teach(i);
-  telMissie(G.LEVELS[i],i,"open");
+  telMissie(G.MISSIONS[i],i,"open");
 }
 function drawMode(){
   lastLevel=null;screen="play";root.hidden=true;root.innerHTML="";
@@ -76,7 +76,7 @@ function drawMode(){
   G.setMode("draw");scrollTo(0,0);tel("tekenblad","Tekenblad");
 }
 back.onclick=()=>{
-  if(lastLevel===null||G.LEVELS[lastLevel].daily)show("menu");
+  if(lastLevel===null||G.MISSIONS[lastLevel].daily)show("menu");
   else show("map",{focus:lastLevel});
 };
 G.onWin=info=>show("win",info);
@@ -95,7 +95,7 @@ function title(r){
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="t-shade"></div><div class="t-wrap">
     <div class="t-panel panel hazard">
       <div class="t-logo">${bliepSVG()}<h1>Codeer met <span>Bliep</span></h1></div>
-      <p class="t-sub">Programmeer je raket langs ${Object.keys(G.WORLDS).length} planeten</p>
+      <p class="t-sub">Programmeer je raket langs ${Object.keys(G.PLANET_NAMES).length} planeten</p>
       <div class="t-body"></div>
       <p class="t-err" role="alert" hidden>Bliep kan op dit toestel niets bewaren. Vraag een grote mens om hulp.</p>
     </div></div><div class="t-count"></div></div>`;
@@ -172,7 +172,7 @@ function title(r){
 
 /* ---------- missiecentrum ---------- */
 function menu(r,arg){
-  const tot=regStars(),rk=rankOf(tot),ci=curLevel(),L=G.LEVELS[ci],wx=worlds().find(x=>x.w===L.w);
+  const tot=regStars(),rk=rankOf(tot),ci=curLevel(),L=G.MISSIONS[ci],wx=worlds().find(x=>x.w===L.planet);
   const done=wx.idx.filter(i=>starsOf(i)>0).length,sk=+G.streak()||0,nm=getName();
   const install=!G.standalone&&(G.canInstall||/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document);
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="m-grid">
@@ -181,7 +181,7 @@ function menu(r,arg){
     <button class="m-main panel hazard">
       <span class="m-art"><canvas class="s-canvas"></canvas></span>
       <span class="m-text">
-        <span class="kicker">Sterrenreis · planeet ${L.w} van ${worlds().length}</span>
+        <span class="kicker">Sterrenreis · planeet ${L.planet} van ${worlds().length}</span>
         <strong>${wx.name}</strong>
         <span class="m-next">Volgende missie: <b>${ci+1}. ${L.name}</b></span>
         <span class="xp"><i style="width:${Math.round(done/wx.idx.length*100)}%"></i></span>
@@ -193,8 +193,8 @@ function menu(r,arg){
       <section class="m-daily panel">
         <div class="m-dhead"><h2>Missies van vandaag</h2>${sk?`<span class="kicker">${sk} ${sk===1?"dag":"dagen"} op rij</span>`:""}</div>
         <p class="m-dsub mono">Elke dag 3 nieuwe missies</p>
-        ${G.DAILY.map((d,j)=>{const s=G.progress[d.id]||0;return`<button class="m-row d-${d.daily}" data-daily="${j}">
-          <span class="m-diff">${G.DIFF[d.daily]}</span><b>${d.name}</b><span class="m-dst">${s?`<span class="st">${[0,1,2].map(k=>starSVG(k<s)).join("")}</span>`:"Start"}</span></button>`}).join("")}
+        ${G.DAILY_MISSIONS.map((d,j)=>{const s=G.progress[d.id]||0;return`<button class="m-row d-${d.daily}" data-daily="${j}">
+          <span class="m-diff">${G.DIFFICULTY_NAMES[d.daily]}</span><b>${d.name}</b><span class="m-dst">${s?`<span class="st">${[0,1,2].map(k=>starSVG(k<s)).join("")}</span>`:"Start"}</span></button>`}).join("")}
         <div class="m-week" aria-label="Deze week">${playedDays().map(d=>`<span class="m-day${d.on?" on":""}${d.today?" today":""}"><i>${d.on?"★":""}</i>${d.lbl}</span>`).join("")}</div>
       </section>
       <button class="m-draw panel" data-draw>${penIcon}<span><b>Tekenblad</b><small>Vrij tekenen met Bliep</small></span></button>
@@ -263,7 +263,7 @@ function map(r,arg){
     <div class="m-toast k-toast panel" hidden></div><p class="k-hint">Veeg om te vliegen · tik op een missie</p></div>`;
   const cv=r.querySelector("canvas"),toast=r.querySelector(".m-toast"),kt=r.querySelector(".k-title");
   const S=space(cv,{s:arg.from??arg.focus??curLevel(),zoomStart:true});
-  S.onWorld=lw=>{kt.querySelector(".kicker").textContent=`Planeet ${lw} van ${WS.length}`;kt.querySelector("b").textContent=G.WORLDS[lw];
+  S.onWorld=lw=>{kt.querySelector(".kicker").textContent=`Planeet ${lw} van ${WS.length}`;kt.querySelector("b").textContent=G.PLANET_NAMES[lw];
     r.querySelectorAll(".k-worlds button").forEach(b=>b.classList.toggle("on",+b.dataset.w===lw))};
   const say=msg=>{toast.textContent=msg;toast.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>toast.hidden=true,1800)};
   const hint=()=>r.querySelector(".k-hint").classList.add("gone");
@@ -296,13 +296,13 @@ function map(r,arg){
 /* ---------- missie geslaagd ---------- */
 function win(r,info){
   const{L,score}=info,gained=Math.max(0,score-(info.old||0)),tot=regStars(),before=tot-gained,rb=rankOf(before),ra=rankOf(tot);
-  const nx=nextOf(info),nm=getName(),fresh=nx!=null&&!G.progress[G.LEVELS[nx].id]?G.newBlocks(nx):[];
+  const nx=nextOf(info),nm=getName(),fresh=nx!=null&&!G.progress[G.MISSIONS[nx].id]?G.newBlocks(nx):[];
   r.innerHTML=`<div class="s-scene"><canvas class="s-canvas"></canvas><div class="w-card panel hazard">
-    <p class="kicker">${L.daily?`Missie van vandaag · ${G.DIFF[L.daily]}`:`Missie ${info.i+1} · ${L.name}`}</p>
+    <p class="kicker">${L.daily?`Missie van vandaag · ${G.DIFFICULTY_NAMES[L.daily]}`:`Missie ${info.i+1} · ${L.name}`}</p>
     <h1>${L.start?(score===3?"Zaak opgelost!":"Gerepareerd!"):score===3?"Perfecte landing!":"Missie geslaagd!"}</h1>
     <div class="w-stars">${[0,1,2].map(k=>`<span class="w-star ${k<score?"on":""}" style="--d:${.45+k*.35}s">${starSVG(false)}<span class="f">${starSVG(true)}</span></span>`).join("")}</div>
     <p class="w-text">${nm?`Goed gedaan, ${esc(nm)}! `:""}${winText(info)}</p>
-    ${!L.start&&info.n>L.best?`<p class="w-better"><b>Zo kan het korter:</b> ${L.howto||howtoOf(L.sol,L.fnSol)}</p>`:""}
+    ${!L.start&&info.n>L.par?`<p class="w-better"><b>Zo kan het korter:</b> ${L.walkthrough||walkthroughOf(L.solution,L.magicSolution)}</p>`:""}
     <div class="w-rank"><div class="nm"><span class="rn">${rb.name}</span><span>★ ${tot}${gained?` <em>+${gained}</em>`:""}</span></div><div class="xp"><i style="width:${rankPct(before,rb)}%"></i></div>
       <p class="w-newrank">Nieuwe rang: <b>${ra.name}</b></p></div>
     ${fresh.length?`<div class="w-unlock" role="status"><h2>${fresh.length>1?"Nieuwe blokken!":"Nieuw blok!"}</h2><div class="cards">${fresh.map((c,k)=>c.html.replace('class="blk','style="--d:'+(.25+k*.3)+'s" class="blk')).join("")}</div>

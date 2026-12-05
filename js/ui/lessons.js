@@ -1,6 +1,6 @@
 import { robotSVG } from "./art.js";
-import { DIR_ORDER, ICON, LABEL, clauseText, condText } from "../../src/universes/coding/defs.ts";
-import { parse } from "../../src/universes/coding/engine.ts";
+import { DIR_ORDER, ICON, JOIN_LABEL, LABEL, clauseText, condText } from "../../src/universes/coding/defs.ts";
+import { parseBoard } from "../../src/universes/coding/engine.ts";
 import { cardOf } from "../../src/universes/coding/features.ts";
 import { fillGap, lessonTrace, lessonsAbout, lessonsFor, markSeen, pendingLessons } from "../../src/universes/coding/lessons.ts";
 import { ROBOTS, myRobot } from "../../src/core/players.ts";
@@ -15,16 +15,16 @@ const GAP=`<span class="les-gap">?</span>`;
 function lesNode(n){
   if(n.type==="?")return`<div class="chip les-gap" data-id="${n.id}">?</div>`;
   const body=l=>`<div class="loop-body">${l.map(lesNode).join("")||`<div class="empty">niets</div>`}</div>`;
-  const cond=n=>`<span class="les-cond">${n.join==="?"?`${clauseText(n.dir,n.s)} ${GAP} ${clauseText(n.c2.dir,n.c2.s)}`:condText(n.dir,n.s,n.join,n.c2)}</span>`;
+  const cond=n=>`<span class="les-cond">${n.join==="?"?`${clauseText(n.dir,n.sense)} ${GAP} ${clauseText(n.second.dir,n.second.sense)}`:condText(n.dir,n.sense,n.join,n.second)}</span>`;
   const box=(k,head,inner)=>`<div class="loop${k}" data-id="${n.id}"><div class="loop-head">${head}</div>${inner}</div>`;
-  if(n.type==="loop")return box("",`${ICON.loop}herhaal ${n.src==="num"?`<span class="num">${n.n}</span>`:`<span class="badge">${n.src==="stars"?"★ sterren":"teller"}</span>`} keer`,body(n.body));
+  if(n.type==="loop")return box("",`${ICON.loop}herhaal ${n.source==="num"?`<span class="num">${n.times}</span>`:`<span class="badge">${n.source==="stars"?"★ sterren":"teller"}</span>`} keer`,body(n.body));
   if(n.type==="whileB")return box(" k-while",`${ICON.whileB}zolang ${cond(n)}`,body(n.body));
   if(n.type==="until")return box(" k-until",`${ICON.until}herhaal tot de batterij`,body(n.body));
-  if(n.type==="if")return box(" k-if",`${ICON.if}als ${cond(n)}`,`${body(n.body)}${n.els&&n.els.length?`<div class="else-label">anders</div>${body(n.els)}`:""}`);
-  if(n.type==="setvar")return`<div class="chip t-setvar" data-id="${n.id}">${ICON.setvar}zet teller op <span class="num">${n.v}</span></div>`;
+  if(n.type==="if")return box(" k-if",`${ICON.if}als ${cond(n)}`,`${body(n.body)}${n.else&&n.else.length?`<div class="else-label">anders</div>${body(n.else)}`:""}`);
+  if(n.type==="setvar")return`<div class="chip t-setvar" data-id="${n.id}">${ICON.setvar}zet teller op <span class="num">${n.value}</span></div>`;
   return`<div class="chip t-${n.type}" data-id="${n.id}">${ICON[n.type]}${LABEL[n.type]}</div>`;
 }
-const choiceHTML=c=>c==="en"||c==="of"?`<span class="les-word">${c}</span>`:lesNode(fromSpec([c])[0]);
+const choiceHTML=c=>c in JOIN_LABEL?`<span class="les-word">${JOIN_LABEL[c]}</span>`:lesNode(fromSpec([c])[0]);
 export let les=null;
 export const lesEl=$("#les");
 function openLessons(list,k=0,replay=false){
@@ -46,9 +46,9 @@ function lesFrame(l,step){
 function lesStage(l,part){
   const p=l[part];
   return`<div class="les-stage"><div class="les-progs">${p.fn?`<h3>Toverblok</h3><div class="program fn les-prog" data-p="fn"></div><h3>Programma</h3>`:""}<div class="program les-prog" data-p="main"></div></div>
-    <div class="les-play"><div class="les-hud"></div><p class="les-q" aria-live="polite"></p><div class="les-boards">${p.maps.map((_,b)=>`<div class="les-board" data-b="${b}"></div>`).join("")}</div></div></div>`;
+    <div class="les-play"><div class="les-hud"></div><p class="les-q" aria-live="polite"></p><div class="les-boards">${p.boards.map((_,b)=>`<div class="les-board" data-b="${b}"></div>`).join("")}</div></div></div>`;
 }
-const preorder=list=>list.flatMap(n=>[n,...preorder(n.body||[]),...preorder(n.els||[])]);
+const preorder=list=>list.flatMap(n=>[n,...preorder(n.body||[]),...preorder(n.else||[])]);
 const gapAt=spec=>preorder(fromSpec(spec)).findIndex(n=>n.type==="?"||n.join==="?");
 function lesProgram(prog,fn,fresh=-1){
   lesEl.querySelector('[data-p="main"]').innerHTML=prog.map(lesNode).join("");
@@ -109,9 +109,9 @@ function lesCell(boards){
   return Math.max(24,Math.min(60,Math.floor(wid/sumW),Math.floor((innerWidth<640?150:240)/maxH)));
 }
 function lesBoards(l,part){
-  const boards=l[part].maps,c=lesCell(boards),turnLv=!!(l.lv&&l.lv.turn);
+  const boards=l[part].boards,c=lesCell(boards),turnLv=!!(l.lv&&l.lv.turn);
   lesEl.querySelectorAll(".les-board").forEach((el,b)=>{
-    const rows=boards[b],w=parse(rows);let h="";
+    const rows=boards[b],w=parseBoard(rows);let h="";
     rows.forEach((r,y)=>[...r].forEach((ch,x)=>{
       const k=x+","+y,gi=w.goals.findIndex(g=>g&&g[0]===x&&g[1]===y);
       const kind=ch==="#"?"rock":ch==="*"?"star":ch==="K"?"btn":ch==="D"?"door":gi>=0?"goal"+(gi?" g2":""):"";
@@ -121,15 +121,15 @@ function lesBoards(l,part){
     el.style.cssText=`--c:${c}px;grid-template-columns:repeat(${rows[0].length},var(--c));grid-template-rows:repeat(${rows.length},var(--c))`;
     el.innerHTML=h+(boards.length>1?`<em class="les-bl">Bord ${b+1}</em>`:"");
     el.classList.remove("ok","fail","cur");
-    w.starts.forEach((s,k)=>lesPlace(el,k,s[0],s[1],DIR_ORDER.indexOf(l.lv&&l.lv.face||"right")));
+    w.starts.forEach((s,k)=>lesPlace(el,k,s[0],s[1],DIR_ORDER.indexOf(l.lv&&l.lv.facing||"right")));
   });
   lesHud(l,{got:[],v:0});
 }
 function lesPlace(el,k,x,y,dir){const b=el.querySelector(`[data-bot="${k}"]`);if(!b)return;b.style.transform=`translate(calc(${x}*var(--c)),calc(${y}*var(--c)))`;const n=b.querySelector(".nose");if(n)n.style.transform=`rotate(${dir*90}deg)`}
 function lesHud(l,f){
   const lv=l.lv||{},parts=[];
-  if(lv.src&&lv.src.includes("stars"))parts.push(`★ sterren: ${f.got.length}`);
-  if(lv.vars)parts.push(`Teller: ${f.v}`);
+  if(lv.loopSources&&lv.loopSources.includes("stars"))parts.push(`★ sterren: ${f.got.length}`);
+  if(lv.counter)parts.push(`Teller: ${f.v}`);
   const h=lesEl.querySelector(".les-hud");h.innerHTML=parts.map(p=>`<span>${p}</span>`).join("");h.hidden=!parts.length;
 }
 async function lesAnimate(l,part,prog,fn,tok){

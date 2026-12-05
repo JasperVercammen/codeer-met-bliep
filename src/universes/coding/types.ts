@@ -1,19 +1,30 @@
 export type Dir = "up" | "down" | "left" | "right";
 export type SenseDir = Dir | "fwd" | "lhand" | "rhand";
 export type Sense = "free" | "nfree" | "star" | "nstar" | "zero" | "nzero";
-export type Join = "en" | "of";
+export type Join = "and" | "or";
 export type LoopSource = "num" | "stars" | "var";
 export type Board = string[];
 export type Difficulty = "e" | "m" | "h";
 
 export type BlockType =
-  | Dir | "fwd" | "turnL" | "turnR"
-  | "loop" | "until" | "if" | "whileB" | "func"
-  | "color" | "setvar" | "incvar" | "decvar" | "wait";
+  | Dir
+  | "fwd"
+  | "turnL"
+  | "turnR"
+  | "loop"
+  | "until"
+  | "if"
+  | "whileB"
+  | "func"
+  | "color"
+  | "setvar"
+  | "incvar"
+  | "decvar"
+  | "wait";
 
 export interface SpecClause {
   dir: SenseDir;
-  s?: Sense;
+  sense?: Sense;
 }
 
 export interface SpecBlock {
@@ -22,10 +33,10 @@ export interface SpecBlock {
   body?: Spec;
   until?: Spec;
   if?: SenseDir;
-  w?: SenseDir;
-  s?: Sense;
+  while?: SenseDir;
+  sense?: Sense;
   join?: Join | string | null;
-  c2?: SpecClause;
+  second?: SpecClause;
   then?: Spec;
   else?: Spec;
 }
@@ -33,19 +44,24 @@ export interface SpecBlock {
 export type SpecItem = string | SpecBlock;
 export type Spec = SpecItem[];
 
+export interface Condition {
+  dir: SenseDir;
+  sense: Sense;
+}
+
 export interface ProgramNode {
   id: number;
   type: BlockType;
-  n?: number;
-  src?: LoopSource;
+  times?: number;
+  source?: LoopSource;
   body?: Program;
-  els?: Program;
+  else?: Program;
   dir?: SenseDir;
-  s?: Sense;
+  sense?: Sense;
   join?: Join | null;
-  c2?: { dir: SenseDir; s: Sense } | null;
-  v?: number;
-  c?: number;
+  second?: Condition | null;
+  value?: number;
+  color?: number;
 }
 
 export type Program = ProgramNode[];
@@ -58,32 +74,32 @@ export interface MissionFlags {
   cond?: boolean;
   noElse?: boolean;
   logic?: boolean;
-  star?: boolean;
+  starSensor?: boolean;
   turn?: boolean;
-  face?: Dir;
-  vars?: boolean;
-  count?: boolean;
-  dec?: boolean;
+  facing?: Dir;
+  counter?: boolean;
+  counterSensors?: boolean;
+  countDown?: boolean;
   wait?: boolean;
-  src?: LoopSource[];
+  loopSources?: LoopSource[];
 }
 
 export interface Mission extends MissionFlags {
   id: string;
-  w: number | "dag";
+  planet: number | "dag";
   name: string;
-  best: number;
-  sol: Spec;
-  fnSol?: Spec;
+  par: number;
+  solution: Spec;
+  magicSolution?: Spec;
   start?: Spec;
-  startFn?: Spec;
-  bad?: Spec[];
+  startMagic?: Spec;
+  mustFail?: Spec[];
   hint: string;
-  howto?: string;
+  walkthrough?: string;
   tip?: string;
-  map?: Board;
-  maps?: Board[];
-  gen?: () => Board[];
+  board?: Board;
+  boards?: Board[];
+  generateBoards?: () => Board[];
   daily?: Difficulty;
 }
 
