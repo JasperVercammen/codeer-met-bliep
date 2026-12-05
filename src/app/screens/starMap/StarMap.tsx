@@ -150,6 +150,11 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
     return () => {
       alive = false;
       clearTimeout(flyTimer);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointercancel", endDrag);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("wheel", onWheel);
       removeEventListener("keydown", onKey);
     };
   };

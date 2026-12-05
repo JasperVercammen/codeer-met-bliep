@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
-import {
-  currentMission,
-  readLastMission,
-  readProgress,
-  writeLastMission,
-} from "../universes/coding/progress.ts";
-import { currentSettings } from "../core/settings.ts";
+import { writeLastMission } from "../universes/coding/progress.ts";
 import { SoundButton } from "./components/SoundButton.tsx";
 import { MissionPlaceholder } from "./screens/mission/MissionPlaceholder.tsx";
 import { MissionControl } from "./screens/missionControl/MissionControl.tsx";

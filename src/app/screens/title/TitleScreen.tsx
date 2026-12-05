@@ -49,16 +49,21 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
   const [count, setCount] = useState<string | null>(null);
   const [faded, setFaded] = useState(false);
 
+  const launched = useRef(onLaunched);
+  launched.current = onLaunched;
+
   useEffect(() => {
     if (!launching) return;
     let cancelled = false;
     (async () => {
+      await sleep(0);
       for (const n of ["3", "2", "1"]) {
+        if (cancelled) return;
         setCount(n);
         beep(440, 0.12, "square", 0.05);
         await sleep(COUNT_MS);
-        if (cancelled) return;
       }
+      if (cancelled) return;
       setCount("GO!");
       beep(880, 0.25, "square", 0.05);
       for (let i = 0; i < 10; i++) beep(90 + i * 30, 0.12, "sawtooth", 0.03, i * 0.08);
@@ -71,7 +76,7 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
         if (u > 0.55) setFaded(true);
         await sleep(16);
       }
-      if (!cancelled && onLaunched) onLaunched();
+      if (!cancelled) launched.current?.();
     })();
     return () => {
       cancelled = true;
