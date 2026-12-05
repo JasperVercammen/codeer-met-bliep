@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Pilot } from "../../../core/types.ts";
-import { ROBOTS, robotLabel } from "../../../core/pilots.ts";
+import { ROBOTS } from "../../../core/pilots.ts";
 import { useT } from "../../hooks.ts";
 import { beep } from "../../../core/sound.ts";
 import { Robot } from "../../components/Robot.tsx";
@@ -87,7 +87,7 @@ export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRe
             type="button"
             role="radio"
             data-robot={index}
-            aria-label={robotLabel(colors)}
+            aria-label={t(`robot.${colors.color}`)}
             aria-checked={index === robot}
             tabIndex={index === robot ? 0 : -1}
             onClick={() => choose(index)}

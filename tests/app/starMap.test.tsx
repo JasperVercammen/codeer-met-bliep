@@ -62,7 +62,7 @@ test("a locked mission shakes and says which mission comes first", async () => {
   act(() => tap(5));
   expect(onMission).not.toHaveBeenCalled();
   expect(scene.shake[5]).toBeGreaterThan(0);
-  expect(screen.getByRole("status").textContent).toBe("Nog op slot. Speel eerst level 2.");
+  expect(screen.getByRole("status").textContent).toBe("Nog op slot. Speel eerst missie 2.");
 });
 
 test("an open mission flies there and opens it", async () => {

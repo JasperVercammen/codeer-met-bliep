@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { t, type Key, type Params } from "../../core/i18n/index.ts";
+import { fillParams as fill, t, type Key, type Params } from "../../core/i18n/index.ts";
 
 type Tags = Record<string, (children: ReactNode) => ReactNode>;
 
@@ -8,9 +8,6 @@ const DEFAULT_TAGS: Tags = {
   u: children => <u>{children}</u>,
   span: children => <span>{children}</span>,
 };
-
-const fill = (text: string, params: Params) =>
-  text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
 
 export function Rich({ k, params = {}, tags = {} }: { k: Key; params?: Params; tags?: Tags }) {
   const template = t(k, "count" in params ? { count: params.count } : undefined);

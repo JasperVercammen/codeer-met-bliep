@@ -31,6 +31,7 @@ import { Starfield } from "../../components/Starfield.tsx";
 import { Stars } from "../../components/Stars.tsx";
 import { useActivePilot, useProgress, useSettings, useT } from "../../hooks.ts";
 import { Rich } from "../../components/Rich.tsx";
+import { WEEKDAYS, type Key } from "../../../core/i18n/index.ts";
 import { click } from "../../components/feedback.ts";
 
 interface Props {
@@ -56,7 +57,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   const done = planet.missions.filter(index => missionStars(progress, index) > 0).length;
   const days = streak(progress);
   const [asking, setAsking] = useState<null | "kid" | "parent">(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<Key | null>(null);
   const canInstall = useCanInstall();
   const installed = useInstalled();
   const showInstall = !standalone && !installed && (canInstall || isIosTouchDevice());
@@ -70,7 +71,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   }, []);
 
   useEffect(() => {
-    if (installed) setToast(t("missionControl.installed"));
+    if (installed) setToast("missionControl.installed");
   }, [installed]);
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
             </div>
             <div className="m-rank panel">
               <span className="kicker">{t("missionControl.rank")}</span>
-              <b>{rank.name}</b>
+              <b>{t(rank.key)}</b>
               <span>★ {stars}</span>
             </div>
             <SoundButton />
@@ -163,7 +164,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 {thisWeek(progress).map((day, k) => (
                   <span key={k} className={"m-day" + (day.played ? " on" : "") + (day.today ? " today" : "")}>
                     <i>{day.played ? "★" : ""}</i>
-                    {t("missionControl.weekDays")[k]}
+                    {t(`weekday.${WEEKDAYS[k]}`)}
                   </span>
                 ))}
               </div>
@@ -205,7 +206,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 className="m-install panel"
                 onClick={() => {
                   if (canInstall) promptInstall();
-                  else setToast(t("missionControl.installIos"));
+                  else setToast("missionControl.installIos");
                 }}
               >
                 <Html html={homeIcon} />
@@ -218,7 +219,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
           </div>
         </div>
       </div>
-      {toast && <div className="m-toast panel">{toast}</div>}
+      {toast && <div className="m-toast panel">{t(toast)}</div>}
       {asking && (
         <AskAnalytics
           parent={asking === "parent"}

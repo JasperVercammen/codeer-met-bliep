@@ -14,8 +14,6 @@ export const ROBOTS = [
 ] as const;
 export type Robot = (typeof ROBOTS)[number];
 
-export const robotLabel = (robot: Robot) => t(`robot.${robot.color}`);
-
 export const MAX_PILOTS = 8;
 
 const PILOTS_KEY = "bliep-piloten";
@@ -46,13 +44,19 @@ function rebuildFromProgress(): PilotList {
   const list: Pilot[] = [];
   const firstPilotName = readItem(FIRST_PILOT_NAME_KEY);
   if (firstPilotName || PER_PILOT_KEYS.some(key => readItem(key)))
-    list.push({ id: FIRST_PILOT, name: firstPilotName || "Piloot", robot: 0 });
+    list.push({ id: FIRST_PILOT, name: firstPilotName || t("pilots.defaultName", { number: 1 }), robot: 0 });
   const ids = new Set(
     storedKeys()
       .filter(key => PER_PILOT_KEYS.some(base => key.startsWith(base + "~")))
       .map(key => key.slice(key.indexOf("~") + 1)),
   );
-  ids.forEach(id => list.push({ id, name: `Piloot ${list.length + 1}`, robot: list.length % ROBOTS.length }));
+  ids.forEach(id =>
+    list.push({
+      id,
+      name: t("pilots.defaultName", { number: list.length + 1 }),
+      robot: list.length % ROBOTS.length,
+    }),
+  );
   return { active: list.length ? list[0].id : null, list };
 }
 

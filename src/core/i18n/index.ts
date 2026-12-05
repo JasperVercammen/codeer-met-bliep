@@ -18,10 +18,19 @@ const pluralOf = (language: Language, count: number) => {
   return pluralRules.get(language)!.select(count) === "one" ? "one" : "other";
 };
 
+export const fillParams = (text: string, params: Params) =>
+  text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+
 export function translate(language: Language, key: Key, params: Params = {}) {
   const entry = DICTIONARIES[language][key];
-  const text = typeof entry === "string" ? entry : entry[pluralOf(language, Number(params.count))];
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  return fillParams(
+    typeof entry === "string" ? entry : entry[pluralOf(language, Number(params.count))],
+    params,
+  );
 }
 
-export const t = (key: Key, params?: Params) => translate(currentSettings().language, key, params);
+export type Translate = (key: Key, params?: Params) => string;
+
+export const t: Translate = (key, params) => translate(currentSettings().language, key, params);
+
+export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;

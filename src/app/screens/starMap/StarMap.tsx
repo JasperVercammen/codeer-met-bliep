@@ -8,17 +8,17 @@ import { isUnlocked, planets, readLastMission, totalStars } from "../../../unive
 import { planetStyle } from "../../components/Icons.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
 import { useActivePilot, useProgress, useSettings, useT } from "../../hooks.ts";
-import { t as translate } from "../../../core/i18n/index.ts";
+import type { Translate } from "../../../core/i18n/index.ts";
 import { click } from "../../components/feedback.ts";
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const TOAST_MS = 1800;
 const FLY_DELAY_MS = 700;
 
-function lockedMessage(progress: Progress, index: number, allOpen: boolean) {
+function lockedMessage(t: Translate, progress: Progress, index: number, allOpen: boolean) {
   let previous = index - 1;
   while (previous > 0 && !isUnlocked(progress, previous, allOpen)) previous--;
-  return translate("starMap.locked", { level: previous + 1 });
+  return t("starMap.locked", { mission: previous + 1 });
 }
 
 interface Props {
@@ -50,8 +50,8 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
   const [hintGone, setHintGone] = useState(false);
   const scene = useRef<SpaceHandle | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const live = useRef({ progress, allOpen, onMission });
-  live.current = { progress, allOpen, onMission };
+  const live = useRef({ progress, allOpen, onMission, t });
+  live.current = { progress, allOpen, onMission, t };
 
   const say = (message: string) => {
     setToast(message);
@@ -117,7 +117,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
       if (!isUnlocked(progress, hit.i, allOpen)) {
         space.shake[hit.i] = performance.now();
         beep(160, 0.15, "sawtooth", 0.04);
-        say(lockedMessage(progress, hit.i, allOpen));
+        say(lockedMessage(live.current.t, progress, hit.i, allOpen));
         return;
       }
       click();
@@ -193,7 +193,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
           <div className="k-rank">
             <div className="nm">
               <span>
-                {rank.name}
+                {t(rank.key)}
                 {pilot && pilot.name ? ` ${pilot.name}` : ""}
               </span>
               <span>★ {stars}</span>

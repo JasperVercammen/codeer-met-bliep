@@ -34,9 +34,9 @@ test("the current mission is the one after the last played", () => {
 test("only regular missions count towards the rank", () => {
   const progress = { [id(0)]: 3, [id(1)]: 2, "daily-2026-02-03-e": 3 };
   assert.equal(totalStars(progress), 5);
-  assert.deepEqual(rankOf(5), { index: 0, name: "Ruimtecadet", from: 0, to: 10 });
+  assert.deepEqual(rankOf(5), { index: 0, key: "rank.spaceCadet", from: 0, to: 10 });
   assert.equal(rankPercent(5, rankOf(5)), 50);
-  assert.equal(rankOf(300).name, "Melkweglegende");
+  assert.equal(rankOf(300).key, "rank.milkyWayLegend");
   assert.equal(rankPercent(300, rankOf(300)), 100);
 });
 
