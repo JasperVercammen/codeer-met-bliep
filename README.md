@@ -132,23 +132,26 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 | --- | --- |
 | `index.html` | De opbouw van de pagina |
 | `css/game.css` | Alle opmaak |
+| `src/core/pilots.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
+| `src/core/analytics.ts` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
+| `src/universes/coding/engine.ts` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen. Geeft gebeurtenissen en redencodes terug, speelt zelf geen geluid |
+| `src/universes/coding/program.ts` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
+| `src/universes/coding/editing.ts` | Het huidige programma bewerken: blokken maken, zoeken, tellen |
+| `src/universes/coding/defs.ts` | Blokken: namen, iconen, kleuren, sensoren |
+| `src/universes/coding/types.ts` | Types voor missies, programma's en voortgang |
+| `src/universes/coding/features.ts` | Welke blokken een missie gebruikt en welke nieuw zijn |
+| `src/universes/coding/lessons.ts` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
+| `src/universes/coding/levels/` | Eén bestand per planeet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` voor willekeurige borden, `daily.ts` voor de uitdagingen van de dag, `index.ts` zet alles op een rij |
 | `js/main.js` | Start het spel en de service worker |
-| `js/engine.js` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen |
-| `js/state.js` | Gedeelde toestand (`S`), voortgang en het huidige level |
-| `js/program.js` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
-| `js/defs.js` | Blokken: namen, iconen, kleuren, sensoren |
-| `js/features.js` | Welke blokken een level gebruikt en welke nieuw zijn |
-| `js/lessons.js` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
-| `js/sound.js` | Geluidjes |
-| `js/players.js` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
-| `js/tellen.js` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
+| `js/state.js` | Gedeelde toestand van het scherm (`S`), voortgang en de huidige missie |
+| `js/sound.js` | Geluidjes, ook bij de gebeurtenissen uit de engine |
 | `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
 | `js/util.js` | Kleine hulpjes: `$` en `sleep` |
-| `js/levels/` | Eén bestand per planeet (`01-stappen.js` … `10-tweeling.js`), `generators.js` voor willekeurige borden, `daily.js` voor de uitdagingen van de dag, `index.js` zet alles op een rij |
-| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`), en tekeningen zoals de robots (`art.js`) |
+| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), foutmeldingen (`messages.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`), en tekeningen zoals de robots (`art.js`) |
 | `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
 | `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `public/icons/` | App-iconen |
+| `tsconfig.json` | TypeScript; `npm run typecheck` controleert de kern |
 | `tests/` | Tests, uitgevoerd met Vitest |
 | `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
 | `GLOSSARY.md` | Woordenlijst: de speltermen in het Engels, met hun Nederlandse naam (Engels) |

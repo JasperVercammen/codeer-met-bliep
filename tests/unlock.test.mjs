@@ -1,9 +1,9 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { newBlocks } from "../js/features.js";
-import { LEVELS } from "../js/levels/index.js";
+import { newBlocks } from "../src/universes/coding/features.ts";
+import { MISSIONS } from "../src/universes/coding/levels/index.ts";
 
-const names = id => newBlocks(LEVELS.findIndex(L => L.id === id)).map(c => c.name);
+const names = id => newBlocks(MISSIONS.findIndex(L => L.id === id)).map(c => c.name);
 
 test("a level unlocks the blocks no earlier level had", () => {
   assert.deepEqual(names("6"), ["herhaal"]);

@@ -9,7 +9,7 @@ We want a reason to come back every day, without a server to publish new content
 
 ## Decision
 
-Every day has three missions (easy, medium, hard), generated in `js/levels/daily.js` with a seeded random generator (`mulberry32`) whose seed comes from the date. Everyone gets the same missions on the same day. Consecutive days played form a streak. `?dag=YYYY-MM-DD` shows another day, for testing.
+Every day has three missions (easy, medium, hard), generated in `src/universes/coding/levels/daily.ts` with a seeded random generator (`mulberry32`) whose seed comes from the date. Everyone gets the same missions on the same day. Consecutive days played form a streak. `?dag=YYYY-MM-DD` shows another day, for testing.
 
 ## Consequences
 

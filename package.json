@@ -7,9 +7,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "golden": "UPDATE_GOLDEN=1 vitest run tests/golden.test.mjs"
+    "golden": "UPDATE_GOLDEN=1 vitest run tests/golden.test.mjs",
+    "typecheck": "tsc -p .",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
   },
   "devDependencies": {
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"

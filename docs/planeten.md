@@ -7,7 +7,7 @@
 | 1 | Introduce the new block |
 | 2–3 | Practise |
 | 4 | Twist |
-| 5 | **Speurneus**: a broken program is prefilled (`start`, `startFn`). The kid runs it first, sees where it fails, then fixes it. ★★★ = fewest changed blocks (edit distance to `start`) |
+| 5 | **Speurneus**: a broken program is prefilled (`start`, `startMagic`). The kid runs it first, sees where it fails, then fixes it. ★★★ = fewest changed blocks (edit distance to `start`) |
 | 6–7 | Combine with earlier planets |
 | 8 | Fewest blocks |
 | 9 | Free: several valid solutions |
@@ -15,20 +15,45 @@
 
 Within a planet, difficulty comes before the slot order.
 
-## Level fields
+## Mission fields
 
 | Field | Meaning |
 |---|---|
-| `sol`, `fnSol` | Reference solution; its block count is `best`, and the hint shows it when there is no `howto` |
-| `start`, `startFn` | Speurneus program loaded into the level |
-| `bad` | Programs that must fail, so the planet's new idea is needed |
+| `id`, `planet`, `name` | Stored id (never renamed), planet number (`"dag"` for daily missions), Dutch name |
+| `solution`, `magicSolution` | Reference solution and its toverblok; its block count is `par` |
+| `par` | Blocks that still earn ★★★ |
+| `walkthrough` | The solution in words; when missing it is written from `solution` |
+| `hint`, `tip` | First help text and an extra tip shown with the mission |
+| `start`, `startMagic` | Speurneus program loaded into the mission |
+| `mustFail` | Programs that must fail, so the planet's new idea is needed |
 | `noElse` | The als-blok has no ‘anders’; used where ‘niet’ must be learned |
-| `maps`, `map`, `gen` | Boards; `gen` makes new boards at every Start |
-| `dropBoards`, `detourRows`, `starPaths`, `mazeBoards`, `trailMazes` | Board generators: seeded with `mulberry32` for fixed boards, `Math.random` for `gen` levels |
+| `boards`, `board`, `generateBoards` | Boards; `generateBoards` makes new boards at every Start |
+| `loop`, `func`, `until`, `whileB`, `cond`, `turn`, `wait` | Blocks in the palette |
+| `counter`, `countDown` | Counter blocks (`zet teller op`, `teller + 1`; `teller − 1`) |
+| `logic`, `starSensor`, `counterSensors` | Sensors: `niet`/`en`/`of`, star, counter is 0 |
+| `loopSources` | Extra repeat counts: `"stars"` (★) and `"var"` (teller) |
+| `facing` | Direction Bliep faces at the start (turn missions) |
+| `daily` | Difficulty of a daily mission: `"e"`, `"m"`, `"h"` |
+
+`dropBoards`, `detourRows`, `starPaths`, `mazeBoards`, `trailMazes` are board generators: seeded with `mulberry32` for fixed boards, `Math.random` for `generateBoards` missions.
+
+## Program spec
+
+Solutions, start programs and must-fail programs are written as a spec: a list of block types (`"right"`, `"fwd"`, `"turnL"`, `"func"`, `"incvar"`, `"wait"`, …) and objects:
+
+| Object | Block |
+|---|---|
+| `{ loop: 3, body }`, `{ loop: "stars", body }`, `{ loop: "var", body }` | Repeat 3 / ★ / teller times |
+| `{ until: [...] }` | Repeat until the battery |
+| `{ if: dir, sense, join, second, then, else }` | If … else |
+| `{ while: dir, sense, join, second, body }` | While |
+| `{ setvar: 2 }` | Set the counter |
+
+`sense` is `free`, `nfree`, `star`, `nstar`, `zero` or `nzero` (default `free`); `join` is `"and"` or `"or"` with `second: { dir, sense }`.
 
 ## Stars
 
-At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `sol` must avoid this. A block, sensor, loop source (★, teller) or en/of that no earlier level has gets an unlock moment on the previous level's win screen, until the new level has been played. On the new level an uitleg opens once per block (`LESSONS`, seen ids in `localStorage` `bliep-uitleg`): a demo where Bliep says what he checks, then a practice board where the kid picks the missing block. It can be skipped, and the *? Uitleg* button replays it.
+At most `par` blocks earns ★★★, a few more ★★, otherwise ★. A herhaal-block whose number can go down by one and still win on every board costs one star (never below ★); every `solution` must avoid this. A block, sensor, loop source (★, teller) or en/of that no earlier level has gets an unlock moment on the previous level's win screen, until the new level has been played. On the new level an uitleg opens once per block (`LESSONS`, seen ids in `localStorage` `bliep-uitleg`): a demo where Bliep says what he checks, then a practice board where the kid picks the missing block. It can be skipped, and the *? Uitleg* button replays it.
 
 ## Board tiles
 
@@ -43,9 +68,9 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 ## Tests
 
-`npm test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Niet vrij and Zijstapje are checked against every short program without ‘niet’. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
+`npm test` runs every mission's `solution` on all its boards (50 samples for `generateBoards` missions) with the real engine, checks `par` and ★★★ (dailies too), checks that `start` and `mustFail` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Niet vrij and Zijstapje are checked against every short program without ‘niet’. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
 
-Golden traces (`tests/golden.test.mjs`) record every step of every mission's `sol`, `start` and `bad` programs, and of 28 days of daily missions, in `tests/golden.json`: position, direction, collected stars, keys, counter, button, failure reason and each board's outcome. `gen` boards come from a random source seeded per mission id. Any change in how the engine plays makes this test fail; after a deliberate change, regenerate the fixture with `npm run golden` and review the diff.
+Golden traces (`tests/golden.test.mjs`) record every step of every mission's `solution`, `start` and `mustFail` programs, and of 28 days of daily missions, in `tests/golden.json`: position, direction, collected stars, keys, counter, button, failure reason and each board's outcome. `generateBoards` boards come from a random source seeded per mission id. Any change in how the engine plays makes this test fail; after a deliberate change, regenerate the fixture with `npm run golden` and review the diff.
 
 ## 1. Stappen — Order of steps
 

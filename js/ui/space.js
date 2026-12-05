@@ -44,7 +44,7 @@ let ROUTE=null;
 function route(){
   if(ROUTE)return ROUTE;
   const SP=270,GAP=1200,PZ=[];
-  for(let k=0;k<N;k++)PZ[k]=k*SP+(G.LEVELS[k].w-1)*GAP;
+  for(let k=0;k<N;k++)PZ[k]=k*SP+(G.MISSIONS[k].planet-1)*GAP;
   const fx=z=>Math.sin(z/650)*230+Math.sin(z/1700+1)*100,fy=z=>Math.cos(z/700)*50;
   const PX=PZ.map(fx),PY=PZ.map(fy);
   const P=s=>{s=clamp(s,0,N-1);const k=Math.min(N-2,Math.floor(s)),z=PZ[k]+(PZ[k+1]-PZ[k])*(s-k);return{x:fx(z),y:fy(z),z}};
@@ -64,7 +64,7 @@ export function space(cv,o={}){
   const stars=[...Array(500)].map(()=>({x:(Math.random()*2-1)*3200,y:(Math.random()*2-1)*2000-300,z:Math.random()*7000}));
   const progressS=(()=>{let s=0;for(let k=0;k<N;k++)if(starsOf(k)>0)s=k+1;return s})();
   const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),fx=skyFx();
-  let tint=rgb(WCOL[G.LEVELS[clamp(Math.round(o.s??curLevel()),0,N-1)].w][1]);
+  let tint=rgb(WCOL[G.MISSIONS[clamp(Math.round(o.s??curLevel()),0,N-1)].planet][1]);
   const S={vel:0,dragging:false,prevHits:[],rs:clamp(o.s??curLevel(),0,N-1),camT:0,flight:null,busy:false,shake:{},pulse:{},hits:[],onWorld:null,labels:o.labels!==false};
   S.camT=S.rs;let cam=S.rs,speed=0,ang=0,lastW=0,lastT=0,w=0,h=0,dpr=1,F=1,HY=0,C={x:0,y:0,z:0};
   const OX=95,OY=-90;
@@ -108,7 +108,7 @@ export function space(cv,o={}){
     setCam();
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const bgG=ctx.createLinearGradient(0,0,0,h);bgG.addColorStop(0,"#050820");bgG.addColorStop(.5,"#0d1440");bgG.addColorStop(1,"#1a1550");ctx.fillStyle=bgG;ctx.fillRect(0,0,w,h);
-    const tw=rgb(WCOL[G.LEVELS[clamp(Math.round(cam),0,N-1)].w][1]);tint=tint.map((v,i)=>v+(tw[i]-v)*.03);const tc=tint.map(Math.round).join(",");
+    const tw=rgb(WCOL[G.MISSIONS[clamp(Math.round(cam),0,N-1)].planet][1]);tint=tint.map((v,i)=>v+(tw[i]-v)*.03);const tc=tint.map(Math.round).join(",");
     const nx=w*.7-C.x*.05,neb=ctx.createRadialGradient(nx,HY,0,nx,HY,w*.6);neb.addColorStop(0,`rgba(${tc},.26)`);neb.addColorStop(1,`rgba(${tc},0)`);ctx.fillStyle=neb;ctx.fillRect(0,0,w,h);
     const wash=ctx.createRadialGradient(w*.25,h,0,w*.25,h,Math.max(w,h)*.7);wash.addColorStop(0,`rgba(${tc},.2)`);wash.addColorStop(1,`rgba(${tc},0)`);ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);
     const seen=[];
@@ -148,7 +148,7 @@ export function space(cv,o={}){
     S.hits=[];const cur=curLevel();
     for(let i=Math.max(0,Math.floor(cam)-2);i<N;i++){const q=proj(PX[i],PY[i],PZ[i]);if(!q)continue;
       items.push({dz:q.dz,draw:()=>{
-        const open=G.unlocked(i),s=starsOf(i),c=WCOL[G.LEVELS[i].w],a=fog(q.dz);if(a<=0)return;
+        const open=G.unlocked(i),s=starsOf(i),c=WCOL[G.MISSIONS[i].planet],a=fog(q.dz);if(a<=0)return;
         let R=44*q.k,x=q.x,y=q.y;if(R<2)return;
         if(S.shake[i]&&t-S.shake[i]<400)x+=Math.sin((t-S.shake[i])/25)*8;
         if(S.pulse[i]&&t-S.pulse[i]<600)R*=1+.25*Math.sin((t-S.pulse[i])/600*Math.PI);
@@ -160,7 +160,7 @@ export function space(cv,o={}){
           ctx.lineWidth=Math.max(1,R*.12);ctx.strokeStyle="rgba(29,43,58,.55)";ctx.strokeText(i+1,x,y+R*.06);ctx.fillText(i+1,x,y+R*.06);ctx.textBaseline="alphabetic"}
         if(open&&R>12)[0,1,2].forEach(k=>starShape(x+(k-1)*R*.62,y+R*1.42,R*.55,k<s,a));
         if(!open&&R>12){ctx.fillStyle="#8a93bd";ctx.beginPath();ctx.roundRect(x-R*.22,y+R*1.15,R*.44,R*.34,R*.06);ctx.fill();ctx.strokeStyle="#8a93bd";ctx.lineWidth=R*.07;ctx.beginPath();ctx.arc(x,y+R*1.15,R*.14,Math.PI,0);ctx.stroke()}
-        if(S.labels&&R>14&&q.dz<1800&&open){ctx.font=`700 ${clamp(R*.32,10,16)}px Nunito,system-ui`;ctx.fillStyle=`rgba(255,255,255,${a*.85})`;ctx.fillText(G.LEVELS[i].name,x,y-R*1.3)}
+        if(S.labels&&R>14&&q.dz<1800&&open){ctx.font=`700 ${clamp(R*.32,10,16)}px Nunito,system-ui`;ctx.fillStyle=`rgba(255,255,255,${a*.85})`;ctx.fillText(G.MISSIONS[i].name,x,y-R*1.3)}
         ctx.globalAlpha=1;S.hits.push({i,x,y,r:Math.max(R*1.3,22),dz:q.dz});
       }})}
     const moving=!!S.flight||!!o.auto,dir=S.flight?Math.sign(S.flight.to-S.flight.from)||1:1;
@@ -180,7 +180,7 @@ export function space(cv,o={}){
     }});
     items.sort((a,b)=>b.dz-a.dz).forEach(it=>it.draw());
     S.prevHits=S.hits;
-    const lw=G.LEVELS[clamp(Math.round(cam),0,N-1)].w;
+    const lw=G.MISSIONS[clamp(Math.round(cam),0,N-1)].planet;
     if(lw!==lastW){lastW=lw;S.onWorld&&S.onWorld(lw)}
     requestAnimationFrame(frame);
   }

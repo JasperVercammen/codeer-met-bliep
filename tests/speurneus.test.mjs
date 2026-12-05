@@ -1,23 +1,23 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { starsFor } from "../js/engine.js";
-import { LEVELS, WORLDS } from "../js/levels/index.js";
-import { changesFor, fixBest, fromSpec } from "../js/program.js";
+import { starsFor } from "../src/universes/coding/engine.ts";
+import { MISSIONS, PLANET_NAMES } from "../src/universes/coding/levels/index.ts";
+import { changesFor, fixPar, fromSpec } from "../src/universes/coding/program.ts";
 
-const at = id => LEVELS.findIndex(L => L.id === id);
-const repairs = LEVELS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);
+const at = id => MISSIONS.findIndex(L => L.id === id);
+const repairs = MISSIONS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);
 
-test("every planet has a Speurneus mission", () => assert.equal(repairs.length, Object.keys(WORLDS).length));
+test("every planet has a Speurneus mission", () => assert.equal(repairs.length, Object.keys(PLANET_NAMES).length));
 
 for (const { L } of repairs) {
   test(`${L.id} is fixed with a few changes`, () => {
-    assert.equal(changesFor(L, fromSpec(L.start), fromSpec(L.startFn || [])), 0);
-    assert.ok(fixBest(L) >= 1 && fixBest(L) <= 2, `fix needs ${fixBest(L)} changes`);
+    assert.equal(changesFor(L, fromSpec(L.start), fromSpec(L.startMagic || [])), 0);
+    assert.ok(fixPar(L) >= 1 && fixPar(L) <= 2, `fix needs ${fixPar(L)} changes`);
   });
 }
 
 test("a loop count counts as one change", () => {
-  assert.equal(changesFor(LEVELS[at("bug2")], fromSpec([{ loop: 4, body: ["right"] }, { loop: 2, body: ["down"] }]), []), 1);
+  assert.equal(changesFor(MISSIONS[at("bug2")], fromSpec([{ loop: 4, body: ["right"] }, { loop: 2, body: ["down"] }]), []), 1);
 });
 
 test("changing more than needed loses a star", () => {
@@ -29,5 +29,5 @@ test("rebuilding from scratch earns one star", () => {
 });
 
 for (const { L, i } of repairs) {
-  test(`${L.id} broken program earns no stars`, () => assert.equal(starsFor(i, L.start, L.startFn || []), 0));
+  test(`${L.id} broken program earns no stars`, () => assert.equal(starsFor(i, L.start, L.startMagic || []), 0));
 }

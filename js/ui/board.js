@@ -1,19 +1,19 @@
-import { COLORS, KEYCOL, keySVG } from "../defs.js";
-import { gateOpen, swapTo, view, world } from "../engine.js";
-import { myRobot } from "../players.js";
-import { S, cur, curFn, level, rel } from "../state.js";
+import { COLORS, KEY_COLORS, keySVG } from "../../src/universes/coding/defs.ts";
+import { gateOpen, resetWorld, activateBot, world } from "../../src/universes/coding/engine.ts";
+import { myRobot } from "../../src/core/pilots.ts";
+import { S, cur, curFn, level, rel, runSetup } from "../state.js";
 import { $ } from "../util.js";
 
 function usesVar(){const s=JSON.stringify([cur(),curFn()]);return s.includes('"var"')||s.includes("setvar")||s.includes("incvar")}
-function renderHud(){
+export function renderHud(){
   const el=$("#hud");if(!world)return;
   const L=S.mode==="level"?level():null,parts=[];
   if(world.hasKeys){
-    const held=["a","c"].flatMap(k=>Array(world.keys[k]).fill(k));
+    const held=["a","c"].flatMap(k=>Array(world.heldKeys[k]).fill(k));
     parts.push(`<span>Sleutels: ${held.length?held.map(keySVG).join(""):"geen"}</span>`);
   }
-  if(L&&L.src&&L.src.includes("stars"))parts.push(`<span>★ sterren: ${world.got.size}</span>`);
-  if((L&&L.vars)||(S.mode==="draw"&&usesVar()))parts.push(`<span>Teller: ${world.v}</span>`);
+  if(L&&L.loopSources&&L.loopSources.includes("stars"))parts.push(`<span>★ sterren: ${world.collected.size}</span>`);
+  if((L&&L.counter)||(S.mode==="draw"&&usesVar()))parts.push(`<span>Teller: ${world.counter}</span>`);
   el.hidden=!parts.length;el.innerHTML=parts.join("");
 }
 
@@ -23,10 +23,10 @@ export function sizeBoard(){
   if(!world)return;
   const wrapW=$("#boardWrap").clientWidth||480;
   const maxH=Math.min(window.innerHeight*.62,520);
-  cell=Math.max(24,Math.floor(Math.min(wrapW/world.W,maxH/world.H,96)));
+  cell=Math.max(24,Math.floor(Math.min(wrapW/world.width,maxH/world.height,96)));
   dpr=window.devicePixelRatio||1;
-  cv.width=world.W*cell*dpr;cv.height=world.H*cell*dpr;
-  cv.style.width=world.W*cell+"px";cv.style.height=world.H*cell+"px";
+  cv.width=world.width*cell*dpr;cv.height=world.height*cell*dpr;
+  cv.style.width=world.width*cell+"px";cv.style.height=world.height*cell+"px";
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function starPath(cx,cy,r,rot){ctx.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,rad=i%2?r*.45:r;ctx.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad)}ctx.closePath()}
@@ -38,7 +38,7 @@ function drawRobot(cx,cy,s,t){
     ctx.fillStyle="#ffc93c";ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.035);ctx.lineJoin="round";
     ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(bx+px,by+py);ctx.lineTo(bx-px,by-py);ctx.closePath();ctx.fill();ctx.stroke();
   }
-  const R=myRobot(),ball=S.mode==="draw"?COLORS[world.color]:world.bots?(world.ai===1?"#3d7bff":"#ff6b57"):R.ball;
+  const R=myRobot(),ball=S.mode==="draw"?COLORS[world.color]:world.bots?(world.activeBot===1?"#3d7bff":"#ff6b57"):R.ball;
   ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,s*.045);ctx.lineCap="round";
   const bob=Math.sin(t/260)*s*.02,ants=R.extra==="duo"?[-w*.22,w*.22]:[0];
   for(const ax of ants){
@@ -65,7 +65,7 @@ function drawRobot(cx,cy,s,t){
 }
 function draw(t){
   if(!world)return;
-  const c=cell,W=world.W,H=world.H;
+  const c=cell,W=world.width,H=world.height;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W*c,H*c);
   if(S.mode==="level"){
     ctx.fillStyle="#0c1820";rr(0,0,W*c,H*c,16);ctx.fill();
@@ -75,27 +75,27 @@ function draw(t){
     ctx.fillStyle="#d9d3c3";
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){ctx.beginPath();ctx.arc(x*c+c/2,y*c+c/2,Math.max(1.5,c*.04),0,Math.PI*2);ctx.fill()}
   }
-  const k=.2;world.rx+=(world.x-world.rx)*k;world.ry+=(world.y-world.ry)*k;
+  const k=.2;world.prevX+=(world.x-world.prevX)*k;world.prevY+=(world.y-world.prevY)*k;
   if(world.trail.length){
     ctx.lineCap="round";ctx.lineWidth=c*.24;
     world.trail.forEach((s,i)=>{
       const last=i===world.trail.length-1;
-      ctx.strokeStyle=s.c;ctx.beginPath();ctx.moveTo(s.x1*c+c/2,s.y1*c+c/2);
-      ctx.lineTo((last?world.rx:s.x2)*c+c/2,(last?world.ry:s.y2)*c+c/2);ctx.stroke();
+      ctx.strokeStyle=s.color;ctx.beginPath();ctx.moveTo(s.x1*c+c/2,s.y1*c+c/2);
+      ctx.lineTo((last?world.prevX:s.x2)*c+c/2,(last?world.prevY:s.y2)*c+c/2);ctx.stroke();
     });
   }
   world.buttons.forEach(k2=>{
     const[x,y]=k2.split(",").map(Number),cx=x*c+c/2,cy=y*c+c/2;
     ctx.fillStyle="#1d2b3a";ctx.beginPath();ctx.arc(cx,cy,c*.3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=world.pressed?"#2bb673":"#ff6b57";ctx.beginPath();ctx.arc(cx,cy-(world.pressed?0:c*.04),c*.22,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=world.buttonPressed?"#2bb673":"#ff6b57";ctx.beginPath();ctx.arc(cx,cy-(world.buttonPressed?0:c*.04),c*.22,0,Math.PI*2);ctx.fill();
   });
-  world.bdoors.forEach(k2=>{
+  world.buttonDoors.forEach(k2=>{
     const[x,y]=k2.split(",").map(Number),X=x*c,Y=y*c;
-    ctx.globalAlpha=world.pressed?.3:1;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.05);
-    for(let i=0;i<4;i++){const bx=X+c*(.2+i*.2);ctx.fillStyle=world.pressed?"#2bb673":"#ff6b57";rr(bx-c*.05,Y+c*.1,c*.1,c*.8,c*.04);ctx.fill();ctx.stroke()}
+    ctx.globalAlpha=world.buttonPressed?.3:1;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.05);
+    for(let i=0;i<4;i++){const bx=X+c*(.2+i*.2);ctx.fillStyle=world.buttonPressed?"#2bb673":"#ff6b57";rr(bx-c*.05,Y+c*.1,c*.1,c*.8,c*.04);ctx.fill();ctx.stroke()}
     ctx.globalAlpha=1;
   });
-  const need=world.stars.length,want=need?world.got.size/need:1;
+  const need=world.stars.length,want=need?world.collected.size/need:1;
   world.fill+=(want-world.fill)*.12;if(Math.abs(want-world.fill)<.002)world.fill=want;
   const full=world.fill>.999;
   world.goals.forEach((goal,gi)=>{
@@ -119,7 +119,7 @@ function draw(t){
     ctx.moveTo(cx+c*.04,cy-c*.2);ctx.lineTo(cx-c*.1,cy+c*.03);ctx.lineTo(cx,cy+c*.03);ctx.lineTo(cx-c*.04,cy+c*.2);ctx.lineTo(cx+c*.1,cy-c*.04);ctx.lineTo(cx,cy-c*.04);ctx.closePath();ctx.fill();
   });
   world.stars.forEach(k2=>{
-    if(world.got.has(k2))return;
+    if(world.collected.has(k2))return;
     const[x,y]=k2.split(",").map(Number);
     starPath(x*c+c/2,y*c+c/2,c*.3,Math.sin(t/700+x+y)*.25);
     ctx.fillStyle="#ffc93c";ctx.fill();ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);ctx.lineJoin="round";ctx.stroke();
@@ -127,7 +127,7 @@ function draw(t){
   world.doors.forEach((col,k2)=>{
     const[x,y]=k2.split(",").map(Number),X=x*c,Y=y*c;
     ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);
-    ctx.fillStyle=KEYCOL[col].door;rr(X+c*.14,Y+c*.08,c*.72,c*.84,c*.14);ctx.fill();ctx.stroke();
+    ctx.fillStyle=KEY_COLORS[col].door;rr(X+c*.14,Y+c*.08,c*.72,c*.84,c*.14);ctx.fill();ctx.stroke();
     ctx.strokeStyle="rgba(29,43,58,.35)";ctx.lineWidth=Math.max(1,c*.025);
     ctx.beginPath();ctx.moveTo(X+c*.38,Y+c*.14);ctx.lineTo(X+c*.38,Y+c*.88);ctx.moveTo(X+c*.62,Y+c*.14);ctx.lineTo(X+c*.62,Y+c*.88);ctx.stroke();
     ctx.fillStyle="#1d2b3a";ctx.beginPath();ctx.arc(X+c*.5,Y+c*.46,c*.07,0,Math.PI*2);ctx.fill();
@@ -136,17 +136,17 @@ function draw(t){
   world.gates.forEach((g,k2)=>{
     const[x,y]=k2.split(",").map(Number),X=x*c,Y=y*c,open=gateOpen(g);
     ctx.globalAlpha=open?.45:1;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.04);
-    ctx.fillStyle=KEYCOL.a.door;rr(X+c*.14,Y+c*.08,c*.36,c*.84,c*.1);ctx.fill();
-    ctx.fillStyle=KEYCOL.c.door;rr(X+c*.5,Y+c*.08,c*.36,c*.84,c*.1);ctx.fill();
+    ctx.fillStyle=KEY_COLORS.a.door;rr(X+c*.14,Y+c*.08,c*.36,c*.84,c*.1);ctx.fill();
+    ctx.fillStyle=KEY_COLORS.c.door;rr(X+c*.5,Y+c*.08,c*.36,c*.84,c*.1);ctx.fill();
     rr(X+c*.14,Y+c*.08,c*.72,c*.84,c*.14);ctx.stroke();
     ctx.fillStyle="#fff";rr(X+c*.2,Y+c*.36,c*.6,c*.28,c*.08);ctx.fill();ctx.stroke();
     ctx.fillStyle="#1d2b3a";ctx.font=`800 ${Math.round(c*.2)}px Nunito,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText(g.toUpperCase(),X+c*.5,Y+c*.51);ctx.globalAlpha=1;
   });
-  world.keyItems.forEach((col,k2)=>{
+  world.looseKeys.forEach((col,k2)=>{
     const[x,y]=k2.split(",").map(Number),cx=x*c+c/2,cy=y*c+c/2+Math.sin(t/400+x)*c*.03;
     ctx.save();ctx.translate(cx,cy);ctx.rotate(-.5);
-    ctx.fillStyle=KEYCOL[col].key;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);ctx.lineJoin="round";
+    ctx.fillStyle=KEY_COLORS[col].key;ctx.strokeStyle="#1d2b3a";ctx.lineWidth=Math.max(2,c*.035);ctx.lineJoin="round";
     ctx.beginPath();ctx.moveTo(-c*.04,-c*.05);ctx.lineTo(c*.3,-c*.05);ctx.lineTo(c*.3,c*.05);ctx.lineTo(c*.24,c*.05);ctx.lineTo(c*.24,c*.13);ctx.lineTo(c*.16,c*.13);ctx.lineTo(c*.16,c*.05);ctx.lineTo(-c*.04,c*.05);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.arc(-c*.14,0,c*.13,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle="#1d2b3a";ctx.beginPath();ctx.arc(-c*.14,0,c*.045,0,Math.PI*2);ctx.fill();
@@ -160,18 +160,18 @@ function draw(t){
   });
   const paint=()=>{
     let ox=0,oy=0;
-    if(world.bump>0){const b=Math.sin(world.bump*Math.PI)*c*.28;ox=world.bdir[0]*b;oy=world.bdir[1]*b;world.bump=Math.max(0,world.bump-.07)}
+    if(world.bump>0){const b=Math.sin(world.bump*Math.PI)*c*.28;ox=world.bumpDir[0]*b;oy=world.bumpDir[1]*b;world.bump=Math.max(0,world.bump-.07)}
     if(world.jump>0){oy-=Math.abs(Math.sin(world.jump*Math.PI*3))*c*.22;world.jump=Math.max(0,world.jump-.012)}
     if(world.sad>0)world.sad=Math.max(0,world.sad-.006);
-    drawRobot(world.rx*c+c/2+ox,world.ry*c+c/2+oy,c*(S.mode==="draw"?.86:rel()?.74:.9),t);
+    drawRobot(world.prevX*c+c/2+ox,world.prevY*c+c/2+oy,c*(S.mode==="draw"?.86:rel()?.74:.9),t);
   };
   if(world.bots){
-    const keep=world.ai;
-    world.bots.forEach((_,i)=>{if(i===keep)return;swapTo(i);world.rx+=(world.x-world.rx)*k;world.ry+=(world.y-world.ry)*k;paint()});
-    swapTo(keep);
+    const keep=world.activeBot;
+    world.bots.forEach((_,i)=>{if(i===keep)return;activateBot(i);world.prevX+=(world.x-world.prevX)*k;world.prevY+=(world.y-world.prevY)*k;paint()});
+    activateBot(keep);
   }
   paint();
 }
 
-view.reset=()=>{sizeBoard();renderHud()};view.hud=renderHud;
+export function resetBoard(){resetWorld(runSetup());sizeBoard();renderHud()}
 export function frame(t){if(document.body.classList.contains("playing"))draw(t);requestAnimationFrame(frame)}
