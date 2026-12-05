@@ -14,7 +14,7 @@ for (const l of LESSONS) {
   test(`uitleg ${l.id}: only the right block solves the practice`, () => {
     l.practice.choices.forEach((c, k) => {
       const res = lessonResults(l, "practice", fillGap(l.practice.spec, c));
-      if (k === l.practice.answer) res.forEach((r, b) => assert.equal(r, "win", `board ${b + 1}: ${r}`));
+      if (k === l.practice.correctChoice) res.forEach((r, b) => assert.equal(r, "win", `board ${b + 1}: ${r}`));
       else assert.ok(res.some(r => r !== "win"), `wrong choice ${JSON.stringify(c)} also wins`);
     });
   });

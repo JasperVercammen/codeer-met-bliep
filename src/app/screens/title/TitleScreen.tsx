@@ -87,6 +87,7 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
       setStorageFailed(true);
       return;
     }
+    setStorageFailed(false);
     onLaunch(pilotId);
   };
 
@@ -98,13 +99,9 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
       return;
     }
     if (editing) {
-      const previous = active;
-      const added = addPilot(name, robot);
-      if (!added) {
-        setStorageFailed(true);
-        return;
-      }
-      if (previous) setActivePilot(previous);
+      const added = addPilot(name, robot, false);
+      setStorageFailed(!added);
+      if (!added) return;
       click();
       back(added.id);
       return;
