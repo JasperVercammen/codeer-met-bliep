@@ -10,9 +10,13 @@ import { walkthroughOf } from "../../src/universes/coding/levels/daily.ts";
 import { MISSIONS, NUDGES } from "../../src/universes/coding/levels/index.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;
+const { PointerEvent: realPointerEvent } = window;
+const realElementFromPoint = document.elementFromPoint;
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   cleanup();
+  window.PointerEvent = realPointerEvent;
+  document.elementFromPoint = realElementFromPoint;
   vi.useRealTimers();
 });
 
@@ -33,6 +37,20 @@ test("hint gives the planet nudge first and the solution second", () => {
       "Oplossing: " + (mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)),
     ),
   ).toBeTruthy();
+});
+
+test("the second failed run adds the planet nudge", async () => {
+  const index = at("11");
+  new MissionSession(index).clear();
+  const session = new MissionSession(index);
+  session.addBlock("up");
+  for (const _ of [1, 2]) {
+    const done = session.run();
+    await vi.runAllTimersAsync();
+    await done;
+    expect(session.mood).toBe("bad");
+  }
+  expect(session.message).toContain(NUDGES[MISSIONS[index].planet]);
 });
 
 test("a bug hunt hint counts the changes needed", () => {
@@ -105,7 +123,7 @@ test("a new block's lesson shows once, with a demo and a practice board", async 
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("a wrong practice choice is crossed out", async () => {
+test("a wrong practice choice is crossed out and a skipped lesson counts as seen for that pilot", async () => {
   const lesson = LESSONS.find(item => item.id === "tot")!;
   const index = at("14");
   addPilot("Eerste", 0);

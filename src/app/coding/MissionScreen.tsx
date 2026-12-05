@@ -137,13 +137,13 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const fix = !!mission && !!mission.start;
   const blocks = session.blocks;
   const changes = session.changes;
-  const explained = mission ? lessonsAbout(mission) : [];
+  const missionLessons = mission ? lessonsAbout(mission) : [];
 
-  const explain = () => {
+  const replayLessons = () => {
     if (session.running || !mission) return;
     const fresh = lessonsIntroducedAt(index as number);
-    const start = fresh.length ? explained.indexOf(fresh[0]) : explained.length - 1;
-    setLessons({ list: explained, start: Math.max(0, start), replay: true });
+    const start = fresh.length ? missionLessons.indexOf(fresh[0]) : missionLessons.length - 1;
+    setLessons({ list: missionLessons, start: Math.max(0, start), replay: true });
   };
 
   return (
@@ -204,8 +204,8 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
             <div className="card">
               <div className="ph">
                 <h3>Blokken</h3>
-                {explained.length > 0 && (
-                  <button className="pill les-btn" onClick={explain}>
+                {missionLessons.length > 0 && (
+                  <button className="pill les-btn" onClick={replayLessons}>
                     ? Uitleg
                   </button>
                 )}

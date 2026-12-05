@@ -72,6 +72,7 @@ export class MissionSession {
   running = false;
   layout = 0;
   nudges = 0;
+  failedRuns = 0;
   boards: Board[] = [];
   boardIndex = 0;
   status: BoardStatus[] = [];
@@ -434,6 +435,7 @@ export class MissionSession {
                 message +
                 " Nu jij: verander alleen wat fout is."
               : message + " Nog niet helemaal gerepareerd.";
+          else if (++this.failedRuns === 2) message += " Tip: " + NUDGES[mission.planet];
         }
         this.say(message, "bad");
         return;
