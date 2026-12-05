@@ -6,16 +6,12 @@ export const planet9: Mission[] = [
   {
     id: "d6",
     planet: 9,
-    name: "Volg de muur",
     par: 4,
     solution: [{ until: [{ if: "fwd", then: ["fwd"], else: ["turnR"] }] }],
     turn: true,
     until: true,
     cond: true,
     facing: "right",
-    hint: "Een slimme regel: rij vooruit als het kan, anders draai rechts. Werkt hij op alle borden?",
-    tip: "In deze wereld kijkt het als-blok vanuit Bliep: vooruit, links of rechts van Bliep.",
-    walkthrough: "Herhaal tot de batterij. Daarin: als vooruit vrij is: vooruit, anders: draai rechts.",
     boards: [
       ["R...", "B...", "...."],
       ["R....", "####.", "..B#.", ".###.", "....."],
@@ -25,7 +21,6 @@ export const planet9: Mission[] = [
   {
     id: "rechterhand",
     planet: 9,
-    name: "Rechterhand",
     par: 7,
     turn: true,
     until: true,
@@ -39,13 +34,11 @@ export const planet9: Mission[] = [
       },
     ],
     mustFail: [[{ until: [{ if: "fwd", then: ["fwd"], else: ["turnR"] }] }]],
-    hint: "Een echt doolhof! Stel je voor dat Bliep zijn rechterhand tegen de muur houdt. Kan hij rechts? Dan gaat hij rechts.",
     boards: mazeBoards(mulberry32(91)),
   },
   {
     id: "linkerhand",
     planet: 9,
-    name: "Linkerhand",
     par: 7,
     turn: true,
     until: true,
@@ -58,15 +51,11 @@ export const planet9: Mission[] = [
         ],
       },
     ],
-    hint: "Bliep staat naast een eiland van rotsen. Met de rechterhand draait hij er eeuwig omheen. Probeer de linkerhand!",
-    walkthrough:
-      "Herhaal tot de batterij: als links vrij is: draai links, vooruit. Anders: als vooruit vrij is: vooruit, anders: draai rechts.",
     boards: ISLANDS,
   },
   {
     id: "doodlopend",
     planet: 9,
-    name: "Open veld",
     par: 10,
     turn: true,
     until: true,
@@ -82,15 +71,11 @@ export const planet9: Mission[] = [
         ],
       },
     ],
-    hint: "Bliep staat midden in een grote kamer. Daar heeft zijn hand niets om vast te houden! Rij eerst rechtdoor tot de muur, draai links, en volg dan de muur met je rechterhand.",
-    walkthrough:
-      "Zolang vooruit vrij is: vooruit. Draai links. Herhaal tot de batterij: als rechts vrij is: draai rechts, vooruit. Anders: als vooruit vrij is: vooruit, anders: draai links.",
     boards: ROOMS,
   },
   {
     id: "bug9",
     planet: 9,
-    name: "Verkeerde draai",
     par: 5,
     turn: true,
     until: true,
@@ -100,22 +85,17 @@ export const planet9: Mission[] = [
     logic: true,
     solution: [{ until: ["turnL", { while: "fwd", sense: "nfree", body: ["turnR"] }, "fwd"] }],
     start: [{ until: ["turnL", { while: "fwd", sense: "nfree", body: ["turnL"] }, "fwd"] }],
-    hint: "Speurneus! Een korte linkerhand-regel: draai links, en zolang vooruit niet vrij is: draai… Welke kant op moet Bliep dan zoeken?",
-    walkthrough: "Herhaal tot de batterij: draai links. Zolang vooruit niet vrij is: draai rechts. Vooruit.",
     boards: ISLANDS.map(flipH),
   },
   {
     id: "sterdoolhof",
     planet: 9,
-    name: "Slakkenhuis",
     par: 4,
     turn: true,
     until: true,
     cond: true,
     facing: "right",
     solution: [{ until: [{ if: "fwd", then: ["fwd"], else: ["turnL"] }] }],
-    hint: "Een gang die steeds naar links krult. Een hele korte regel is genoeg!",
-    walkthrough: "Herhaal tot de batterij: als vooruit vrij is: vooruit, anders: draai links.",
     boards: [
       ["*......", ".#####.", "...B##.", "######.", "R.....*"],
       ["*........", ".#######.", ".#B....#.", ".#####.#.", "......*#.", "########.", "R.......*"],
@@ -125,7 +105,6 @@ export const planet9: Mission[] = [
   {
     id: "sleuteldoolhof",
     planet: 9,
-    name: "Sleutelkamer",
     par: 6,
     turn: true,
     until: true,
@@ -134,9 +113,6 @@ export const planet9: Mission[] = [
     solution: [
       { until: [{ if: "fwd", then: ["fwd"], else: [{ if: "rhand", then: ["turnR"], else: ["turnL"] }] }] },
     ],
-    hint: "De batterij ligt in een geheime kamer achter een deur. Pak onderweg de sleutel! Een hand aan de muur brengt je er nooit. Rij rechtdoor, en kies bij een muur: rechts als het kan, anders links.",
-    walkthrough:
-      "Herhaal tot de batterij: als vooruit vrij is: vooruit. Anders: als rechts vrij is: draai rechts, anders: draai links.",
     boards: [
       [".........", ".#######.", ".##.AB##.", "Ra..####.", ".#######.", "........."],
       [
@@ -155,7 +131,6 @@ export const planet9: Mission[] = [
   {
     id: "kortsteregel",
     planet: 9,
-    name: "Kortste regel",
     par: 5,
     turn: true,
     until: true,
@@ -164,14 +139,11 @@ export const planet9: Mission[] = [
     whileB: true,
     logic: true,
     solution: [{ until: ["turnR", { while: "fwd", sense: "nfree", body: ["turnL"] }, "fwd"] }],
-    hint: "Weer een eiland, maar nu aan de linkerkant van Bliep. Kan de rechterhand-regel korter? Draai eerst rechts. Zolang vooruit niet vrij is: draai links. Dan vooruit.",
-    walkthrough: "Herhaal tot de batterij: draai rechts. Zolang vooruit niet vrij is: draai links. Vooruit.",
     boards: ISLANDS.map(flipV),
   },
   {
     id: "eigenregel",
     planet: 9,
-    name: "Eigen regel",
     par: 8,
     turn: true,
     until: true,
@@ -184,15 +156,11 @@ export const planet9: Mission[] = [
       "turnL",
       { until: ["turnR", { while: "fwd", sense: "nfree", body: ["turnL"] }, "fwd"] },
     ],
-    hint: "Weer een open veld. Rij eerst naar een muur en volg hem dan. Linkerhand of rechterhand: jij kiest! Lukt het met 8 blokken?",
-    walkthrough:
-      "Zolang vooruit vrij is: vooruit. Draai links. Herhaal tot de batterij: draai rechts. Zolang vooruit niet vrij is: draai links. Vooruit.",
     boards: ROOMS.map(flipV),
   },
   {
     id: "grootdoolhof",
     planet: 9,
-    name: "Het grote doolhof",
     par: 6,
     turn: true,
     until: true,
@@ -210,8 +178,5 @@ export const planet9: Mission[] = [
       },
     ],
     generateBoards: () => trailMazes(Math.random),
-    hint: "Eindbaas! Doolhoven met eilanden: geen hand helpt hier. Maar de sterren wijzen de weg. Ligt er rechts een ster? Draai rechts. Links? Draai links. Dan vooruit.",
-    walkthrough:
-      "Herhaal tot de batterij: als rechts een ster ligt: draai rechts. Als links een ster ligt: draai links. Vooruit.",
   },
 ];

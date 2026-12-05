@@ -3,6 +3,7 @@ import { analyticsAnswered, analyticsEnabled } from "../../../core/analytics.ts"
 import { robotOf } from "../../../core/pilots.ts";
 import { rankOf } from "../../../core/ranks.ts";
 import { DAILY_MISSIONS, FIRST_DAILY, MISSIONS } from "../../../universes/coding/levels/index.ts";
+import { missionName } from "../../../universes/coding/levels/text/index.ts";
 import {
   currentMission,
   missionStars,
@@ -122,7 +123,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
               <span className="m-next">
                 {t("missionControl.nextMission")}{" "}
                 <b>
-                  {current + 1}. {mission.name}
+                  {current + 1}. {missionName(mission)}
                 </b>
               </span>
               <span className="xp">
@@ -153,7 +154,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                     }}
                   >
                     <span className="m-diff">{t(`difficulty.${daily.daily!}`)}</span>
-                    <b>{daily.name}</b>
+                    <b>{missionName(daily)}</b>
                     <span className="m-dst">
                       {earned ? <Stars count={earned} /> : t("missionControl.start")}
                     </span>

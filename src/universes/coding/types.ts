@@ -88,20 +88,18 @@ export interface MissionFlags {
 export interface Mission extends MissionFlags {
   id: string;
   planet: number | "dag";
-  name: string;
   par: number;
   solution: Spec;
   magicSolution?: Spec;
   start?: Spec;
   startMagic?: Spec;
   mustFail?: Spec[];
-  hint: string;
-  walkthrough?: string;
-  tip?: string;
   board?: Board;
   boards?: Board[];
   generateBoards?: () => Board[];
   daily?: Difficulty;
+  dailyName?: number;
+  dailyHint?: string;
 }
 
 export type Progress = Record<string, number>;

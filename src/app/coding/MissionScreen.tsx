@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { BlockType } from "../../universes/coding/types.ts";
+import { missionName, missionTip } from "../../universes/coding/levels/text/index.ts";
 import { ICON } from "../../universes/coding/defs.ts";
 import { blockLabel } from "../../universes/coding/text.ts";
 import type { Translate } from "../../core/i18n/index.ts";
@@ -59,7 +60,9 @@ function tipOf(t: Translate, session: MissionSession) {
   const mission = session.mission;
   if (!mission) return t("mission.drawTip") + " " + t("mission.dragTip");
   const nests = mission.loop || mission.until || mission.cond || mission.whileB;
-  return (mission.tip || t(nests ? "mission.nestTip" : "mission.clickTip")) + " " + t("mission.dragTip");
+  return (
+    (missionTip(mission) || t(nests ? "mission.nestTip" : "mission.clickTip")) + " " + t("mission.dragTip")
+  );
 }
 
 export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
@@ -167,7 +170,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
         <main className="stage">
           <div className="card" ref={boardCard}>
             <div className="board-head">
-              <h2>{mission ? mission.name : t("missionControl.drawingBoard")}</h2>
+              <h2>{mission ? missionName(mission) : t("missionControl.drawingBoard")}</h2>
               <span className="meta">{mission ? missionMeta(t, session) : t("mission.freePlay")}</span>
             </div>
             {mission && session.boards.length > 1 && (

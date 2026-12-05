@@ -1,6 +1,7 @@
 import type { BlockType, Board, Difficulty, Dir, Join, Mission, MissionFlags, Spec } from "../types.ts";
 import { DIRS, DIR_ORDER, countSpec } from "../defs.ts";
-import { t, translate } from "../../../core/i18n/index.ts";
+import { t } from "../../../core/i18n/index.ts";
+import type { DailyHint } from "./text/index.ts";
 import { blockLabel, condText } from "../text.ts";
 import {
   dropBoards,
@@ -15,11 +16,13 @@ import {
 
 type Random = () => number;
 
+export const DAILY_NAME_COUNT = 5;
+
 interface Generated {
   spec: Spec;
   boards: Board[];
   flags: MissionFlags;
-  hint: string;
+  hint: DailyHint;
 }
 
 export function mulberry32(seed: number): Random {
@@ -194,7 +197,7 @@ function generateEasy(random: Random): Generated | undefined {
       spec,
       boards: [board],
       flags: { loop: true },
-      hint: "Pak alle sterren en rij naar de batterij. Een herhaal-blok maakt lange stukken kort.",
+      hint: "stars",
     };
   }
 }
@@ -206,7 +209,7 @@ function generateMedium(random: Random): Generated | undefined {
     let spec: Spec;
     let facing = "right";
     let flags: MissionFlags;
-    let hint: string;
+    let hint: DailyHint;
     if (random() < 0.5) {
       const first = pick(DIR_ORDER);
       const second = pick(perpendicular(first));
@@ -216,7 +219,7 @@ function generateMedium(random: Random): Generated | undefined {
       spec = [{ loop: times, body: [...segment(first, firstLength), ...segment(second, secondLength)] }];
       if (random() < 0.5) spec.push(...segment(first, 1 + randomInt(2)));
       flags = { loop: true };
-      hint = "Zoek het patroon tussen de sterren. Wat herhaalt zich?";
+      hint = "pattern";
     } else {
       facing = pick(DIR_ORDER);
       const turnOut = pick(["turnL", "turnR"]);
@@ -231,7 +234,7 @@ function generateMedium(random: Random): Generated | undefined {
         },
       ];
       flags = { loop: true, turn: true, facing: facing as Dir };
-      hint = "Bliep kan alleen vooruit en draaien. Kijk naar het gele pijltje en zoek het patroon.";
+      hint = "turn";
     }
     const path = tracePath(spec, facing);
     if (!path.ok || path.cells.length < 6) continue;
@@ -263,7 +266,7 @@ function generateHard(random: Random): Generated | undefined {
       ],
       boards: dropBoards(random, { mark: "mix" }),
       flags: { until: true, cond: true, logic: true, starSensor: true },
-      hint: "Sterren en rotsen. Eén regel met ‘of’ moet ze allemaal aankunnen.",
+      hint: "orRule",
     };
   if (kind === 5)
     return {
@@ -276,7 +279,7 @@ function generateHard(random: Random): Generated | undefined {
       ],
       boards: mazeBoards(random, { stars: 1 }),
       flags: { turn: true, until: true, cond: true, facing: "right" },
-      hint: "Drie doolhoven. Houd je hand tegen de muur en laat hem nooit los.",
+      hint: "maze",
     };
   if (kind === 0) {
     const variant = randomInt(4);
@@ -293,7 +296,7 @@ function generateHard(random: Random): Generated | undefined {
       spec: [{ until: [{ if: ahead, then: [ahead], else: [aside] }] }],
       boards: randomBoards(random).map(transform),
       flags: { until: true, cond: true },
-      hint: "Drie borden, één programma. Bedenk een regel: wat doet Bliep als de weg vrij is, en wat anders?",
+      hint: "rule",
     };
   }
   if (kind === 1) {
@@ -304,7 +307,7 @@ function generateHard(random: Random): Generated | undefined {
       spec: [{ until: [{ if: "right", then: ["right"], else: detour }] }],
       boards,
       flags: { until: true, cond: true },
-      hint: "Drie borden vol rotsen. Rij er omheen en ga daarna weer verder.",
+      hint: "rocks",
     };
   }
   if (kind === 2) {
@@ -340,7 +343,7 @@ function generateHard(random: Random): Generated | undefined {
         spec,
         boards: [board],
         flags,
-        hint: "Elk stuk wordt een stapje langer. Laat de teller onthouden hoe lang!",
+        hint: "growing",
       };
     }
   }
@@ -350,21 +353,15 @@ function generateHard(random: Random): Generated | undefined {
       spec: [{ while: "right", body: ["right"] }, { loop: "stars", body: ["down"] }, "right"],
       boards: starCounts.map(starRow),
       flags: { whileB: true, loop: true, loopSources: ["stars"] },
-      hint: "Tel de sterren onderweg. Hoe vaak moet Bliep daarna omlaag?",
+      hint: "starsDown",
     };
   return {
     spec: [{ while: "down", body: ["down"] }, { loop: "stars", body: ["right", "right"] }, "down"],
     boards: starCounts.map(starCol),
     flags: { whileB: true, loop: true, loopSources: ["stars"] },
-    hint: "Tel de sterren onderweg. Daarna moet Bliep twee keer zoveel stappen naar rechts.",
+    hint: "starsDouble",
   };
 }
-
-const DAILY_NAMES: Record<Difficulty, string[]> = {
-  e: ["Ochtendrondje", "Zonnig pad", "Sprintje", "Wandeling", "Opwarmertje"],
-  m: ["Trappenhuis", "Kronkelpad", "Ritme", "Dansje", "Patroonjacht"],
-  h: ["Breinbreker", "Denknoot", "Superbord", "Kopzorg", "Meesterbrein"],
-};
 
 const GENERATORS: [Difficulty, (random: Random) => Generated | undefined][] = [
   ["e", generateEasy],
@@ -376,14 +373,13 @@ export const dailyFor = (day: string): Mission[] =>
   GENERATORS.map(([difficulty, generate]) => {
     const random = mulberry32(hashString("bliep-" + day + "-" + difficulty));
     const generated = generate(random) as Generated;
-    const names = DAILY_NAMES[difficulty];
     return {
       id: `daily-${day}-${difficulty}`,
       daily: difficulty,
       planet: "dag",
-      name: names[Math.floor(random() * names.length)],
+      dailyName: Math.floor(random() * DAILY_NAME_COUNT),
       par: countSpec(generated.spec),
-      hint: `Uitdaging van vandaag (${translate("nl", `difficulty.${difficulty}`).toLowerCase()}): ${generated.hint}`,
+      dailyHint: generated.hint,
       solution: generated.spec,
       boards: generated.boards,
       ...generated.flags,

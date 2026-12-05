@@ -3,7 +3,8 @@ import type { SpaceHandle } from "../../canvas/space.js";
 import type { Pilot } from "../../../core/types.ts";
 import { ROBOTS, addPilot, removePilot, setActivePilot, updatePilot } from "../../../core/pilots.ts";
 import { beep } from "../../../core/sound.ts";
-import { FIRST_DAILY, PLANET_NAMES } from "../../../universes/coding/levels/index.ts";
+import { FIRST_DAILY } from "../../../universes/coding/levels/index.ts";
+import { PLANETS } from "../../../universes/coding/levels/text/index.ts";
 import { readLastMission, readProgress } from "../../../universes/coding/progress.ts";
 import { Robot } from "../../components/Robot.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
@@ -168,7 +169,7 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
                 <Rich k="title.heading" />
               </h1>
             </div>
-            <p className="t-sub">{t("title.subtitle", { count: Object.keys(PLANET_NAMES).length })}</p>
+            <p className="t-sub">{t("title.subtitle", { count: PLANETS.length })}</p>
             <div className="t-body" onKeyDown={onKeyDown}>
               {shown.kind === "pick" && (
                 <PilotPicker

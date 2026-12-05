@@ -1,5 +1,6 @@
 import type { Progress } from "./types.ts";
-import { FIRST_DAILY, MISSIONS, PLANET_NAMES } from "./levels/index.ts";
+import { FIRST_DAILY, MISSIONS } from "./levels/index.ts";
+import { PLANETS, planetName } from "./levels/text/index.ts";
 import { createSignal, onStorageChange, readItem, writeItem } from "../../core/store.ts";
 import { TODAY, dateKey } from "./levels/daily.ts";
 import { storageKey } from "../../core/pilots.ts";
@@ -81,15 +82,13 @@ export function currentMission(progress: Progress, last: number | null, allOpen:
 }
 
 export const planets = (): PlanetMissions[] =>
-  Object.entries(PLANET_NAMES)
-    .map(([planet, name]) => ({
-      planet: +planet,
-      name,
-      missions: MISSIONS.slice(0, FIRST_DAILY)
-        .map((mission, index) => (mission.planet === +planet ? index : -1))
-        .filter(index => index >= 0),
-    }))
-    .filter(entry => entry.missions.length > 0);
+  PLANETS.map(planet => ({
+    planet,
+    name: planetName(planet),
+    missions: MISSIONS.slice(0, FIRST_DAILY)
+      .map((mission, index) => (mission.planet === planet ? index : -1))
+      .filter(index => index >= 0),
+  })).filter(entry => entry.missions.length > 0);
 
 export const totalStars = (progress: Progress) =>
   MISSIONS.slice(0, FIRST_DAILY).reduce((total, mission) => total + (progress[mission.id] || 0), 0);
