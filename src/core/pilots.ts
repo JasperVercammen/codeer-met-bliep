@@ -105,19 +105,19 @@ export function setActivePilot(pilotId: string) {
   return save();
 }
 
-export function addPilot(name: string, robot: number): Pilot | null {
+export function addPilot(name: string, robot: number, activate = true): Pilot | null {
   refresh();
   const used = new Set(pilots.list.map(pilot => pilot.id));
   let id = FIRST_PILOT;
   let attempt = pilots.list.length;
   while (used.has(id)) id = "p" + Date.now().toString(36) + attempt++;
   const pilot = { id, name, robot };
-  const previous = pilots.active;
+  const before = pilots;
   pilots.list.push(pilot);
-  pilots.active = id;
+  if (activate) pilots.active = id;
   if (save()) return pilot;
-  pilots.list.pop();
-  pilots.active = previous;
+  pilots = { active: before.active, list: before.list.filter(other => other.id !== id) };
+  signal.emit();
   return null;
 }
 
