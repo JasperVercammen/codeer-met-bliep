@@ -22,10 +22,10 @@ import {
   BinIcon,
   BliepHead,
   HintIcon,
+  PenIcon,
   PlayIcon,
   ResetIcon,
   SpeedIcon,
-  PenIcon,
   StopIcon,
   UndoIcon,
 } from "./icons.tsx";
