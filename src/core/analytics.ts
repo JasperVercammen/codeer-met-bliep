@@ -1,7 +1,5 @@
 import type { Mission } from "../universes/coding/types.ts";
 
-const DAILY_TITLES = { e: "Makkelijk", m: "Gemiddeld", h: "Moeilijk" } as const;
-
 const CHOICE_KEY = "bliep-tellen";
 const YES = "ja";
 const NO = "nee";
@@ -63,7 +61,7 @@ export function recordEvent(path: string, title?: string) {
 
 export const recordMissionEvent = (mission: Mission, index: number, what: string) =>
   mission.daily
-    ? recordEvent(`dag-${mission.daily}/${what}`, `Dag ${DAILY_TITLES[mission.daily]}`)
-    : recordEvent(`missie-${index + 1}/${what}`, `${index + 1}. ${mission.name}`);
+    ? recordEvent(`dag-${mission.daily}/${what}`, `dag-${mission.daily}`)
+    : recordEvent(`missie-${index + 1}/${what}`, `${index + 1}. ${mission.id}`);
 
 if (choice === YES) loadScript();

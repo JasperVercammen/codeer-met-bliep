@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { rankOf, rankPercent } from "../../core/ranks.ts";
 import { beep } from "../../core/sound.ts";
 import { newBlocks } from "../../universes/coding/features.ts";
-import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import { missionName, missionWalkthrough } from "../../universes/coding/levels/text/index.ts";
 import type { Translate } from "../../core/i18n/index.ts";
 import { Rich } from "../components/Rich.tsx";
 import { FIRST_DAILY, MISSIONS } from "../../universes/coding/levels/index.ts";
@@ -119,7 +119,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
           <p className="kicker">
             {mission.daily
               ? t("finish.dailyKicker", { difficulty: t(`difficulty.${mission.daily}`) })
-              : t("finish.missionKicker", { number: info.index + 1, name: mission.name })}
+              : t("finish.missionKicker", { number: info.index + 1, name: missionName(mission) })}
           </p>
           <h1>{title}</h1>
           <div className="w-stars">
@@ -142,8 +142,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
           </p>
           {!mission.start && info.blocks > mission.par && (
             <p className="w-better">
-              <b>{t("finish.shorterHow")}</b>{" "}
-              {mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)}
+              <b>{t("finish.shorterHow")}</b> {missionWalkthrough(mission)}
             </p>
           )}
           <div className="w-rank">

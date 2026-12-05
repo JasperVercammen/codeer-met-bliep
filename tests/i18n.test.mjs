@@ -51,3 +51,20 @@ test("the browser language picks the language, with English for anything else", 
     Object.defineProperty(navigator, "languages", original);
   }
 });
+
+test("every mission, planet and daily text exists in every language", async () => {
+  const { MISSIONS, FIRST_DAILY } = await import("../src/universes/coding/levels/index.ts");
+  const { nl } = await import("../src/universes/coding/levels/text/nl.ts");
+  const { en } = await import("../src/universes/coding/levels/text/en.ts");
+  const shape = texts => JSON.stringify(texts, (key, value) => (typeof value === "string" ? "" : value));
+  assert.equal(shape(en), shape(nl));
+  for (const texts of [nl, en]) {
+    assert.deepEqual(
+      Object.keys(texts.missions).sort(),
+      MISSIONS.slice(0, FIRST_DAILY)
+        .map(m => m.id)
+        .sort(),
+    );
+    JSON.stringify(texts, (key, value) => (assert.ok(value !== ""), value));
+  }
+});

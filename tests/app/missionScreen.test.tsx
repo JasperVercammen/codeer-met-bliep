@@ -4,14 +4,15 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MissionScreen } from "../../src/app/coding/MissionScreen.tsx";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
+import { missionHint, missionName } from "../../src/universes/coding/levels/text/index.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;
 afterEach(cleanup);
 
 test("tapping blocks builds the program", async () => {
   render(<MissionScreen index={3} backLabel="← Sterrenkaart" onBack={vi.fn()} onWin={vi.fn()} />);
-  expect(screen.getByText(MISSIONS[3].name)).toBeTruthy();
-  expect(screen.getByText(MISSIONS[3].hint)).toBeTruthy();
+  expect(screen.getByText(missionName(MISSIONS[3]))).toBeTruthy();
+  expect(screen.getByText(missionHint(MISSIONS[3]))).toBeTruthy();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /rechts/ }));
   await user.click(screen.getByRole("button", { name: /omlaag/ }));

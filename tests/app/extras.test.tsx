@@ -111,13 +111,14 @@ test("?dag= picks that day's daily missions", async () => {
   history.replaceState(null, "", "/?dag=2026-02-03");
   const { TODAY, dailyFor } = await import("../../src/universes/coding/levels/daily.ts");
   const { DAILY_MISSIONS } = await import("../../src/universes/coding/levels/index.ts");
+  const { missionName } = await import("../../src/universes/coding/levels/text/index.ts");
   expect(TODAY).toBe("2026-02-03");
-  expect(DAILY_MISSIONS.map(mission => mission.name)).toEqual(
-    dailyFor("2026-02-03").map(mission => mission.name),
+  expect(DAILY_MISSIONS.map(mission => missionName(mission))).toEqual(
+    dailyFor("2026-02-03").map(mission => missionName(mission)),
   );
   localStorage.setItem("bliep-tellen", "nee");
   const { container } = await missionControl();
   expect([...container.querySelectorAll(".m-daily .m-row b")].map(row => row.textContent)).toEqual(
-    DAILY_MISSIONS.map(mission => mission.name),
+    DAILY_MISSIONS.map(mission => missionName(mission)),
   );
 });

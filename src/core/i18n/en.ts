@@ -379,4 +379,5 @@ export const en: Dictionary = {
     other: "Bliep has {count} stars. So {count} times!",
   },
   "ask.counter": "The counter is {count}. So {count} times!",
+  "daily.hint": "Today’s mission ({difficulty}): {hint}",
 };

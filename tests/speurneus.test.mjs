@@ -1,13 +1,14 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { starsFor } from "../src/universes/coding/engine.ts";
-import { MISSIONS, PLANET_NAMES } from "../src/universes/coding/levels/index.ts";
+import { MISSIONS } from "../src/universes/coding/levels/index.ts";
+import { PLANETS } from "../src/universes/coding/levels/text/index.ts";
 import { changesFor, fixPar, fromSpec } from "../src/universes/coding/program.ts";
 
 const at = id => MISSIONS.findIndex(L => L.id === id);
 const repairs = MISSIONS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);
 
-test("every planet has a Speurneus mission", () => assert.equal(repairs.length, Object.keys(PLANET_NAMES).length));
+test("every planet has a Speurneus mission", () => assert.equal(repairs.length, PLANETS.length));
 
 for (const { L } of repairs) {
   test(`${L.id} is fixed with a few changes`, () => {

@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import type { SpaceHandle } from "../../canvas/space.js";
 import { rankOf, rankPercent } from "../../../core/ranks.ts";
 import { beep } from "../../../core/sound.ts";
-import { FIRST_DAILY, PLANET_NAMES } from "../../../universes/coding/levels/index.ts";
+import { FIRST_DAILY } from "../../../universes/coding/levels/index.ts";
+import { planetName } from "../../../universes/coding/levels/text/index.ts";
 import type { Progress } from "../../../universes/coding/types.ts";
 import { isUnlocked, planets, readLastMission, totalStars } from "../../../universes/coding/progress.ts";
 import { planetStyle } from "../../components/Icons.tsx";
@@ -188,7 +189,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
             <span className="kicker">
               {planet !== null ? t("starMap.planetOf", { planet, total: allPlanets.length }) : ""}
             </span>
-            <b>{planet !== null ? PLANET_NAMES[planet as keyof typeof PLANET_NAMES] : ""}</b>
+            <b>{planet !== null ? planetName(planet) : ""}</b>
           </div>
           <div className="k-rank">
             <div className="nm">

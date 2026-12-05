@@ -18,9 +18,9 @@ import {
   totalBlocks,
 } from "../../universes/coding/editing.ts";
 import { sensesOf } from "../../universes/coding/features.ts";
-import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
 import { DRAWING_EXAMPLES } from "../../universes/coding/examples.ts";
-import { MISSIONS, NUDGES } from "../../universes/coding/levels/index.ts";
+import { MISSIONS } from "../../universes/coding/levels/index.ts";
+import { missionHint, missionWalkthrough, planetNudge } from "../../universes/coding/levels/text/index.ts";
 import { changesFor, fixPar, fixScore, fromSpec, nextId, usesMagic } from "../../universes/coding/program.ts";
 import { recordMissionEvent } from "../../core/analytics.ts";
 import { createSignal } from "../../core/store.ts";
@@ -103,7 +103,7 @@ export class MissionSession {
         ? mission.generateBoards()
         : mission.boards || [mission.board as Board]
       : [];
-    this.message = mission ? mission.hint : t("session.drawWelcome");
+    this.message = mission ? missionHint(mission) : t("session.drawWelcome");
     this.resetBoard();
   }
 
@@ -304,7 +304,7 @@ export class MissionSession {
     this.workspace.magic.length = 0;
     this.target = null;
     this.edited();
-    this.say(mission ? mission.hint : t("session.emptyDrawing"));
+    this.say(mission ? missionHint(mission) : t("session.emptyDrawing"));
   }
 
   replace(program: Program, magic: Program) {
@@ -327,14 +327,8 @@ export class MissionSession {
       const par = fixPar(mission);
       this.say(t("session.fixHint", { count: par }), "hint");
     } else if (this.hintStep === 0)
-      this.say(t("session.hint", { count: mission.par, nudge: NUDGES[mission.planet] }), "hint");
-    else
-      this.say(
-        t("session.solution") +
-          " " +
-          (mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)),
-        "hint",
-      );
+      this.say(t("session.hint", { count: mission.par, nudge: planetNudge(mission.planet) }), "hint");
+    else this.say(t("session.solution") + " " + missionWalkthrough(mission), "hint");
     this.hintStep = Math.min(2, this.hintStep + 1);
   }
 
@@ -444,7 +438,7 @@ export class MissionSession {
                 t("session.yourTurn")
               : message + " " + t("session.notFixedYet");
           else if (++this.failedRuns === 2)
-            message += " " + t("session.tip", { nudge: NUDGES[mission.planet] });
+            message += " " + t("session.tip", { nudge: planetNudge(mission.planet) });
         }
         this.say(message, "bad");
         return;

@@ -4,7 +4,8 @@ import { countSpec } from "../src/universes/coding/defs.ts";
 import { outcomeText } from "../src/app/coding/messages.ts";
 import { simulate } from "../src/universes/coding/engine.ts";
 import { dailyFor } from "../src/universes/coding/levels/daily.ts";
-import { FIRST_DAILY, MISSIONS, PLANET_NAMES } from "../src/universes/coding/levels/index.ts";
+import { FIRST_DAILY, MISSIONS } from "../src/universes/coding/levels/index.ts";
+import { PLANETS, missionName } from "../src/universes/coding/levels/text/index.ts";
 
 const all = MISSIONS.map((L, i) => ({ L, i }));
 const levels = all.filter(({ L }) => !L.daily);
@@ -13,7 +14,7 @@ const setsOf = L => (L.generateBoards ? Array.from({ length: 50 }, () => L.gener
 const boardsOf = L => setsOf(L).flat();
 
 for (const { L, i } of all) {
-  test(`${L.id} ${L.name}`, () => {
+  test(`${L.id} ${missionName(L)}`, () => {
     assert.ok(L.solution, "level has a solution");
     const boards = boardsOf(L);
     const res = simulate(i, L.solution, L.magicSolution || [], boards);
@@ -25,7 +26,7 @@ for (const { L, i } of all) {
 }
 
 test("planets have 10 missions each", () => {
-  const per = Object.keys(PLANET_NAMES).map(w => levels.filter(({ L }) => L.planet === +w).length);
+  const per = PLANETS.map(w => levels.filter(({ L }) => L.planet === w).length);
   assert.deepEqual(per, Array(per.length).fill(10));
   assert.equal(per.length, 10);
 });
@@ -50,8 +51,8 @@ test("every mission needs its own solution", () => {
   const seen = new Map();
   for (const { L } of levels) {
     const key = JSON.stringify([L.solution, L.magicSolution || []]);
-    assert.ok(!seen.has(key), `${L.name} has the same solution as ${seen.get(key)}`);
-    seen.set(key, L.name);
+    assert.ok(!seen.has(key), `${missionName(L)} has the same solution as ${seen.get(key)}`);
+    seen.set(key, missionName(L));
   }
 });
 
@@ -63,7 +64,7 @@ test("an earlier mission's solution never earns three stars on a later one", () 
     for (const boards of setsOf(L))
       for (const P of earlier) {
         const res = simulate(i, P.solution, P.magicSolution || [], boards);
-        assert.ok(res.some(r => r !== "win"), `${P.name}'s solution also solves ${L.name}\n${boards.map(b => b.join("\n")).join("\n\n")}`);
+        assert.ok(res.some(r => r !== "win"), `${missionName(P)}'s solution also solves ${missionName(L)}\n${boards.map(b => b.join("\n")).join("\n\n")}`);
       }
   }
 });

@@ -14,5 +14,5 @@ Missions are plain objects, one file per planet in `src/universes/coding/levels/
 ## Consequences
 
 - Missions can be changed with confidence; a broken one makes `npm test` fail.
-- Level texts (names, hints, walkthroughs) sit inside the same objects as the puzzle data, which makes translation harder (see [0006](0006-internationalisation-with-own-dictionaries.md)).
+- Level texts (names, hints, walkthroughs) live apart from the puzzle data, per language and keyed by mission id (see [0006](0006-internationalisation-with-own-dictionaries.md)).
 - The engine must stay usable without a browser (`runHeadless`, `simulate`), which also makes it easy to keep during a UI rewrite.

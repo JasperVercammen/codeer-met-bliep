@@ -12,6 +12,7 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   localStorage.setItem("bliep-piloten", JSON.stringify({ active: "pb", list: [{ id: "p0", name: "Lotte", robot: 0 }, { id: "pb", name: "Mats", robot: 1 }] }));
   vi.resetModules();
   const { MISSIONS, DAILY_MISSIONS, FIRST_DAILY } = await import("../../src/universes/coding/levels/index.ts");
+  const { missionName } = await import("../../src/universes/coding/levels/text/index.ts");
   const progress = Object.fromEntries(MISSIONS.slice(0, 12).map(m => [m.id, 3]));
   progress[DAILY_MISSIONS[0].id] = 2;
   localStorage.setItem("bliep-v1~pb", JSON.stringify(progress));
@@ -25,7 +26,7 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   expect(screen.getByText("Navigator")).toBeTruthy();
   expect(screen.getByText("★ 36")).toBeTruthy();
   expect(screen.getByText("Herhalen")).toBeTruthy();
-  expect(screen.getByText(`13. ${MISSIONS[12].name}`)).toBeTruthy();
+  expect(screen.getByText(`13. ${missionName(MISSIONS[12])}`)).toBeTruthy();
   expect(screen.getByText("2 van 10 missies op deze planeet")).toBeTruthy();
   expect(screen.getByText("1 dag op rij")).toBeTruthy();
   expect(within(screen.getByRole("banner")).getByRole("button", { name: "Geluid uit" })).toBeTruthy();
