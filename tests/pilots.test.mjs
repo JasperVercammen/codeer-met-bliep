@@ -11,7 +11,7 @@ test("a fresh device has no pilots", () => {
   assert.equal(activePilot(), null);
 });
 
-test("an existing player becomes the first pilot and keeps their progress", () => {
+test("a stored name and progress become the first pilot", () => {
   localStorage.setItem("bliep-naam", "Lotte");
   localStorage.setItem("bliep-v1", '{"0":3}');
   loadPilots();
@@ -82,7 +82,7 @@ test("a broken pilot list is rebuilt from the stored progress", () => {
   assert.deepEqual(allPilots().map(p => p.id), ["p0", b.id]);
 });
 
-test("only seen lessons still count as an existing player", () => {
+test("only seen lessons are enough to create the first pilot", () => {
   localStorage.setItem("bliep-uitleg", '["loop"]');
   loadPilots();
   assert.equal(allPilots().length, 1);

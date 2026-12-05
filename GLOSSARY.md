@@ -128,8 +128,21 @@ _Dutch_: —
 _Avoid_: howto
 
 **Nudge**:
-A planet-wide thinking tip shown after a failed run.
+A planet-wide thinking tip, shown as part of the hint.
 _Dutch_: —
+
+**Feature**:
+Something a mission uses that a lesson can explain: a block, a sensor, a repeat source or "and/or". Coded as a string like `b:loop` or `s:nfree`.
+_Dutch_: —
+
+**Lesson frame**:
+One step of a lesson animation: which blocks are running, where the robots are, and the question Bliep asks.
+_Dutch_: —
+
+**Correct choice**:
+The index of the right block among a lesson's practice choices.
+_Dutch_: —
+_Avoid_: answer
 
 ### Programs and blocks
 
