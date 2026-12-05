@@ -12,6 +12,7 @@ import { StarMap } from "./screens/starMap/StarMap.tsx";
 import { TitleScreen } from "./screens/title/TitleScreen.tsx";
 import { useTypedSecret } from "./extras/secret.ts";
 import { useSettings, useT } from "./hooks.ts";
+import { showLanguage } from "./language.ts";
 
 export type Screen =
   | { name: "title"; launching: boolean }
@@ -31,8 +32,7 @@ export function App() {
   const { language } = useSettings();
   const t = useT();
   useEffect(() => {
-    document.documentElement.lang = language;
-    document.title = t("app.title");
+    showLanguage(language);
   }, [language]);
 
   const playMission = (index: number) => {

@@ -1,7 +1,7 @@
 {
   "name": "Codeer met Bliep",
   "short_name": "Bliep",
-  "description": "Leer programmeren met robot Bliep. Gratis, in het Nederlands, zonder account.",
+  "description": "Leer programmeren met robot Bliep. Gratis, zonder account.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
