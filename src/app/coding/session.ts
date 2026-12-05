@@ -26,6 +26,7 @@ import { recordMissionEvent } from "../../core/analytics.ts";
 import { createSignal } from "../../core/store.ts";
 import { beep } from "../../core/sound.ts";
 import { failMessage } from "./messages.ts";
+import { t } from "../../core/i18n/index.ts";
 import { failSound, stepSounds } from "./sounds.ts";
 
 export type Mood = "good" | "bad" | "hint" | "";
@@ -102,9 +103,7 @@ export class MissionSession {
         ? mission.generateBoards()
         : mission.boards || [mission.board as Board]
       : [];
-    this.message = mission
-      ? mission.hint
-      : "Hier mag je alles! Laat Bliep een tekening maken. Weet je niet hoe? Druk op Voorbeeld.";
+    this.message = mission ? mission.hint : t("session.drawWelcome");
     this.resetBoard();
   }
 
@@ -183,13 +182,13 @@ export class MissionSession {
   private lookFirst() {
     if (!this.probe || this.mode !== "level") return false;
     this.nudges++;
-    this.say("Eerst speuren! Druk op Start en kijk waar Bliep misloopt. Daarna mag je repareren.", "bad");
+    this.say(t("session.lookFirst"), "bad");
     beep(260, 0.08, "triangle", 0.04);
     return true;
   }
 
   private noSelfMagic() {
-    this.say("Een toverblok kan zichzelf niet gebruiken. Zet het in ‘Mijn programma’.", "bad");
+    this.say(t("session.noSelfMagic"), "bad");
     beep(180, 0.15, "sawtooth");
   }
 
@@ -298,16 +297,14 @@ export class MissionSession {
       this.workspace.magic.splice(0, Infinity, ...fromSpec(mission.startMagic || []));
       this.target = null;
       this.edited();
-      this.say(
-        "Het kapotte programma staat er weer. Je hoeft niets opnieuw te bouwen: zoek het foutje en verander alleen dat.",
-      );
+      this.say(t("session.brokenBack"));
       return;
     }
     this.workspace.program.length = 0;
     this.workspace.magic.length = 0;
     this.target = null;
     this.edited();
-    this.say(mission ? mission.hint : "Leeg tekenblad. Wat ga je maken?");
+    this.say(mission ? mission.hint : t("session.emptyDrawing"));
   }
 
   replace(program: Program, magic: Program) {
@@ -321,28 +318,21 @@ export class MissionSession {
   hint() {
     const mission = this.mission;
     if (!mission) {
-      this.say(
-        "Probeer eens een toverblok dat een vierkantje tekent, en gebruik het een paar keer. Of druk op Voorbeeld.",
-        "hint",
-      );
+      this.say(t("session.drawHint"), "hint");
       return;
     }
     const index = this.index as number;
     if (this.hintStep < 2) recordMissionEvent(mission, index, this.hintStep === 0 ? "hint" : "oplossing");
     if (this.hintStep === 0 && mission.start) {
       const par = fixPar(mission);
-      this.say(
-        `Je hoeft maar ${par} ${par === 1 ? "ding" : "dingen"} te veranderen. Doe alsof jij Bliep bent en volg het programma blok voor blok. Klik nog een keer op Hint als je de oplossing wilt zien.`,
-        "hint",
-      );
+      this.say(t("session.fixHint", { count: par }), "hint");
     } else if (this.hintStep === 0)
-      this.say(
-        `Met ${mission.par} blokken krijg je 3 sterren. ${NUDGES[mission.planet]} Klik nog een keer op Hint als je de oplossing wilt zien.`,
-        "hint",
-      );
+      this.say(t("session.hint", { count: mission.par, nudge: NUDGES[mission.planet] }), "hint");
     else
       this.say(
-        "Oplossing: " + (mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)),
+        t("session.solution") +
+          " " +
+          (mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)),
         "hint",
       );
     this.hintStep = Math.min(2, this.hintStep + 1);
@@ -402,11 +392,11 @@ export class MissionSession {
       this.runId++;
       this.running = false;
       this.current = [];
-      this.say("Gestopt. Pas je programma aan en probeer opnieuw.");
+      this.say(t("session.stopped"));
       return;
     }
     if (!this.workspace.program.length) {
-      this.say("Je programma is nog leeg. Klik of sleep eerst een paar blokken!", "bad");
+      this.say(t("session.emptyProgram"), "bad");
       return;
     }
     const mission = this.mission;
@@ -426,7 +416,11 @@ export class MissionSession {
       if (this.mode === "level") this.boardIndex = b;
       this.resetBoard();
       this.say(
-        this.mode === "draw" ? "Bliep tekent…" : count > 1 ? `Bord ${b + 1} van ${count}…` : "Bliep rijdt…",
+        this.mode === "draw"
+          ? t("session.drawing")
+          : count > 1
+            ? t("session.boardOf", { board: b + 1, total: count })
+            : t("session.driving"),
       );
       await sleep(280);
       if (id !== this.runId) return;
@@ -435,18 +429,22 @@ export class MissionSession {
       if (outcome !== "win") {
         this.running = false;
         this.current = [];
-        let message = (count > 1 ? `Bord ${b + 1}: ` : "") + failMessage(outcome);
+        let message =
+          (count > 1 ? t("session.boardPrefix", { board: b + 1 }) + " " : "") + failMessage(outcome);
         if (mission) {
           this.status[b] = "fail";
           this.crashId = this.lastBump;
-          if (this.crashId !== null) message += " Het blok met de rode rand was aan de beurt.";
+          if (this.crashId !== null) message += " " + t("session.redBorder");
           if (mission.start)
             message = first
-              ? (this.crashId !== null ? "Gevonden! " : "Zie je wat er misgaat? ") +
+              ? t(this.crashId !== null ? "session.found" : "session.seeIt") +
+                " " +
                 message +
-                " Nu jij: verander alleen wat fout is."
-              : message + " Nog niet helemaal gerepareerd.";
-          else if (++this.failedRuns === 2) message += " Tip: " + NUDGES[mission.planet];
+                " " +
+                t("session.yourTurn")
+              : message + " " + t("session.notFixedYet");
+          else if (++this.failedRuns === 2)
+            message += " " + t("session.tip", { nudge: NUDGES[mission.planet] });
         }
         this.say(message, "bad");
         return;
@@ -455,7 +453,7 @@ export class MissionSession {
       if (b < count - 1) {
         beep(784, 0.08, "triangle");
         beep(988, 0.1, "triangle", 0.04, 0.08);
-        this.say(`Bord ${b + 1} gelukt! Op naar het volgende.`, "good");
+        this.say(t("session.boardDone", { board: b + 1 }), "good");
         await sleep(900);
         if (id !== this.runId) return;
       }
@@ -463,7 +461,7 @@ export class MissionSession {
     this.running = false;
     this.current = [];
     if (!mission) {
-      this.say("Klaar! Mooi gemaakt. Verander iets en kijk wat er gebeurt.", "good");
+      this.say(t("session.drawDone"), "good");
       beep(660, 0.08, "triangle");
       beep(880, 0.12, "triangle", 0.04, 0.09);
       return;
@@ -482,11 +480,7 @@ export class MissionSession {
       : scoreFor(mission, blocks, loose);
     world.jump = 1;
     this.say(
-      this.boards.length > 1
-        ? "Joepie! Je programma werkt op alle borden!"
-        : world.bots
-          ? "Joepie! Allebei de Blieps hebben weer stroom!"
-          : "Joepie! Bliep heeft weer stroom!",
+      t(this.boards.length > 1 ? "session.winBoards" : world.bots ? "session.winTwins" : "session.win"),
       "good",
     );
     setTimeout(() => {

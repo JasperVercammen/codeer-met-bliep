@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { rankOf, rankPercent } from "../../core/ranks.ts";
 import { beep } from "../../core/sound.ts";
 import { newBlocks } from "../../universes/coding/features.ts";
-import { DIFFICULTY_NAMES, walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import type { Translate } from "../../core/i18n/index.ts";
+import { Rich } from "../components/Rich.tsx";
 import { FIRST_DAILY, MISSIONS } from "../../universes/coding/levels/index.ts";
 import type { Progress } from "../../universes/coding/types.ts";
 import { totalStars } from "../../universes/coding/progress.ts";
@@ -14,23 +16,22 @@ import type { WinInfo } from "./session.ts";
 
 const CONFETTI = ["#ffc93c", "#ff7a1a", "#2bb673", "#3d7bff", "#ff6fb5", "#9b7bff"];
 
-const changesText = (count: number) => `${count} ${count === 1 ? "verandering" : "veranderingen"}`;
-
-function winText(info: WinInfo) {
+function winText(t: Translate, info: WinInfo) {
   const { mission, score, blocks } = info;
-  const loose =
-    "Maar een herhaal-blok draait vaker dan nodig. Met een kleiner getal krijg je een ster extra.";
   if (mission.start) {
     const changes = info.changes as number;
     const par = info.fixPar as number;
-    if (info.loose) return `Gerepareerd! ${loose}`;
-    if (changes <= par) return `Gerepareerd met maar ${changesText(changes)}. Echt speurneuswerk!`;
-    return `Gerepareerd met ${changesText(changes)}. Het foutje kon ook met ${changesText(par)}: verander alleen wat kapot is.`;
+    if (info.loose) return t("finish.fixedLoose");
+    if (changes <= par) return t("finish.fixedBest", { changes: t("finish.changes", { count: changes }) });
+    return t("finish.fixedMore", {
+      changes: t("finish.changes", { count: changes }),
+      par: t("finish.changes", { count: par }),
+    });
   }
-  if (info.loose) return `Gelukt! ${loose}`;
-  if (blocks < mission.par) return `Met maar ${blocks} blokken. Nog korter dan de oplossing van Bliep!`;
-  if (score === 3) return `Met ${blocks} blokken. Korter kan het niet.`;
-  return `Gelukt met ${blocks} blokken. Het kan ook met ${mission.par}.`;
+  if (info.loose) return t("finish.doneLoose");
+  if (blocks < mission.par) return t("finish.shorterThanBliep", { count: blocks });
+  if (score === 3) return t("finish.shortest", { count: blocks });
+  return t("finish.couldBeShorter", { count: blocks, par: mission.par });
 }
 
 interface Props {
@@ -100,13 +101,15 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  const title = mission.start
-    ? score === 3
-      ? "Zaak opgelost!"
-      : "Gerepareerd!"
-    : score === 3
-      ? "Perfecte landing!"
-      : "Missie geslaagd!";
+  const title = t(
+    mission.start
+      ? score === 3
+        ? "finish.caseSolved"
+        : "finish.fixed"
+      : score === 3
+        ? "finish.perfectLanding"
+        : "finish.missionDone",
+  );
 
   return (
     <div id="scr">
@@ -115,8 +118,8 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
         <div className="w-card panel hazard">
           <p className="kicker">
             {mission.daily
-              ? `Missie van vandaag · ${DIFFICULTY_NAMES[mission.daily]}`
-              : `Missie ${info.index + 1} · ${mission.name}`}
+              ? t("finish.dailyKicker", { difficulty: t(`difficulty.${mission.daily}`) })
+              : t("finish.missionKicker", { number: info.index + 1, name: mission.name })}
           </p>
           <h1>{title}</h1>
           <div className="w-stars">
@@ -134,12 +137,12 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
             ))}
           </div>
           <p className="w-text">
-            {pilotName ? `Goed gedaan, ${pilotName}! ` : ""}
-            {winText(info)}
+            {pilotName ? t("finish.wellDone", { name: pilotName }) + " " : ""}
+            {winText(t, info)}
           </p>
           {!mission.start && info.blocks > mission.par && (
             <p className="w-better">
-              <b>Zo kan het korter:</b>{" "}
+              <b>{t("finish.shorterHow")}</b>{" "}
               {mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)}
             </p>
           )}
@@ -160,12 +163,12 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
               <i style={{ width: `${bar.width}%`, transition: bar.animate ? undefined : "none" }} />
             </div>
             <p className={"w-newrank" + (newRank ? " show" : "")}>
-              Nieuwe rang: <b>{t(rankAfter.key)}</b>
+              <Rich k="finish.newRank" params={{ rank: t(rankAfter.key) }} />
             </p>
           </div>
           {fresh.length > 0 && (
             <div ref={unlockBox} className={"w-unlock" + (unlocked ? " show" : "")} role="status">
-              <h2>{fresh.length > 1 ? "Nieuwe blokken!" : "Nieuw blok!"}</h2>
+              <h2>{t("finish.newBlocks", { count: fresh.length })}</h2>
               <div className="cards">
                 {fresh.map((card, k) => (
                   <Html
@@ -174,24 +177,26 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
                   />
                 ))}
               </div>
-              <p>Ontgrendeld! Probeer {fresh.length > 1 ? "ze" : "het"} uit in de volgende missie.</p>
+              <p>{t("finish.unlocked", { count: fresh.length })}</p>
               {unlocked && confetti.map((style, k) => <i key={k} style={style} />)}
             </div>
           )}
           <div className="w-btns">
             <button className="sbtn" onClick={onAgain}>
-              Opnieuw
+              {t("finish.again")}
             </button>
             <button
               ref={nextButton}
               className={"sbtn go" + (unlocked ? " pulse" : "")}
               onClick={() => onNext(next)}
             >
-              {mission.daily || next === null
-                ? "Naar menu"
-                : fresh.length
-                  ? "Probeer het uit!"
-                  : "Volgende missie"}
+              {t(
+                mission.daily || next === null
+                  ? "finish.toMenu"
+                  : fresh.length
+                    ? "finish.tryIt"
+                    : "finish.nextMission",
+              )}
             </button>
           </div>
         </div>

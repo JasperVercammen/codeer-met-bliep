@@ -11,7 +11,7 @@ import { MissionControl } from "./screens/missionControl/MissionControl.tsx";
 import { StarMap } from "./screens/starMap/StarMap.tsx";
 import { TitleScreen } from "./screens/title/TitleScreen.tsx";
 import { useTypedSecret } from "./extras/secret.ts";
-import { useSettings } from "./hooks.ts";
+import { useSettings, useT } from "./hooks.ts";
 
 export type Screen =
   | { name: "title"; launching: boolean }
@@ -29,6 +29,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "title", launching: false });
   useTypedSecret();
   const { language } = useSettings();
+  const t = useT();
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -88,7 +89,9 @@ export function App() {
         <MissionScreen
           key={screen.visit}
           index={screen.index}
-          backLabel={screen.index === null || MISSIONS[screen.index].daily ? "← Menu" : "← Sterrenkaart"}
+          backLabel={t(
+            screen.index === null || MISSIONS[screen.index].daily ? "common.menu" : "mission.backToStarMap",
+          )}
           onBack={() => leaveMission(screen.index)}
           onWin={finishMission}
         />

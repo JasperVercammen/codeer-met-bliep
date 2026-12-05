@@ -1,5 +1,7 @@
 import type { Board, Difficulty, Dir, Mission, MissionFlags, Spec } from "../types.ts";
-import { DIRS, DIR_ORDER, LABEL, condText, countSpec } from "../defs.ts";
+import { DIRS, DIR_ORDER, countSpec } from "../defs.ts";
+import { t } from "../../../core/i18n/index.ts";
+import { blockLabel, condText } from "../text.ts";
 import {
   dropBoards,
   flipV,
@@ -67,7 +69,7 @@ const perpendicular = (dir: string) => (dir === "up" || dir === "down" ? ["left"
 function describe(spec: Spec): string {
   return spec
     .map(item => {
-      if (typeof item === "string") return LABEL[item];
+      if (typeof item === "string") return blockLabel(t, item);
       if ("setvar" in item) return `zet teller op ${item.setvar}`;
       if ("loop" in item) {
         const times = item.loop === "var" ? "teller" : item.loop === "stars" ? "★" : item.loop;
@@ -76,11 +78,11 @@ function describe(spec: Spec): string {
       if (item.until) return `herhaal tot de batterij (${describe(item.until)})`;
       if (item.if)
         return (
-          `als ${condText(item.if, item.sense, item.join, item.second)} (${describe(item.then!)})` +
+          `als ${condText(t, item.if, item.sense, item.join, item.second)} (${describe(item.then!)})` +
           (item.else && item.else.length ? `, anders (${describe(item.else)})` : "")
         );
       if (item.while)
-        return `zolang ${condText(item.while, item.sense, item.join, item.second)} (${describe(item.body!)})`;
+        return `zolang ${condText(t, item.while, item.sense, item.join, item.second)} (${describe(item.body!)})`;
       return "";
     })
     .join(", ");
@@ -357,8 +359,6 @@ const DAILY_NAMES: Record<Difficulty, string[]> = {
   h: ["Breinbreker", "Denknoot", "Superbord", "Kopzorg", "Meesterbrein"],
 };
 
-export const DIFFICULTY_NAMES: Record<Difficulty, string> = { e: "Makkelijk", m: "Gemiddeld", h: "Moeilijk" };
-
 const GENERATORS: [Difficulty, (random: Random) => Generated | undefined][] = [
   ["e", generateEasy],
   ["m", generateMedium],
@@ -376,7 +376,7 @@ export const dailyFor = (day: string): Mission[] =>
       planet: "dag",
       name: names[Math.floor(random() * names.length)],
       par: countSpec(generated.spec),
-      hint: `Uitdaging van vandaag (${DIFFICULTY_NAMES[difficulty].toLowerCase()}): ${generated.hint}`,
+      hint: `Uitdaging van vandaag (${t(`difficulty.${difficulty}`).toLowerCase()}): ${generated.hint}`,
       walkthrough: walkthroughOf(generated.spec),
       solution: generated.spec,
       boards: generated.boards,

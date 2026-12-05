@@ -1,6 +1,7 @@
 import type { Board, Mission, MissionFlags, Program, ProgramNode, Sense, Spec, SpecItem } from "./types.ts";
 import type { StepUpdate } from "./engine.ts";
-import { JOIN_LABEL, LABEL } from "./defs.ts";
+import { t } from "../../core/i18n/index.ts";
+import { blockLabel, joinText } from "./text.ts";
 import { botAt, conditionHolds, runHeadless, simulate, world } from "./engine.ts";
 import { featuresOf, newFeatures } from "./features.ts";
 import { stair } from "./levels/generators.ts";
@@ -392,9 +393,9 @@ function questionText(node: ProgramNode) {
     return `De teller is ${world.counter}. Dus ${world.counter} keer!`;
   }
   const sense = node.sense as Sense;
-  let question = QUESTION[sense](LABEL[node.dir as string]);
+  let question = QUESTION[sense](blockLabel(t, node.dir as string));
   if (node.join && node.second)
-    question += ` ${JOIN_LABEL[node.join]} ${QUESTION[node.second.sense](LABEL[node.second.dir])}`;
+    question += ` ${joinText(t, node.join)} ${QUESTION[node.second.sense](blockLabel(t, node.second.dir))}`;
   return (
     question.charAt(0).toUpperCase() + question.slice(1) + "? " + (conditionHolds(node) ? "Ja!" : "Nee!")
   );

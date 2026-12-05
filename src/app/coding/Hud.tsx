@@ -1,3 +1,4 @@
+import { useT } from "../hooks.ts";
 import { KEY_COLORS } from "../../universes/coding/defs.ts";
 import { world } from "../../universes/coding/engine.ts";
 import type { MissionSession } from "./session.ts";
@@ -24,6 +25,7 @@ const usesCounter = (session: MissionSession) => {
 };
 
 export function Hud({ session }: { session: MissionSession }) {
+  const t = useT();
   if (!world) return null;
   const mission = session.mission;
   const parts: React.ReactNode[] = [];
@@ -31,14 +33,14 @@ export function Hud({ session }: { session: MissionSession }) {
     const held = ["a", "c"].flatMap(color => Array(world.heldKeys[color as "a" | "c"]).fill(color));
     parts.push(
       <span key="keys">
-        Sleutels: {held.length ? held.map((color, k) => <Key key={k} color={color} />) : "geen"}
+        {t("hud.keys")} {held.length ? held.map((color, k) => <Key key={k} color={color} />) : t("hud.none")}
       </span>,
     );
   }
   if (mission && mission.loopSources && mission.loopSources.includes("stars"))
-    parts.push(<span key="stars">★ sterren: {world.collected.size}</span>);
+    parts.push(<span key="stars">{t("hud.stars", { count: world.collected.size })}</span>);
   if ((mission && mission.counter) || (!mission && usesCounter(session)))
-    parts.push(<span key="counter">Teller: {world.counter}</span>);
+    parts.push(<span key="counter">{t("hud.counter", { value: world.counter })}</span>);
   return (
     <div className="hud" hidden={!parts.length}>
       {parts}

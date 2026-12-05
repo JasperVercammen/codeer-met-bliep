@@ -7,27 +7,6 @@ export const DIRS: Record<string, [number, number]> = {
 };
 export const DIR_ORDER = ["up", "right", "down", "left"];
 export const REL_ORDER = ["fwd", "lhand", "rhand"];
-export const LABEL: Record<string, string> = {
-  up: "omhoog",
-  down: "omlaag",
-  left: "links",
-  right: "rechts",
-  loop: "herhaal",
-  color: "kleur",
-  func: "toverblok",
-  until: "herhaal tot batterij",
-  if: "als … vrij",
-  fwd: "vooruit",
-  turnL: "draai links",
-  turnR: "draai rechts",
-  lhand: "links van Bliep",
-  rhand: "rechts van Bliep",
-  whileB: "zolang … vrij",
-  setvar: "zet teller op",
-  incvar: "teller + 1",
-  decvar: "teller − 1",
-  wait: "wacht",
-};
 const txtIcon = s =>
   `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1.5" y="3.5" width="21" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="currentColor">${s}</text></svg>`;
 const arrow = r =>
@@ -55,34 +34,16 @@ ICON.setvar = txtIcon("=");
 ICON.incvar = txtIcon("+1");
 ICON.decvar = txtIcon("−1");
 ICON.wait = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 2.5h12v2h-1.5c0 3.2-1.8 5.4-3.6 7.5 1.8 2.1 3.6 4.3 3.6 7.5H18v2H6v-2h1.5c0-3.2 1.8-5.4 3.6-7.5C9.3 9.9 7.5 7.7 7.5 4.5H6z" fill="currentColor"/></svg>`;
-export const KEY_COLORS: Record<string, { name: string; key: string; door: string }> = {
-  a: { name: "gele", key: "#ffc93c", door: "#e8a317" },
-  c: { name: "blauwe", key: "#5b9dff", door: "#2f62d9" },
+export const KEY_COLORS: Record<string, { key: string; door: string }> = {
+  a: { key: "#ffc93c", door: "#e8a317" },
+  c: { key: "#5b9dff", door: "#2f62d9" },
 };
 export const keySVG = (k: string) =>
   `<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><circle cx="5" cy="7" r="4" fill="${KEY_COLORS[k].key}" stroke="#1d2b3a" stroke-width="1.6"/><path d="M9 5.6h11v2.8h-2v2.6h-2.4V8.4H9z" fill="${KEY_COLORS[k].key}" stroke="#1d2b3a" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 export const COLORS = ["#ff6b57", "#ffc93c", "#3d7bff", "#2bb673", "#e84fa0", "#8b5cf6"];
-export const COLOR_NAMES = ["rood", "geel", "blauw", "groen", "roze", "paars"];
 export const MAX_STEPS = 400;
 export const CONTAINERS = ["loop", "until", "if", "whileB"];
-export const SENSE: Record<string, string> = {
-  free: "vrij is",
-  nfree: "niet vrij is",
-  star: "een ster ligt",
-  nstar: "geen ster ligt",
-  zero: "de teller 0 is",
-  nzero: "de teller niet 0 is",
-};
 export const isVar = (sense: string) => sense === "zero" || sense === "nzero";
-export const JOIN_LABEL: Record<string, string> = { and: "en", or: "of" };
-export const clauseText = (dir: string, sense: string = "free") =>
-  isVar(sense) ? SENSE[sense] : `${LABEL[dir]} ${SENSE[sense]}`;
-export const condText = (
-  dir: string,
-  sense: string | undefined,
-  join: string | null | undefined,
-  second?: { dir: string; sense?: string } | null,
-) => clauseText(dir, sense) + (join ? ` ${JOIN_LABEL[join]} ${clauseText(second!.dir, second!.sense)}` : "");
 export function countSpec(spec: Spec): number {
   return spec.reduce(
     (total: number, item) =>

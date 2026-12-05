@@ -1,5 +1,7 @@
 import type { Program, ProgramNode, SenseDir, Sense } from "../../universes/coding/types.ts";
-import { COLOR_NAMES, COLORS, ICON, JOIN_LABEL, LABEL, SENSE, isVar } from "../../universes/coding/defs.ts";
+import { COLORS, ICON, isVar } from "../../universes/coding/defs.ts";
+import { blockLabel, colorName, joinText, senseText } from "../../universes/coding/text.ts";
+import { useT } from "../hooks.ts";
 import { Html } from "../components/Html.tsx";
 import type { MissionSession, NodeAction } from "./session.ts";
 
@@ -47,6 +49,7 @@ function Clause({
   sense,
   suffix,
 }: Props & { node: ProgramNode; dir: SenseDir; sense: Sense; suffix: "" | "2" }) {
+  const t = useT();
   const options = session.senseOptions;
   return (
     <>
@@ -56,10 +59,10 @@ function Clause({
           node={node}
           action={("dir" + suffix) as NodeAction}
           className="dirbtn"
-          title="Klik voor een andere richting"
+          title={t("program.otherDirection")}
         >
           <Html html={ICON[dir]} />
-          {LABEL[dir]}
+          {blockLabel(t, dir)}
         </ActButton>
       )}
       {options.length > 1 ? (
@@ -68,18 +71,19 @@ function Clause({
           node={node}
           action={("sense" + suffix) as NodeAction}
           className="sensebtn"
-          title="Klik om te wisselen"
+          title={t("program.switch")}
         >
-          {SENSE[sense]}
+          {senseText(t, sense)}
         </ActButton>
       ) : (
-        SENSE[sense]
+        senseText(t, sense)
       )}
     </>
   );
 }
 
 function Condition({ session, node }: Props & { node: ProgramNode }) {
+  const t = useT();
   const logic = !!session.mission && !!session.mission.logic;
   return (
     <>
@@ -92,9 +96,9 @@ function Condition({ session, node }: Props & { node: ProgramNode }) {
               node={node}
               action="join"
               className="joinbtn"
-              title="Klik voor en / of / weg"
+              title={t("program.joinCycle")}
             >
-              {JOIN_LABEL[node.join]}
+              {joinText(t, node.join)}
             </ActButton>
             <Clause
               session={session}
@@ -110,9 +114,9 @@ function Condition({ session, node }: Props & { node: ProgramNode }) {
             node={node}
             action="join"
             className="joinbtn add"
-            title="Voeg ‘en’ of ‘of’ toe"
+            title={t("program.joinAddTitle")}
           >
-            + en/of
+            {t("program.joinAdd")}
           </ActButton>
         ))}
     </>
@@ -120,6 +124,7 @@ function Condition({ session, node }: Props & { node: ProgramNode }) {
 }
 
 function Body({ session, list, target, empty }: Props & { list: Program; target: string; empty: string }) {
+  const t = useT();
   const active = session.target === target;
   return (
     <div
@@ -133,17 +138,18 @@ function Body({ session, list, target, empty }: Props & { list: Program; target:
       {list.length ? (
         list.map(child => <NodeView key={child.id} session={session} node={child} />)
       ) : (
-        <div className="empty">{active ? "Kies nu een blok!" : empty}</div>
+        <div className="empty">{active ? t("program.pickNow") : empty}</div>
       )}
     </div>
   );
 }
 
 function NodeView({ session, node }: Props & { node: ProgramNode }) {
+  const t = useT();
   const state =
     (session.crashId === node.id ? " crash" : "") + (session.current.includes(node.id) ? " run" : "");
   const remove = (
-    <ActButton session={session} node={node} action="del" className="x" label="Verwijder">
+    <ActButton session={session} node={node} action="del" className="x" label={t("program.remove")}>
       ×
     </ActButton>
   );
@@ -153,7 +159,7 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
       {remove}
     </div>
   );
-  const emptyBody = "Leeg. Klik hier en kies een blok.";
+  const emptyBody = t("program.emptyBody");
 
   if (node.type === "loop") {
     const source = node.source || "num";
@@ -162,19 +168,33 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
         {head(
           <>
             <Html html={ICON.loop} />
-            herhaal{" "}
+            {t("program.repeat")}{" "}
             {source === "num" ? (
               <>
-                <ActButton session={session} node={node} action="minus" className="step" label="Minder keer">
+                <ActButton
+                  session={session}
+                  node={node}
+                  action="minus"
+                  className="step"
+                  label={t("program.fewer")}
+                >
                   −
                 </ActButton>
                 <span className="num">{node.times}</span>
-                <ActButton session={session} node={node} action="plus" className="step" label="Meer keer">
+                <ActButton
+                  session={session}
+                  node={node}
+                  action="plus"
+                  className="step"
+                  label={t("program.more")}
+                >
                   +
                 </ActButton>
               </>
             ) : (
-              <span className="badge">{source === "stars" ? "★ sterren" : "teller"}</span>
+              <span className="badge">
+                {t(source === "stars" ? "program.sourceStars" : "program.sourceCounter")}
+              </span>
             )}
             {session.loopSources.length > 1 && (
               <ActButton
@@ -182,13 +202,13 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
                 node={node}
                 action="src"
                 className="step"
-                label="Wissel getal"
-                title="Wissel tussen getal, sterren en teller"
+                label={t("program.switchNumber")}
+                title={t("program.switchNumberTitle")}
               >
                 ⇄
               </ActButton>
             )}
-            keer
+            {t("program.times")}
           </>,
         )}
         <Body session={session} list={node.body!} target={String(node.id)} empty={emptyBody} />
@@ -203,12 +223,12 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
           node.type === "whileB" ? (
             <>
               <Html html={ICON.whileB} />
-              zolang <Condition session={session} node={node} />
+              {t("program.while")} <Condition session={session} node={node} />
             </>
           ) : (
             <>
               <Html html={ICON.until} />
-              herhaal tot de batterij
+              {t("program.untilBattery")}
             </>
           ),
         )}
@@ -222,24 +242,14 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
         {head(
           <>
             <Html html={ICON.if} />
-            als <Condition session={session} node={node} />
+            {t("program.if")} <Condition session={session} node={node} />
           </>,
         )}
-        <Body
-          session={session}
-          list={node.body!}
-          target={String(node.id)}
-          empty="Wat doet Bliep dan? Klik hier."
-        />
+        <Body session={session} list={node.body!} target={String(node.id)} empty={t("program.thenEmpty")} />
         {!session.noElse && (
           <>
-            <div className="else-label">anders</div>
-            <Body
-              session={session}
-              list={node.else!}
-              target={node.id + "e"}
-              empty="Wat doet Bliep anders? Klik hier."
-            />
+            <div className="else-label">{t("program.else")}</div>
+            <Body session={session} list={node.else!} target={node.id + "e"} empty={t("program.elseEmpty")} />
           </>
         )}
       </div>
@@ -248,12 +258,12 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
     return (
       <div className={"chip t-setvar" + state} data-id={node.id}>
         <Html html={ICON.setvar} />
-        zet teller op
-        <ActButton session={session} node={node} action="minus" className="step" label="Lager">
+        {t("block.setvar")}
+        <ActButton session={session} node={node} action="minus" className="step" label={t("program.lower")}>
           −
         </ActButton>
         <span className="num">{node.value}</span>
-        <ActButton session={session} node={node} action="plus" className="step" label="Hoger">
+        <ActButton session={session} node={node} action="plus" className="step" label={t("program.higher")}>
           +
         </ActButton>
         {remove}
@@ -269,13 +279,13 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
         <Html html={ICON.color} />
         <span
           className="lbl"
-          title="Klik voor een andere kleur"
+          title={t("program.otherColor")}
           onClick={event => {
             event.stopPropagation();
             session.act(node.id, "cycle");
           }}
         >
-          {COLOR_NAMES[node.color!]}
+          {colorName(t, node.color!)}
         </span>
         {remove}
       </div>
@@ -283,7 +293,7 @@ function NodeView({ session, node }: Props & { node: ProgramNode }) {
   return (
     <div className={`chip t-${node.type}` + state} data-id={node.id}>
       <Html html={ICON[node.type]} />
-      {LABEL[node.type]}
+      {blockLabel(t, node.type)}
       {remove}
     </div>
   );
