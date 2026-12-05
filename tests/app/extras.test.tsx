@@ -69,11 +69,26 @@ test("typing bliep or tapping the logo seven times opens every planet", async ()
   render(<App />);
   for (const key of "xbliep") fireEvent.keyDown(window, { key });
   expect(localStorage.getItem("bliep-alles")).toBe("1");
+  const { currentSettings } = await import("../../src/core/settings.ts");
+  const { isUnlocked } = await import("../../src/universes/coding/progress.ts");
+  const { FIRST_DAILY } = await import("../../src/universes/coding/levels/index.ts");
+  expect(isUnlocked({}, FIRST_DAILY - 1, currentSettings().allOpen)).toBe(true);
   cleanup();
   const { container } = await missionControl();
-  const logo = container.querySelector(".m-brand")!;
+  const logo = container.querySelector(".m-brand > span")!;
   for (let i = 0; i < 7; i++) fireEvent.click(logo);
   expect(localStorage.getItem("bliep-alles")).toBe("0");
+  expect(isUnlocked({}, FIRST_DAILY - 1, currentSettings().allOpen)).toBe(false);
+});
+
+test("typing bliep in a text field is not the secret code", async () => {
+  localStorage.setItem("bliep-tellen", "nee");
+  const { App } = await import("../../src/app/App.tsx");
+  render(<App />);
+  const field = document.body.appendChild(document.createElement("input"));
+  for (const key of "bliep") fireEvent.keyDown(field, { key });
+  field.remove();
+  expect(localStorage.getItem("bliep-alles")).toBeNull();
 });
 
 test("the secret code is announced on the mission screen", async () => {
@@ -99,5 +114,10 @@ test("?dag= picks that day's daily missions", async () => {
   expect(TODAY).toBe("2026-02-03");
   expect(DAILY_MISSIONS.map(mission => mission.name)).toEqual(
     dailyFor("2026-02-03").map(mission => mission.name),
+  );
+  localStorage.setItem("bliep-tellen", "nee");
+  const { container } = await missionControl();
+  expect([...container.querySelectorAll(".m-daily .m-row b")].map(row => row.textContent)).toEqual(
+    DAILY_MISSIONS.map(mission => mission.name),
   );
 });

@@ -152,6 +152,8 @@ interface BoardView {
   bumps: number;
 }
 
+export const LESSONS_OPEN_CLASS = "les-open";
+
 const CELL_KINDS: Record<string, string> = { "#": "rock", "*": "star", K: "btn", D: "door" };
 
 function LessonBoard({
@@ -252,7 +254,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
   });
 
   useEffect(() => {
-    document.body.classList.add("les-open");
+    document.body.classList.add(LESSONS_OPEN_CLASS);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -273,7 +275,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
     addEventListener("keydown", onKeyDown, true);
     return () => {
       removeEventListener("keydown", onKeyDown, true);
-      document.body.classList.remove("les-open");
+      document.body.classList.remove(LESSONS_OPEN_CLASS);
     };
   }, []);
   const look = (j: number) => {

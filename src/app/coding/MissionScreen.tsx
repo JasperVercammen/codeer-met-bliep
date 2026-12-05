@@ -31,6 +31,7 @@ import {
   StopIcon,
   UndoIcon,
 } from "./icons.tsx";
+import { secretCodeMessage } from "./messages.ts";
 import { MissionSession, type WinInfo } from "./session.ts";
 
 const DRAW_TYPES: BlockType[] = ["up", "down", "left", "right", "loop", "color", "func", "setvar", "incvar"];
@@ -97,13 +98,8 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   useEffect(() => {
     if (wasOpen.current === allOpen) return;
     wasOpen.current = allOpen;
-    if (allOpen)
-      session.say(
-        "Geheime code! Alle werelden zijn nu open. Doe de code nog een keer om ze weer op slot te doen.",
-        "good",
-      );
-    else session.say("Alle werelden zijn weer op slot. Speel ze een voor een vrij!");
-  }, [allOpen]);
+    session.say(secretCodeMessage(allOpen), allOpen ? "good" : undefined);
+  }, [session, allOpen]);
 
   useEffect(() => {
     session.onWin = onWin;

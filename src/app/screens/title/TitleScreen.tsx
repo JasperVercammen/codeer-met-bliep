@@ -12,7 +12,7 @@ import { PilotForm } from "./PilotForm.tsx";
 import { PilotPicker } from "./PilotPicker.tsx";
 import { RemovePilot } from "./RemovePilot.tsx";
 import { useLogoTaps } from "../../extras/secret.ts";
-import { click } from "./feedback.ts";
+import { click } from "../../components/feedback.ts";
 
 const COUNT_MS = 600;
 const LIFT_OFF_MS = 1400;

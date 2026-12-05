@@ -8,6 +8,7 @@ interface InstallPrompt extends Event {
 
 const signal = createSignal();
 let installPrompt: InstallPrompt | null = null;
+let installed = false;
 
 export const standalone =
   typeof matchMedia !== "undefined" &&
@@ -24,12 +25,16 @@ if (typeof window !== "undefined") {
     event.preventDefault();
     set(event as InstallPrompt);
   });
-  addEventListener("appinstalled", () => set(null));
+  addEventListener("appinstalled", () => {
+    installed = true;
+    set(null);
+  });
 }
 
 export const useCanInstall = () => useSyncExternalStore(signal.subscribe, () => installPrompt !== null);
+export const useInstalled = () => useSyncExternalStore(signal.subscribe, () => installed);
 
-export const looksLikeIos = () =>
+export const isIosTouchDevice = () =>
   /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
 
 export async function promptInstall() {
