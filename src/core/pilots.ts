@@ -1,4 +1,5 @@
 import type { Pilot, PilotList } from "./types.ts";
+import { createSignal, onStorageChange, readItem, removeItem, writeItem } from "./store.ts";
 
 export const ROBOTS = [
   { body: "#f2f5f7", eyes: "#ffc93c", ball: "#ff6b57", extra: "", label: "Witte robot" },
@@ -18,29 +19,6 @@ const PILOTS_KEY = "bliep-piloten";
 const FIRST_PILOT = "p0";
 const FIRST_PILOT_NAME_KEY = "bliep-naam";
 const PER_PILOT_KEYS = ["bliep-v1", "bliep-laatste", "bliep-uitleg"];
-
-function readItem(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeItem(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function removeItem(key: string) {
-  try {
-    localStorage.removeItem(key);
-  } catch {}
-}
 
 function storedKeys(): string[] {
   try {
@@ -97,7 +75,21 @@ function refresh() {
   if (stored) pilots = withValidActive(stored);
 }
 
-const save = () => writeItem(PILOTS_KEY, JSON.stringify(pilots));
+const signal = createSignal();
+export const subscribePilots = signal.subscribe;
+export const pilotsSnapshot = () => pilots;
+
+onStorageChange(PILOTS_KEY, () => {
+  refresh();
+  signal.emit();
+});
+
+function save() {
+  pilots = { active: pilots.active, list: pilots.list.map(pilot => ({ ...pilot })) };
+  const saved = writeItem(PILOTS_KEY, JSON.stringify(pilots));
+  signal.emit();
+  return saved;
+}
 
 export const storageKey = (base: string, pilotId: string | null = loadedPilotId) => keyFor(base, pilotId);
 export const allPilots = () => pilots.list;
@@ -113,19 +105,19 @@ export function setActivePilot(pilotId: string) {
   return save();
 }
 
-export function addPilot(name: string, robot: number): Pilot | null {
+export function addPilot(name: string, robot: number, activate = true): Pilot | null {
   refresh();
   const used = new Set(pilots.list.map(pilot => pilot.id));
   let id = FIRST_PILOT;
   let attempt = pilots.list.length;
   while (used.has(id)) id = "p" + Date.now().toString(36) + attempt++;
   const pilot = { id, name, robot };
-  const previous = pilots.active;
+  const before = pilots;
   pilots.list.push(pilot);
-  pilots.active = id;
+  if (activate) pilots.active = id;
   if (save()) return pilot;
-  pilots.list.pop();
-  pilots.active = previous;
+  pilots = { active: before.active, list: before.list.filter(other => other.id !== id) };
+  signal.emit();
   return null;
 }
 

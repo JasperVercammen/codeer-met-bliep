@@ -1,9 +1,20 @@
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import react from "@vitejs/plugin-react";
+import { resolve } from "node:path";
 
 export default defineConfig({
   base: "/codeer-met-bliep/",
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, "index.html"),
+        next: resolve(import.meta.dirname, "next/index.html")
+      }
+    }
+  },
   plugins: [
+    react(),
     VitePWA({
       strategies: "generateSW",
       filename: "sw.js",
@@ -26,6 +37,6 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["tests/**/*.test.mjs"]
+    include: ["tests/**/*.test.{mjs,tsx}"]
   }
 });

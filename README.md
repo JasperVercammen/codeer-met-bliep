@@ -133,21 +133,25 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 | `index.html` | De opbouw van de pagina |
 | `css/game.css` | Alle opmaak |
 | `src/core/pilots.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
+| `src/core/settings.ts` | Instellingen: geluid (`bliep-geluid`) en de geheime code (`bliep-alles`) |
+| `src/core/sound.ts` | Piepjes via de Web Audio API |
 | `src/core/analytics.ts` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
 | `src/universes/coding/engine.ts` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen. Geeft gebeurtenissen en redencodes terug, speelt zelf geen geluid |
 | `src/universes/coding/program.ts` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
 | `src/universes/coding/editing.ts` | Het huidige programma bewerken: blokken maken, zoeken, tellen |
 | `src/universes/coding/defs.ts` | Blokken: namen, iconen, kleuren, sensoren |
 | `src/universes/coding/types.ts` | Types voor missies, programma's en voortgang |
+| `src/universes/coding/progress.ts` | Voortgang van een piloot lezen: sterren, welke missies open zijn, de huidige missie |
 | `src/universes/coding/features.ts` | Welke blokken een missie gebruikt en welke nieuw zijn |
 | `src/universes/coding/lessons.ts` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `src/universes/coding/levels/` | Eén bestand per planeet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` voor willekeurige borden, `daily.ts` voor de uitdagingen van de dag, `index.ts` zet alles op een rij |
+| `next/index.html`, `src/app/` | De nieuwe React-versie op `/next/`: titel en piloten (`screens/title/`), hooks over de kern (`hooks.ts`), de ruimte-tekening (`canvas/space.js`) en tekeningen zoals de robots (`art.js`) |
 | `js/main.js` | Start het spel en de service worker |
 | `js/state.js` | Gedeelde toestand van het scherm (`S`), voortgang en de huidige missie |
 | `js/sound.js` | Geluidjes, ook bij de gebeurtenissen uit de engine |
 | `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
 | `js/util.js` | Kleine hulpjes: `$` en `sleep` |
-| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), foutmeldingen (`messages.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`), en tekeningen zoals de robots (`art.js`) |
+| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), foutmeldingen (`messages.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`) |
 | `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
 | `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `public/icons/` | App-iconen |
