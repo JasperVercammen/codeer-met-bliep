@@ -18,68 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <button class="iconbtn" id="back">← Sterrenkaart</button>
-    <div class="brand">
-      <svg class="bliep" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><line x1="28" y1="6" x2="28" y2="15" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="7" y="15" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="21" width="30" height="18" rx="6" fill="#173a4a"/><g class="eyes" style="--bl:4.6s;--bd:-1.3s"><circle cx="22" cy="29" r="3.6" fill="#ffc93c"/><circle cx="34" cy="29" r="3.6" fill="#ffc93c"/></g><path d="M24 34.5q4 3 8 0" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <h1>Bliep<span>.</span></h1>
-    </div>
-    <button class="iconbtn" id="install" hidden>Installeer app</button>
-    <button class="iconbtn sndbtn" id="sound" data-sound aria-label="Geluid uit"></button>
-  </header>
-
-  <main class="stage">
-    <div class="card">
-      <div class="board-head"><h2 id="lvTitle"></h2><span class="meta" id="lvMeta"></span></div>
-      <div class="boards" id="boards" hidden></div>
-      <div class="hud" id="hud" hidden></div>
-      <div class="boardwrap" id="boardWrap"><canvas id="board" aria-label="Speelbord"></canvas></div>
-      <div class="bubble">
-        <svg class="bliep" width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><line x1="28" y1="6" x2="28" y2="15" stroke="#1d2b3a" stroke-width="3"/><circle cx="28" cy="6" r="4.5" fill="#ff6b57" stroke="#1d2b3a" stroke-width="2"/><rect x="7" y="15" width="42" height="34" rx="10" fill="#f2f5f7" stroke="#1d2b3a" stroke-width="3"/><rect x="13" y="21" width="30" height="18" rx="6" fill="#173a4a"/><g class="eyes" style="--bl:3.7s;--bd:-2.9s"><circle cx="22" cy="29" r="3.6" fill="#ffc93c"/><circle cx="34" cy="29" r="3.6" fill="#ffc93c"/></g></svg>
-        <p class="say" id="say" aria-live="polite"></p>
-      </div>
-    </div>
-
-    <div class="right">
-      <div class="card">
-        <div class="ph"><h3>Blokken</h3><button class="pill les-btn" id="lesOpen" hidden>? Uitleg</button></div>
-        <div class="palette" id="palette"></div>
-        <p class="tip" id="tip"></p>
-      </div>
-      <div class="card" id="progcard">
-        <div class="ph"><h3>Mijn programma</h3><span class="pill" id="count"></span></div>
-        <p class="case" id="case" hidden></p>
-        <div class="program" id="program" data-target=""></div>
-        <div class="fnwrap" id="fnwrap" hidden>
-          <h3>Mijn toverblok</h3>
-          <p class="tip">Klik hier en kies blokken. Het paarse blok &lsquo;toverblok&rsquo; doet al deze stappen in &eacute;&eacute;n keer.</p>
-          <div class="program fn" id="fnprog" data-target="fn"></div>
-        </div>
-        <div class="controls">
-          <button class="btn" id="run"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l15 8.5-15 8.5z" fill="currentColor"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><span class="lbl">Start</span></button>
-          <button class="btn" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
-          <button class="btn" id="undo" aria-label="Stap terug"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Terug</button>
-          <button class="btn" id="speed" aria-pressed="false" aria-label="Snelheid: normaal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span class="lbl">Normaal</span></button>
-          <button class="btn" id="example" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Voorbeeld</button>
-          <button class="btn" id="clear" aria-label="Alles wissen"><svg class="i-reset" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 3.5v5h5"/></svg><svg class="i-bin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-</div>
-
-<div id="dropline" hidden></div>
-<canvas id="bgstars"></canvas>
-<div id="scr" hidden></div>
-<button class="iconbtn sndbtn mute" id="mute" data-sound aria-label="Geluid uit"></button>
-<div id="les" class="les" hidden></div>
-
-<script type="module" src="js/main.js"></script>
-<script type="module" src="js/ui/screens.js"></script>
+<div id="root"></div>
+<script type="module" src="/src/app/main.tsx"></script>
 </body>
 </html>

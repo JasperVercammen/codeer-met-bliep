@@ -6,7 +6,7 @@ import { botAt, runHeadless, world } from "../src/universes/coding/engine.ts";
 import { dailyFor, mulberry32 } from "../src/universes/coding/levels/daily.ts";
 import { FIRST_DAILY, MISSIONS } from "../src/universes/coding/levels/index.ts";
 import { fromSpec } from "../src/universes/coding/program.ts";
-import { outcomeText } from "../js/ui/messages.js";
+import { outcomeText } from "../src/app/coding/messages.ts";
 
 const FIXTURE = new URL("./golden.json", import.meta.url);
 const GEN_SETS = 3;

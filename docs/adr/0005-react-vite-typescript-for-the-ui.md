@@ -1,6 +1,6 @@
 # 0005. React, Vite and TypeScript for the UI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
 - Discussion: [#15](https://github.com/JasperVercammen/codeer-met-bliep/issues/15)
 
