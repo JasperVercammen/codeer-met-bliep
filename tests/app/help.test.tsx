@@ -7,6 +7,7 @@ import { addPilot, setActivePilot } from "../../src/core/pilots.ts";
 import { typesOf } from "../../src/universes/coding/features.ts";
 import { LESSONS, pendingLessons } from "../../src/universes/coding/lessons.ts";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
+import { lessonText } from "../../src/universes/coding/lessonText/index.ts";
 import { missionWalkthrough, planetNudge } from "../../src/universes/coding/levels/text/index.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;
@@ -101,7 +102,7 @@ test("a new block's lesson shows once, with a demo and a practice board", async 
   const lesson = LESSONS.find(item => item.id === "tot")!;
   show(index);
   expect(screen.getByRole("dialog")).toBeTruthy();
-  expect(screen.getByText(lesson.title)).toBeTruthy();
+  expect(screen.getByText(lessonText(lesson).title)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Nu ik! →" }));
   expect(screen.getByText("Jouw beurt!")).toBeTruthy();
   fireEvent.click(screen.getAllByRole("button", { name: /^Kies/ })[lesson.practice.correctChoice]);

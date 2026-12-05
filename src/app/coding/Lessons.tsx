@@ -13,6 +13,7 @@ import {
   lessonTrace,
   markLessonsSeen,
 } from "../../universes/coding/lessons.ts";
+import { lessonText } from "../../universes/coding/lessonText/index.ts";
 import { fromSpec } from "../../universes/coding/program.ts";
 import { myRobot } from "../../core/pilots.ts";
 import { beep } from "../../core/sound.ts";
@@ -311,7 +312,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
             <div className="les-tabs">
               {lessons.map((item, j) => (
                 <button key={item.id} className={"les-tab" + (j === k ? " on" : "")} onClick={() => look(j)}>
-                  {item.title}
+                  {lessonText(item).title}
                 </button>
               ))}
             </div>
@@ -320,7 +321,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
             {t(replay ? "lessons.close" : "lessons.skip")} ✕
           </button>
         </div>
-        <h2 id="lesTitle">{step === 1 ? lesson.title : t("lessons.yourTurn")}</h2>
+        <h2 id="lesTitle">{step === 1 ? lessonText(lesson).title : t("lessons.yourTurn")}</h2>
         <ol className="les-steps">
           <li className={step === 1 ? "on" : "done"}>{t("lessons.look")}</li>
           <li className={step === 2 ? "on" : ""}>{t("lessons.try")}</li>
@@ -463,8 +464,8 @@ function Hud({ lesson, frame }: { lesson: Lesson; frame: LessonFrame | null }) {
   const flags = lesson.flags || {};
   const parts: string[] = [];
   if (flags.loopSources && flags.loopSources.includes("stars"))
-    parts.push(`★ sterren: ${frame ? frame.collected.length : 0}`);
-  if (flags.counter) parts.push(`Teller: ${frame ? frame.counter : 0}`);
+    parts.push(t("hud.stars", { count: frame ? frame.collected.length : 0 }));
+  if (flags.counter) parts.push(t("hud.counter", { value: frame ? frame.counter : 0 }));
   return (
     <div className="les-hud" hidden={!parts.length}>
       {parts.map(part => (
@@ -530,7 +531,7 @@ function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         ))}
       </div>
       <div className="les-say">
-        {lesson.say.map(line => (
+        {lessonText(lesson).say.map(line => (
           <p key={line} dangerouslySetInnerHTML={{ __html: line }} />
         ))}
       </div>
@@ -624,7 +625,7 @@ function Try({
   return (
     <>
       <div className="les-say">
-        <p dangerouslySetInnerHTML={{ __html: practice.ask }} />
+        <p dangerouslySetInnerHTML={{ __html: lessonText(lesson).ask }} />
         <p className="les-sub">{sub}</p>
       </div>
       <div className="les-stage">

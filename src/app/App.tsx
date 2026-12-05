@@ -32,6 +32,7 @@ export function App() {
   const t = useT();
   useEffect(() => {
     document.documentElement.lang = language;
+    document.title = t("app.title");
   }, [language]);
 
   const playMission = (index: number) => {
@@ -42,7 +43,7 @@ export function App() {
   };
 
   const openDrawingBoard = () => {
-    recordEvent("tekenblad", "Tekenblad");
+    recordEvent("tekenblad", "tekenblad");
     setScreen({ name: "mission", index: null, visit: Date.now() });
   };
 

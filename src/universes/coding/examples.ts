@@ -1,9 +1,10 @@
+import type { Key } from "../../core/i18n/index.ts";
 import type { Spec } from "./types.ts";
 
 export interface DrawingExample {
   program: Spec;
   magic: Spec;
-  intro: string;
+  intro: Key;
 }
 
 const square = (dir: string): Spec[number] => ({ loop: 2, body: [dir] });
@@ -19,8 +20,7 @@ export const DRAWING_EXAMPLES: DrawingExample[] = [
       { loop: 2, body: ["func", "right", "right", "right"] },
     ],
     magic: [square("up"), square("right"), square("down"), square("left")],
-    intro:
-      "Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.",
+    intro: "examples.square",
   },
   {
     program: [
@@ -40,7 +40,6 @@ export const DRAWING_EXAMPLES: DrawingExample[] = [
       },
     ],
     magic: [],
-    intro:
-      "Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!",
+    intro: "examples.spiral",
   },
 ];
