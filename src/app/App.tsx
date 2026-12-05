@@ -10,6 +10,7 @@ import { SoundButton } from "./components/SoundButton.tsx";
 import { MissionControl } from "./screens/missionControl/MissionControl.tsx";
 import { StarMap } from "./screens/starMap/StarMap.tsx";
 import { TitleScreen } from "./screens/title/TitleScreen.tsx";
+import { useTypedSecret } from "./extras/secret.ts";
 
 export type Screen =
   | { name: "title"; launching: boolean }
@@ -25,6 +26,7 @@ const pilotId = () => {
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "title", launching: false });
+  useTypedSecret();
 
   const playMission = (index: number) => {
     const mission = MISSIONS[index];

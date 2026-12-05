@@ -8,7 +8,7 @@ import { isUnlocked, planets, readLastMission, totalStars } from "../../../unive
 import { planetStyle } from "../../components/Icons.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
 import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
-import { click } from "../title/feedback.ts";
+import { click } from "../../components/feedback.ts";
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const TOAST_MS = 1800;

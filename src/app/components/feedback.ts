@@ -1,4 +1,4 @@
-import { beep } from "../../../core/sound.ts";
+import { beep } from "../../core/sound.ts";
 
 export const click = () => beep(600, 0.06, "triangle", 0.05);
 

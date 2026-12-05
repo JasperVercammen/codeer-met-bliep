@@ -14,6 +14,8 @@ import { Html } from "../components/Html.tsx";
 import { Starfield } from "../components/Starfield.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { BoardCanvas } from "./BoardCanvas.tsx";
+import { useLogoTaps } from "../extras/secret.ts";
+import { useSettings } from "../hooks.ts";
 import { useBlockDrag } from "./drag.ts";
 import { Hud } from "./Hud.tsx";
 import { Lessons } from "./Lessons.tsx";
@@ -29,6 +31,7 @@ import {
   StopIcon,
   UndoIcon,
 } from "./icons.tsx";
+import { secretCodeMessage } from "./messages.ts";
 import { MissionSession, type WinInfo } from "./session.ts";
 
 const DRAW_TYPES: BlockType[] = ["up", "down", "left", "right", "loop", "color", "func", "setvar", "incvar"];
@@ -88,6 +91,15 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const dropline = useRef<HTMLDivElement>(null);
   const runButton = useRef<HTMLButtonElement>(null);
   useBlockDrag(session, dropline);
+  const onLogoTap = useLogoTaps();
+  const { allOpen } = useSettings();
+  const wasOpen = useRef(allOpen);
+
+  useEffect(() => {
+    if (wasOpen.current === allOpen) return;
+    wasOpen.current = allOpen;
+    session.say(secretCodeMessage(allOpen), allOpen ? "good" : undefined);
+  }, [session, allOpen]);
 
   useEffect(() => {
     session.onWin = onWin;
@@ -156,7 +168,9 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
             {backLabel}
           </button>
           <div className="brand">
-            <BliepHead size={56} />
+            <span onClick={onLogoTap}>
+              <BliepHead size={56} />
+            </span>
             <h1>
               Bliep<span>.</span>
             </h1>

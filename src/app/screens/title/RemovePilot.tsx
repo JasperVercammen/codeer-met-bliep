@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Pilot } from "../../../core/types.ts";
-import { shake } from "./feedback.ts";
+import { shake } from "../../components/feedback.ts";
 
 interface Props {
   pilot: Pilot;

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { SpaceHandle } from "../../canvas/space.js";
 import type { Pilot } from "../../../core/types.ts";
 import { ROBOTS, addPilot, removePilot, setActivePilot, updatePilot } from "../../../core/pilots.ts";
-import { toggleAllOpen } from "../../../core/settings.ts";
 import { beep } from "../../../core/sound.ts";
 import { FIRST_DAILY, PLANET_NAMES } from "../../../universes/coding/levels/index.ts";
 import { readLastMission, readProgress } from "../../../universes/coding/progress.ts";
@@ -12,10 +11,9 @@ import { usePilots, useSettings } from "../../hooks.ts";
 import { PilotForm } from "./PilotForm.tsx";
 import { PilotPicker } from "./PilotPicker.tsx";
 import { RemovePilot } from "./RemovePilot.tsx";
-import { click } from "./feedback.ts";
+import { useLogoTaps } from "../../extras/secret.ts";
+import { click } from "../../components/feedback.ts";
 
-const SECRET_TAPS = 7;
-const SECRET_WINDOW_MS = 2500;
 const COUNT_MS = 600;
 const LIFT_OFF_MS = 1400;
 
@@ -44,7 +42,7 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
   const [view, setView] = useState<View>(() => pickView());
   const [editing, setEditing] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
-  const taps = useRef<number[]>([]);
+  const onLogoTap = useLogoTaps();
   const scene = useRef<SpaceHandle | null>(null);
   const [count, setCount] = useState<string | null>(null);
   const [faded, setFaded] = useState(false);
@@ -142,16 +140,6 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
     event.preventDefault();
     click();
     action();
-  };
-
-  const onLogoTap = () => {
-    const now = Date.now();
-    taps.current = [...taps.current.filter(time => now - time < SECRET_WINDOW_MS), now];
-    if (taps.current.length < SECRET_TAPS) return;
-    taps.current = [];
-    if (toggleAllOpen())
-      [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.1, "square", 0.04, i * 0.08));
-    else [784, 523].forEach((f, i) => beep(f, 0.12, "triangle", 0.04, i * 0.1));
   };
 
   return (
