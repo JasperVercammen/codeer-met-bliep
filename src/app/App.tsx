@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { prototypeRequested, RekenenPrototype } from "./prototype-rekenen/Prototype.tsx";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { prototypeRequested } from "./prototype-rekenen/requested.ts";
 import { recordEvent, recordMissionEvent } from "../core/analytics.ts";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
@@ -14,6 +14,10 @@ import { TitleScreen } from "./screens/title/TitleScreen.tsx";
 import { useTypedSecret } from "./extras/secret.ts";
 import { useSettings, useT } from "./hooks.ts";
 import { showLanguage } from "./language.ts";
+
+const RekenenPrototype = lazy(() =>
+  import("./prototype-rekenen/Prototype.tsx").then(module => ({ default: module.RekenenPrototype })),
+);
 
 export type Screen =
   | { name: "title"; launching: boolean }
@@ -67,12 +71,14 @@ export function App() {
   return (
     <>
       {screen.name === "prototype" && (
-        <RekenenPrototype
-          onCoding={() => {
-            history.replaceState(null, "", location.pathname);
-            setScreen({ name: "missionControl" });
-          }}
-        />
+        <Suspense fallback={null}>
+          <RekenenPrototype
+            onCoding={() => {
+              history.replaceState(null, "", location.pathname);
+              setScreen({ name: "missionControl" });
+            }}
+          />
+        </Suspense>
       )}
       {screen.name === "title" && (
         <TitleScreen

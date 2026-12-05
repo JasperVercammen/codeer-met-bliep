@@ -1,4 +1,4 @@
-// PROTOTYPE: rekenuniversum. Landing (universumkeuze), rekenkaart en rekenlevels, schakelbaar via ?proto=&variant=. Weggooicode, alleen in dev.
+// PROTOTYPE: rekenuniversum. Landing (universumkeuze), rekenkaart en rekenlevels, schakelbaar via ?proto=&variant=. Weggooicode, verborgen achter ?proto en niet gelinkt.
 import { useEffect, useState } from "react";
 import { activePilot, robotOf } from "../../core/pilots.ts";
 import {
@@ -20,9 +20,6 @@ const SCREENS: { key: ProtoScreen; label: string }[] = [
   { key: "kaart", label: "Rekenkaart" },
   { key: "level", label: "Rekenlevels" },
 ];
-
-export const prototypeRequested = () =>
-  import.meta.env.DEV && new URLSearchParams(location.search).has("proto");
 
 function readParams() {
   const params = new URLSearchParams(location.search);

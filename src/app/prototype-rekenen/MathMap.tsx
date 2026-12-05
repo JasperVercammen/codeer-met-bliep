@@ -20,7 +20,7 @@ const PLANETS = [
     name: "Planeet Tien",
     idea: "Splitsen van getallen tot 10",
     level: "C",
-    type: "Splitshuis",
+    type: "Splitsstation",
     color: "#ff9f1c",
     stars: [3, 2, 3, 0, 0, 0, 0, 0, 0, 0],
   },

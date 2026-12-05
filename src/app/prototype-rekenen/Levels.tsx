@@ -19,72 +19,72 @@ const bad = () => beep(180, 0.18, "sawtooth", 0.04);
 
 const starsFor = (mistakes: number) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
 
+interface Finish {
+  stars: number;
+  title: string;
+  text: string;
+  onAgain: () => void;
+}
+
 function Shell({
   title,
   kicker,
-  step,
-  total,
-  mistakes,
   say,
   me,
   onBack,
-  onAgain,
+  status,
+  finish,
   children,
 }: {
   title: string;
   kicker: string;
-  step: number;
-  total: number;
-  mistakes: number;
   say: string;
   me: Who;
   onBack: () => void;
-  onAgain: () => void;
+  status: ReactNode;
+  finish: Finish | null;
   children: ReactNode;
 }) {
-  const finished = step >= total;
   return (
     <div id="scr">
       <div className="s-scene">
-        <Starfield fill="#0b1030" />
+        <Starfield fill="#070a22" />
+        <div className="pr-nebula dim" aria-hidden="true" />
         <div className="pr-level">
           <header className="pr-lhead">
             <button
-              className="sbtn"
+              className="pr-back"
               onClick={() => {
                 click();
                 onBack();
               }}
+              aria-label="Terug naar de kaart"
             >
-              ← Kaart
+              ←
             </button>
             <span className="pr-ltitle">
               <span className="kicker">{kicker}</span>
               <b>{title}</b>
             </span>
-            <span className="pr-dots" aria-label={`Vraag ${Math.min(step + 1, total)} van ${total}`}>
-              {Array.from({ length: total }, (_, i) => (
-                <i key={i} className={i < step ? "done" : i === step ? "now" : ""} />
-              ))}
-            </span>
+            {status}
           </header>
           <div className="pr-say">
             <Robot robot={me.robot} />
-            <p>{say}</p>
+            <p key={say}>{say}</p>
           </div>
           <div className="pr-stage">{children}</div>
         </div>
-        {finished && (
+        {finish && (
           <div className="pr-finish">
-            <div className="panel hazard">
-              <span className="kicker">Missie gelukt!</span>
-              <Stars count={starsFor(mistakes)} />
-              <p>{mistakes === 0 ? "Alles in één keer goed!" : `${mistakes} keer opnieuw geprobeerd.`}</p>
+            <div className="pr-fcard">
+              <span className="kicker">{finish.title}</span>
+              <Stars count={finish.stars} />
+              <p>{finish.text}</p>
               <div className="pr-finbtns">
-                <button className="sbtn" onClick={onAgain}>
+                <button className="pr-btn ghost" onClick={finish.onAgain}>
                   Nog eens
                 </button>
-                <button className="sbtn go" onClick={onBack}>
+                <button className="pr-btn" onClick={onBack}>
                   Verder
                 </button>
               </div>
@@ -93,6 +93,16 @@ function Shell({
         )}
       </div>
     </div>
+  );
+}
+
+function Steps({ step, total }: { step: number; total: number }) {
+  return (
+    <span className="pr-steps" aria-label={`Vraag ${Math.min(step + 1, total)} van ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <i key={i} className={i < step ? "done" : i === step ? "now" : ""} />
+      ))}
+    </span>
   );
 }
 
@@ -105,6 +115,7 @@ function useRun(total: number) {
     step,
     mistakes,
     total,
+    done: step >= total,
     next: () => setStep(s => s + 1),
     miss: () => setMistakes(m => m + 1),
     again: () => {
@@ -115,6 +126,17 @@ function useRun(total: number) {
   };
 }
 
+type Run = ReturnType<typeof useRun>;
+const finishOf = (game: Run): Finish | null =>
+  game.done
+    ? {
+        stars: starsFor(game.mistakes),
+        title: "Missie gelukt!",
+        text: game.mistakes === 0 ? "Alles in één keer goed!" : `${game.mistakes} keer opnieuw geprobeerd.`,
+        onAgain: game.again,
+      }
+    : null;
+
 const FUEL = [
   { target: 10, have: 6 },
   { target: 10, have: 3 },
@@ -122,6 +144,83 @@ const FUEL = [
   { target: 10, have: 8 },
   { target: 9, have: 4 },
 ];
+
+function Rocket({
+  me,
+  have,
+  level,
+  target,
+  launch,
+}: {
+  me: Who;
+  have: number;
+  level: number;
+  target: number;
+  launch: boolean;
+}) {
+  return (
+    <div className={`pr-rocket${launch ? " up" : ""}`}>
+      <svg viewBox="0 0 120 220" className="pr-rsvg" aria-hidden="true">
+        <defs>
+          <linearGradient id="pr-hull" x1="0" x2="1">
+            <stop offset="0" stopColor="#b9c4d2" />
+            <stop offset="0.45" stopColor="#f4f7fb" />
+            <stop offset="1" stopColor="#8794a6" />
+          </linearGradient>
+          <linearGradient id="pr-fire" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#fff6c8" />
+            <stop offset="0.4" stopColor="#ffc93c" />
+            <stop offset="1" stopColor="#ff6b57" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path className="pr-fire" d="M44 176 Q60 250 76 176 Z" fill="url(#pr-fire)" />
+        <path
+          d="M30 120 L8 172 L32 166 Z"
+          fill="#ff6b57"
+          stroke="#0d1117"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M90 120 L112 172 L88 166 Z"
+          fill="#ff6b57"
+          stroke="#0d1117"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M60 6 C 92 36, 94 110, 88 170 L32 170 C 26 110, 28 36, 60 6 Z"
+          fill="url(#pr-hull)"
+          stroke="#0d1117"
+          strokeWidth="3"
+        />
+        <path
+          d="M60 6 C 74 19, 82 32, 86 46 L34 46 C 38 32, 46 19, 60 6 Z"
+          fill="#ff6b57"
+          stroke="#0d1117"
+          strokeWidth="3"
+        />
+        <circle cx="60" cy="80" r="21" fill="#173a4a" stroke="#0d1117" strokeWidth="3" />
+        <circle cx="60" cy="80" r="16" fill="#1f5068" />
+        <rect x="40" y="168" width="40" height="10" rx="3" fill="#4c5868" stroke="#0d1117" strokeWidth="3" />
+      </svg>
+      <span className="pr-rwin">
+        <Robot robot={me.robot} />
+      </span>
+      <div className="pr-gauge" aria-label={`Brandstof ${level} van ${target}`}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <i
+            key={i}
+            className={`${i < have ? "given" : i < level ? "on" : ""}${i >= target ? " off" : ""}`}
+          />
+        ))}
+        <span className="pr-gmark" style={{ bottom: `${target * 10}%` }}>
+          {target}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function FuelStation({ me, onBack }: Props) {
   const game = useRun(FUEL.length);
@@ -133,7 +232,7 @@ function FuelStation({ me, onBack }: Props) {
   useEffect(() => {
     setAdded(0);
     setLaunch(false);
-    setSay(`Ik heb ${q.target} brandstof nodig. Er zit er al ${q.have} in. Tik de lege vakjes aan!`);
+    setSay(`Ik heb ${q.target} brandstof nodig. Er zit er al ${q.have} in. Hoeveel moet er nog bij?`);
   }, [game.step, game.run, q.target, q.have]);
 
   const total = q.have + added;
@@ -142,15 +241,15 @@ function FuelStation({ me, onBack }: Props) {
       good();
       setLaunch(true);
       setSay(`Ja! ${q.have} + ${added} = ${q.target}. Opstijgen!`);
-      setTimeout(game.next, 1400);
+      setTimeout(game.next, 1600);
     } else {
       bad();
       game.miss();
       shake(frame.current);
       setSay(
         total < q.target
-          ? "Hmm, nog niet genoeg. Tel nog eens?"
-          : "Oei, dat is te veel! Haal er een paar weg.",
+          ? "Hmm, nog niet genoeg. Kijk naar de meter!"
+          : "Oei, de tank loopt over! Haal er een paar weg.",
       );
     }
   };
@@ -159,43 +258,40 @@ function FuelStation({ me, onBack }: Props) {
     <Shell
       kicker="Planeet Tellen · missie 4"
       title="Tankstation"
-      {...game}
-      mistakes={game.mistakes}
       say={say}
       me={me}
       onBack={onBack}
-      onAgain={game.again}
+      status={<Steps step={game.step} total={game.total} />}
+      finish={finishOf(game)}
     >
       <div className="pr-fuel">
-        <div className={`pr-rocket${launch ? " up" : ""}`}>
-          <span className="pr-need">{q.target}</span>
-          <Robot robot={me.robot} />
-          <span className="pr-flame" />
+        <Rocket me={me} have={q.have} level={total} target={q.target} launch={launch} />
+        <div className="pr-console">
+          <span className="kicker">Brandstofcellen</span>
+          <div className="pr-frame" ref={frame}>
+            {Array.from({ length: 10 }, (_, i) => {
+              const given = i < q.have;
+              const on = i < total;
+              return (
+                <button
+                  key={i}
+                  className={`pr-cell${given ? " given" : on ? " on" : ""}`}
+                  disabled={given || launch}
+                  onClick={() => {
+                    click();
+                    setAdded(on ? i - q.have : i - q.have + 1);
+                  }}
+                  aria-label={`cel ${i + 1}`}
+                >
+                  <i />
+                </button>
+              );
+            })}
+          </div>
+          <button className="pr-btn big" disabled={launch} onClick={check}>
+            Tanken!
+          </button>
         </div>
-        <div className="pr-frame" ref={frame}>
-          {Array.from({ length: 10 }, (_, i) => {
-            const given = i < q.have;
-            const on = i < total;
-            const tooMuch = i >= q.target;
-            return (
-              <button
-                key={i}
-                className={`pr-cell${given ? " given" : on ? " on" : ""}${tooMuch ? " over" : ""}`}
-                disabled={given || launch}
-                onClick={() => {
-                  click();
-                  setAdded(on ? i - q.have : i - q.have + 1);
-                }}
-                aria-label={`vakje ${i + 1}`}
-              >
-                <i />
-              </button>
-            );
-          })}
-        </div>
-        <button className="sbtn go pr-check" disabled={launch} onClick={check}>
-          Tanken!
-        </button>
       </div>
     </Shell>
   );
@@ -214,6 +310,7 @@ function NumberLine({ me, onBack }: Props) {
   const q = JUMPS[Math.min(game.step, JUMPS.length - 1)];
   const answer = q.from + q.by;
   const [at, setAt] = useState(q.from);
+  const [hop, setHop] = useState(0);
   const [hops, setHops] = useState<[number, number][]>([]);
   const [wrong, setWrong] = useState<number | null>(null);
   const [say, setSay] = useState("");
@@ -224,9 +321,7 @@ function NumberLine({ me, onBack }: Props) {
     setHops([]);
     setWrong(null);
     setBusy(false);
-    setSay(
-      `Bliep staat op ${q.from}. Waar landt hij na ${q.by > 0 ? "+" : "−"} ${Math.abs(q.by)}? Tik het getal aan.`,
-    );
+    setSay(`Bliep staat op ${q.from}. Waar landt hij na ${q.by > 0 ? "+" : "−"} ${Math.abs(q.by)}?`);
   }, [game.step, game.run, q.from, q.by]);
 
   const pick = (n: number) => {
@@ -235,6 +330,7 @@ function NumberLine({ me, onBack }: Props) {
       bad();
       game.miss();
       setWrong(n);
+      setTimeout(() => setWrong(null), 600);
       setSay(
         q.by > 0
           ? "Probeer eerst naar 10 te springen. Hoeveel is dat?"
@@ -251,20 +347,19 @@ function NumberLine({ me, onBack }: Props) {
           [10, answer],
         ]
       : [[q.from, answer]];
-    path.forEach((hop, i) =>
+    path.forEach((step, i) =>
       setTimeout(() => {
-        setHops(h => [...h, hop]);
-        setAt(hop[1]);
+        setHops(h => [...h, step]);
+        setAt(step[1]);
+        setHop(k => k + 1);
         beep(500 + i * 200, 0.08, "triangle", 0.05);
-      }, i * 650),
+      }, i * 750),
     );
-    const sizes = path.map(([a, b]) => Math.abs(b - a)).join(" + ");
+    const sizes = path.map(([a, b]) => Math.abs(b - a));
     setSay(
-      ten
-        ? `Eerst ${sizes.split(" + ")[0]} naar 10, dan nog ${sizes.split(" + ")[1]}. Ik ben op ${answer}!`
-        : `Ik ben op ${answer}!`,
+      ten ? `Eerst ${sizes[0]} naar 10, dan nog ${sizes[1]}. Ik ben op ${answer}!` : `Ik ben op ${answer}!`,
     );
-    setTimeout(game.next, path.length * 650 + 900);
+    setTimeout(game.next, path.length * 750 + 1000);
   };
 
   const pos = (n: number) => `${(n / 20) * 100}%`;
@@ -272,41 +367,46 @@ function NumberLine({ me, onBack }: Props) {
     <Shell
       kicker="Planeet Sprong · missie 2"
       title="Getallenbaan"
-      {...game}
       say={say}
       me={me}
       onBack={onBack}
-      onAgain={game.again}
+      status={<Steps step={game.step} total={game.total} />}
+      finish={finishOf(game)}
     >
       <div className="pr-nl">
-        <div className="pr-sum">
-          {q.from} {q.by > 0 ? "+" : "−"} {Math.abs(q.by)} = <b>{busy ? answer : "?"}</b>
+        <div className="pr-sumcard">
+          <span>{q.from}</span>
+          <span className="op">{q.by > 0 ? "+" : "−"}</span>
+          <span>{Math.abs(q.by)}</span>
+          <span className="op">=</span>
+          <span className={`ans${busy ? " solved" : ""}`}>{busy ? answer : "?"}</span>
         </div>
         <div className="pr-track">
           <svg className="pr-arcs" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
             {hops.map(([a, b], i) => {
               const x1 = (a / 20) * 200;
               const x2 = (b / 20) * 200;
-              return (
-                <g key={i}>
-                  <path d={`M${x1} 38 Q${(x1 + x2) / 2} ${2} ${x2} 38`} />
-                  <text x={(x1 + x2) / 2} y="12">
-                    {b > a ? "+" : "−"}
-                    {Math.abs(b - a)}
-                  </text>
-                </g>
-              );
+              return <path key={i} d={`M${x1} 40 Q${(x1 + x2) / 2} 0 ${x2} 40`} pathLength={1} />;
             })}
           </svg>
+          {hops.map(([a, b], i) => (
+            <span key={i} className="pr-hoplabel" style={{ left: pos((a + b) / 2) }}>
+              {b > a ? "+" : "−"}
+              {Math.abs(b - a)}
+            </span>
+          ))}
           <span className="pr-hopper" style={{ left: pos(at) }}>
-            <Robot robot={me.robot} />
+            <span key={hop} className="pr-hopinner">
+              <Robot robot={me.robot} />
+            </span>
           </span>
-          <div className="pr-ticks">
+          <div className="pr-rail" />
+          <div className="pr-stones">
             {Array.from({ length: 21 }, (_, n) => (
               <button
                 key={n}
                 style={{ left: pos(n) }}
-                className={`${n === 10 ? "ten" : ""}${n === wrong ? " wrong" : ""}${busy && n === answer ? " right" : ""}`}
+                className={`${n === 10 ? "ten" : ""}${n % 5 === 0 ? " five" : ""}${n === wrong ? " wrong" : ""}${busy && n === answer ? " right" : ""}${n === q.from ? " from" : ""}`}
                 onClick={() => pick(n)}
               >
                 {n}
@@ -369,12 +469,14 @@ function SplitHouse({ me, onBack }: Props) {
   };
 
   const type = (n: number) => {
+    if (game.done) return;
+    click();
     if (n !== answer(active)) {
       bad();
       game.miss();
       setWrongRow(active);
-      const [a, b] = house.rows[active];
-      setSay(`${a ?? n} en ${b ?? n} is ${(a ?? b)! + n}. We zoeken ${house.roof}.`);
+      const known = (house.rows[active][0] ?? house.rows[active][1])!;
+      setSay(`${known} en ${n} is ${known + n}. We zoeken ${house.roof}.`);
       setTimeout(() => setWrongRow(null), 500);
       return;
     }
@@ -383,8 +485,8 @@ function SplitHouse({ me, onBack }: Props) {
     setFilled(nextFilled);
     const open = house.rows.findIndex((_, i) => nextFilled[i] === undefined);
     if (open === -1) {
-      setSay("Het hele huis is verlicht!");
-      setTimeout(game.next, 1200);
+      setSay("Het hele station is verlicht!");
+      setTimeout(game.next, 1300);
     } else {
       setActive(open);
       setSay("Goed zo! Volgende raam.");
@@ -394,32 +496,39 @@ function SplitHouse({ me, onBack }: Props) {
   return (
     <Shell
       kicker="Planeet Tien · missie 4"
-      title="Splitshuis"
-      {...game}
+      title="Splitsstation"
       say={say}
       me={me}
       onBack={onBack}
-      onAgain={game.again}
+      status={<Steps step={game.step} total={game.total} />}
+      finish={finishOf(game)}
     >
       <div className="pr-split">
-        <div className="pr-house">
-          <div className="pr-roof">
-            <span>{house.roof}</span>
+        <div className="pr-tower" key={`${game.run}-${game.step}`}>
+          <div className="pr-dome">
+            <span className="pr-antenna" />
+            <span className="pr-beacon">{house.roof}</span>
           </div>
-          {house.rows.map(([a, b], i) => (
-            <div
-              key={`${game.step}-${i}`}
-              className={`pr-floor${i === active && filled[i] === undefined ? " active" : ""}${filled[i] !== undefined ? " lit" : ""}${wrongRow === i ? " wrong" : ""}`}
-              onClick={() => filled[i] === undefined && setActive(i)}
-            >
-              <span>{a ?? filled[i] ?? "?"}</span>
-              <span>{b ?? filled[i] ?? "?"}</span>
-            </div>
-          ))}
+          {house.rows.map(([a, b], i) => {
+            const lit = filled[i] !== undefined;
+            const isActive = i === active && !lit;
+            return (
+              <div
+                key={i}
+                className={`pr-module${isActive ? " active" : ""}${lit ? " lit" : ""}${wrongRow === i ? " wrong" : ""}`}
+                onClick={() => !lit && setActive(i)}
+              >
+                <span className={a === null ? "hole" : ""}>{a ?? filled[i] ?? "?"}</span>
+                <span className="pr-joint" />
+                <span className={b === null ? "hole" : ""}>{b ?? filled[i] ?? "?"}</span>
+              </div>
+            );
+          })}
+          <div className="pr-legs" />
         </div>
-        <div className="pr-pad">
+        <div className="pr-keys">
           {Array.from({ length: 11 }, (_, n) => (
-            <button key={n} className="sbtn" onClick={() => type(n)}>
+            <button key={n} className={n === 10 ? "wide" : ""} onClick={() => type(n)}>
               {n}
             </button>
           ))}
@@ -429,98 +538,259 @@ function SplitHouse({ me, onBack }: Props) {
   );
 }
 
-function makeRain() {
-  return Array.from({ length: 8 }, () => {
-    const plus = Math.random() < 0.6;
-    const a = 2 + Math.floor(Math.random() * 9);
-    const b = plus ? 1 + (Math.floor(Math.random() * (20 - a)) % 9) : 1 + Math.floor(Math.random() * a);
-    const answer = plus ? a + b : a - b;
-    const options = new Set([answer]);
-    while (options.size < 3)
-      options.add(Math.max(0, answer + [-2, -1, 1, 2, 10, -10][Math.floor(Math.random() * 6)]));
-    return {
-      text: `${a} ${plus ? "+" : "−"} ${b}`,
-      answer,
-      options: [...options].sort(() => Math.random() - 0.5),
-    };
-  });
+interface Sum {
+  text: string;
+  answer: number;
 }
 
+function makeSum(): Sum {
+  const plus = Math.random() < 0.6;
+  if (plus) {
+    const a = 1 + Math.floor(Math.random() * 10);
+    const b = 1 + Math.floor(Math.random() * Math.min(9, 20 - a));
+    return { text: `${a} + ${b}`, answer: a + b };
+  }
+  const a = 3 + Math.floor(Math.random() * 16);
+  const b = 1 + Math.floor(Math.random() * Math.min(9, a));
+  return { text: `${a} − ${b}`, answer: a - b };
+}
+
+interface Meteor {
+  id: number;
+  value: number;
+  x: number;
+  y: number;
+  speed: number;
+  size: number;
+  spin: number;
+  state: "fall" | "boom" | "wrong" | "burn";
+  since: number;
+}
+
+const ROUND_SECONDS = 60;
+const SHIELDS = 3;
+const LANES = [12, 31, 50, 69, 88];
+
 function MeteorRain({ me, onBack }: Props) {
-  const game = useRun(8);
-  const [rain, setRain] = useState(makeRain);
-  const q = rain[Math.min(game.step, rain.length - 1)];
-  const [shields, setShields] = useState(3);
-  const [hit, setHit] = useState<number | null>(null);
-  const [wobble, setWobble] = useState<number | null>(null);
-  const [say, setSay] = useState("Schiet de meteoriet met het juiste antwoord!");
+  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [, setFrame] = useState(0);
+  const [say, setSay] = useState(
+    "Schiet de meteoriet met het juiste antwoord. Mis je er een, dan komt de som later terug!",
+  );
+  const world = useRef({
+    meteors: [] as Meteor[],
+    queue: [] as Sum[],
+    sum: makeSum(),
+    solved: 0,
+    misses: 0,
+    wrongTaps: 0,
+    time: ROUND_SECONDS,
+    nextSpawn: 0,
+    sinceCorrect: 0,
+    lastLane: -1,
+    id: 0,
+    laser: null as null | { x: number; y: number; at: number },
+    hitAt: 0,
+  });
+  const sky = useRef<HTMLDivElement>(null);
+
+  const start = () => {
+    click();
+    world.current = {
+      ...world.current,
+      meteors: [],
+      queue: [],
+      sum: makeSum(),
+      solved: 0,
+      misses: 0,
+      wrongTaps: 0,
+      time: ROUND_SECONDS,
+      nextSpawn: 0,
+      sinceCorrect: 0,
+      laser: null,
+    };
+    setSay("Schiet!");
+    setPhase("play");
+  };
+
+  const nextSum = () => {
+    const w = world.current;
+    w.sum = w.queue.length && Math.random() < 0.5 ? w.queue.shift()! : makeSum();
+    w.sinceCorrect = 2;
+  };
 
   useEffect(() => {
-    setHit(null);
-    setWobble(null);
-  }, [game.step, game.run]);
+    if (phase !== "play") return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const w = world.current;
+      w.time -= dt;
+      w.nextSpawn -= dt;
+      const fallSeconds = Math.max(4.2, 8 - w.solved * 0.18);
+      if (w.nextSpawn <= 0) {
+        const hasCorrect = w.meteors.some(m => m.state === "fall" && m.value === w.sum.answer);
+        const correct = !hasCorrect && (w.sinceCorrect >= 1 || Math.random() < 0.5);
+        let value = w.sum.answer;
+        if (!correct) {
+          do
+            value = Math.max(0, w.sum.answer + [-3, -2, -1, 1, 2, 3, 10, -10][Math.floor(Math.random() * 8)]);
+          while (value === w.sum.answer || value > 20);
+        }
+        w.sinceCorrect = correct ? 0 : w.sinceCorrect + 1;
+        let lane = Math.floor(Math.random() * LANES.length);
+        if (lane === w.lastLane) lane = (lane + 2) % LANES.length;
+        w.lastLane = lane;
+        w.meteors.push({
+          id: w.id++,
+          value,
+          x: LANES[lane] + (Math.random() * 6 - 3),
+          y: -0.12,
+          speed: (1 / fallSeconds) * (0.85 + Math.random() * 0.3),
+          size: 78 + Math.random() * 18,
+          spin: Math.random() * 360,
+          state: "fall",
+          since: now,
+        });
+        w.nextSpawn = Math.max(0.9, 1.6 - w.solved * 0.03);
+      }
+      for (const m of w.meteors) {
+        if (m.state === "fall" || m.state === "wrong") {
+          m.y += m.speed * dt;
+          m.spin += dt * 20;
+          if (m.state === "wrong" && now - m.since > 350) m.state = "fall";
+          if (m.y >= 0.86) {
+            m.state = "burn";
+            m.since = now;
+            if (m.value === w.sum.answer) {
+              w.misses++;
+              w.hitAt = now;
+              w.queue.push(w.sum);
+              bad();
+              setSay(
+                `Oei, die raakte het schild! ${w.sum.text} = ${w.sum.answer}. Die som komt straks terug.`,
+              );
+              nextSum();
+            }
+          }
+        }
+      }
+      w.meteors = w.meteors.filter(m => !(m.state !== "fall" && m.state !== "wrong" && now - m.since > 500));
+      if (w.time <= 0 || w.misses >= SHIELDS) {
+        w.time = Math.max(0, w.time);
+        setPhase("over");
+        return;
+      }
+      setFrame(f => f + 1);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [phase]);
 
-  const shoot = (value: number, i: number) => {
-    if (hit !== null) return;
-    if (value === q.answer) {
+  const shoot = (m: Meteor) => {
+    const w = world.current;
+    if (phase !== "play" || (m.state !== "fall" && m.state !== "wrong")) return;
+    if (m.value === w.sum.answer) {
       good();
-      setHit(i);
-      setSay(["Raak!", "Boem!", "Super!", "Wauw, snel!"][game.step % 4]);
-      setTimeout(game.next, 600);
+      m.state = "boom";
+      m.since = performance.now();
+      w.laser = { x: m.x, y: m.y, at: m.since };
+      w.solved++;
+      setSay(["Raak!", "Boem!", "Super!", "Wauw, snel!", "Knap!"][w.solved % 5]);
+      nextSum();
     } else {
       bad();
-      game.miss();
-      setWobble(i);
-      setTimeout(() => setWobble(null), 400);
+      w.wrongTaps++;
+      m.state = "wrong";
+      m.since = performance.now();
     }
   };
 
-  const landed = (value: number) => {
-    if (value !== q.answer || hit !== null || game.step >= game.total) return;
-    bad();
-    game.miss();
-    setShields(s => Math.max(0, s - 1));
-    setSay(`Oei, die raakte het schild. ${q.text} = ${q.answer}.`);
-    game.next();
-  };
+  const w = world.current;
+  const now = performance.now();
+  const solvedStars = w.solved >= 15 ? 3 : w.solved >= 8 ? 2 : 1;
+  const finish: Finish | null =
+    phase === "over"
+      ? {
+          stars: solvedStars,
+          title: w.misses >= SHIELDS ? "Schild op!" : "Tijd om!",
+          text: `Je schoot ${w.solved} ${w.solved === 1 ? "som" : "sommen"} kapot.`,
+          onAgain: start,
+        }
+      : null;
 
   return (
     <Shell
       kicker="Planeet Bliksem · missie 1"
       title="Meteorietenregen"
-      {...game}
       say={say}
       me={me}
       onBack={onBack}
-      onAgain={() => {
-        setRain(makeRain());
-        setShields(3);
-        game.again();
-      }}
+      finish={finish}
+      status={
+        <span className="pr-hud">
+          <span className="pr-score">
+            <b>{w.solved}</b> raak
+          </span>
+          <span className="pr-shields" aria-label={`${SHIELDS - w.misses} schilden`}>
+            {Array.from({ length: SHIELDS }, (_, i) => (
+              <i key={i} className={i < SHIELDS - w.misses ? "on" : ""} />
+            ))}
+          </span>
+        </span>
+      }
     >
-      <div className="pr-rain">
-        <div className="pr-shields" aria-label="schild">
-          {Array.from({ length: 3 }, (_, i) => (
-            <i key={i} className={i < shields ? "on" : ""} />
-          ))}
+      <div className={`pr-rain${now - w.hitAt < 400 ? " hit" : ""}`}>
+        <div className="pr-timer">
+          <i style={{ width: `${(w.time / ROUND_SECONDS) * 100}%` }} className={w.time < 10 ? "low" : ""} />
         </div>
-        <div className="pr-sky" key={`${game.run}-${game.step}`}>
-          {q.options.map((value, i) => (
+        <div className="pr-sky" ref={sky}>
+          {w.meteors.map(m => (
             <button
-              key={i}
-              className={`pr-meteor${hit === i ? " boom" : ""}${wobble === i ? " wobble" : ""}`}
-              style={{ left: `${12 + i * 30}%`, animationDelay: `${i * 0.35}s` }}
-              onClick={() => shoot(value, i)}
-              onAnimationEnd={event => event.animationName === "pr-fall" && landed(value)}
+              key={m.id}
+              className={`pr-meteor ${m.state}`}
+              style={{
+                left: `${m.x}%`,
+                top: `${m.y * 100}%`,
+                width: m.size,
+                height: m.size,
+              }}
+              onPointerDown={() => shoot(m)}
             >
-              {value}
+              <span className="rock" style={{ rotate: `${m.spin}deg` }} />
+              <b>{m.value}</b>
             </button>
           ))}
+          {w.laser && now - w.laser.at < 180 && (
+            <svg className="pr-laser" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="50" y1="100" x2={w.laser.x} y2={w.laser.y * 100 + 6} />
+            </svg>
+          )}
         </div>
+        <div className="pr-shieldline" />
         <div className="pr-base">
-          <span className="pr-display mono">{q.text} = ?</span>
           <Robot robot={me.robot} />
+          <span className="pr-display">
+            {phase === "play" ? (
+              <>
+                {w.sum.text} = <b>?</b>
+              </>
+            ) : (
+              "– – –"
+            )}
+          </span>
         </div>
+        {phase === "ready" && (
+          <div className="pr-ready">
+            <p>60 seconden · 3 schilden</p>
+            <button className="pr-btn big" onClick={start}>
+              Start!
+            </button>
+          </div>
+        )}
       </div>
     </Shell>
   );
@@ -529,6 +799,6 @@ function MeteorRain({ me, onBack }: Props) {
 export const LEVELS = [
   { key: "A", name: "Tankstation (tienrooster)", Component: FuelStation },
   { key: "B", name: "Getallenbaan (sprong over 10)", Component: NumberLine },
-  { key: "C", name: "Splitshuis (splitsen)", Component: SplitHouse },
-  { key: "D", name: "Meteorietenregen (vlot rekenen)", Component: MeteorRain },
+  { key: "C", name: "Splitsstation (splitsen)", Component: SplitHouse },
+  { key: "D", name: "Meteorietenregen (60 s, 3 schilden)", Component: MeteorRain },
 ];
