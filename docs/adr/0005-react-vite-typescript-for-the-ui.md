@@ -1,4 +1,4 @@
-# 0010. React, Vite and TypeScript for the UI
+# 0005. React, Vite and TypeScript for the UI
 
 - Status: Proposed
 - Date: 2026-12-04
@@ -6,7 +6,7 @@
 
 ## Context
 
-Two big changes are coming: a second language ([0011](0011-internationalisation-with-own-dictionaries.md)) and a second universe ([0012](0012-maths-universe-focused-on-practice.md)). The current UI ([0002](0002-plain-javascript-modules-without-build-step.md)) builds HTML from strings, writes code in a very compact style and shares one global object. That makes it hard for the owner to read the code and to steer changes. Doing the move before the maths universe exists means converting one game instead of two.
+Two big changes are coming: a second language ([0006](0006-internationalisation-with-own-dictionaries.md)) and a second universe, a maths game ([#17](https://github.com/JasperVercammen/codeer-met-bliep/issues/17)). Today the game is plain HTML, CSS and native ES modules without a build step or dependencies. The UI builds HTML from strings, writes code in a very compact style and shares one global object. That makes it hard for the owner to read the code and to steer changes. Doing the move before the maths universe exists means converting one game instead of two.
 
 ## Decision
 

@@ -1,4 +1,4 @@
-# 0007. Levels as data, every level verified by tests
+# 0003. Levels as data, every level verified by tests
 
 - Status: Accepted
 - Date: 2026-12-04 (recorded afterwards)
@@ -14,5 +14,5 @@ Missions are plain JavaScript objects, one file per planet in `js/levels/`. Prog
 ## Consequences
 
 - Missions can be changed with confidence; a broken one makes `node --test` fail.
-- Level texts (names, hints, walkthroughs) sit inside the same objects as the puzzle data, which makes translation harder (see [0011](0011-internationalisation-with-own-dictionaries.md)).
+- Level texts (names, hints, walkthroughs) sit inside the same objects as the puzzle data, which makes translation harder (see [0006](0006-internationalisation-with-own-dictionaries.md)).
 - The engine must stay usable without a browser (`headless`, `simulate`), which also makes it easy to keep during a UI rewrite.

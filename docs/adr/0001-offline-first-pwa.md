@@ -1,4 +1,4 @@
-# 0003. Offline-first PWA with a hand-written service worker
+# 0001. Offline-first PWA with a hand-written service worker
 
 - Status: Accepted
 - Date: 2026-12-04 (recorded afterwards; introduced in 802da10)
@@ -15,4 +15,4 @@ Ship the game as an installable Progressive Web App (`manifest.webmanifest`) wit
 
 - The whole game works offline after the first visit.
 - Every new file must be added to `CORE` (`tests/offline.test.mjs` checks scripts and stylesheets), and `VERSION` must be bumped to make clients refresh their cache.
-- A move to a bundler (see [0010](0010-react-vite-typescript-for-the-ui.md)) would replace the hand-written list with a generated one.
+- A move to a bundler (see [0005](0005-react-vite-typescript-for-the-ui.md)) would replace the hand-written list with a generated one.

@@ -1,4 +1,4 @@
-# 0008. Daily missions generated from the date
+# 0004. Daily missions generated from the date
 
 - Status: Accepted
 - Date: 2026-12-04 (recorded afterwards)

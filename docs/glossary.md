@@ -71,5 +71,5 @@ Full tile list: [planeten.md](planeten.md#board-tiles).
 
 | Term | Meaning |
 |---|---|
-| **Universe** | A self-contained game inside the app with its own content and gameplay, sharing pilots, stars, look and offline support. Today there is one: coding. A maths universe is proposed in [ADR 0012](adr/0012-maths-universe-focused-on-practice.md) |
-| **i18n** | Showing the game in more than one language. See [ADR 0011](adr/0011-internationalisation-with-own-dictionaries.md) |
+| **Universe** | A self-contained game inside the app with its own content and gameplay, sharing pilots, stars, look and offline support. Today there is one: coding. A maths universe is proposed in [#17](https://github.com/JasperVercammen/codeer-met-bliep/issues/17) |
+| **i18n** | Showing the game in more than one language. See [ADR 0006](adr/0006-internationalisation-with-own-dictionaries.md) |

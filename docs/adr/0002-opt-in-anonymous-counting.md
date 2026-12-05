@@ -1,4 +1,4 @@
-# 0006. Opt-in anonymous counting via GoatCounter
+# 0002. Opt-in anonymous counting via GoatCounter
 
 - Status: Accepted
 - Date: 2026-12-04 (recorded afterwards; introduced in #11)
