@@ -22,6 +22,7 @@ import {
   BinIcon,
   BliepHead,
   HintIcon,
+  PenIcon,
   PlayIcon,
   ResetIcon,
   SpeedIcon,
@@ -314,6 +315,12 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   <SpeedIcon />
                   <span className="lbl">{session.fast ? "Snel" : "Normaal"}</span>
                 </button>
+                {!mission && (
+                  <button className="btn" onClick={() => session.example()}>
+                    <PenIcon />
+                    Voorbeeld
+                  </button>
+                )}
                 <button
                   className={"btn" + (fix ? " reset" : "")}
                   aria-label={fix ? "Kapot programma terugzetten" : "Alles wissen"}

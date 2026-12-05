@@ -121,6 +121,9 @@ test("a new block's lesson shows once, with a demo and a practice board", async 
   expect(screen.getByText("Uitleg")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Sluiten ✕" }));
   expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "? Uitleg" }));
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("a wrong practice choice is crossed out and a skipped lesson counts as seen for that pilot", async () => {

@@ -29,6 +29,7 @@ export interface SpecClause {
 
 export interface SpecBlock {
   setvar?: number;
+  color?: number;
   loop?: number | "stars" | "var";
   body?: Spec;
   until?: Spec;

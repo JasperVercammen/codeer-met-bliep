@@ -241,15 +241,41 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
   const lesson = lessons[k];
   const last = k === lessons.length - 1;
 
-  useEffect(() => {
-    document.body.classList.add("les-open");
-    return () => document.body.classList.remove("les-open");
-  }, []);
-
+  const root = useRef<HTMLDivElement>(null);
   const close = () => {
     markLessonsSeen(replay ? lessons.filter((_, j) => viewed.current.has(j)) : lessons);
     onClose();
   };
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+
+  useEffect(() => {
+    document.body.classList.add("les-open");
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeRef.current();
+      }
+      if (event.key !== "Tab" || !root.current) return;
+      const focusable = [
+        ...root.current.querySelectorAll<HTMLButtonElement>("button:not([disabled]):not([hidden])"),
+      ];
+      const focused = focusable.indexOf(document.activeElement as HTMLButtonElement);
+      const atEdge = event.shiftKey ? focused === 0 : focused === focusable.length - 1;
+      if (focusable.length && (focused < 0 || atEdge)) {
+        event.preventDefault();
+        focusable[event.shiftKey ? focusable.length - 1 : 0].focus();
+      }
+    };
+    addEventListener("keydown", onKeyDown, true);
+    return () => {
+      removeEventListener("keydown", onKeyDown, true);
+      document.body.classList.remove("les-open");
+    };
+  }, []);
   const look = (j: number) => {
     viewed.current.add(j);
     setK(j);
@@ -259,6 +285,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
   return (
     <div
       className="les"
+      ref={root}
       onClick={event => {
         if (event.target === event.currentTarget) close();
       }}

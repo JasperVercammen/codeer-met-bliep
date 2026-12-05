@@ -1,4 +1,4 @@
-import type { Board, BlockType, Mission, Program } from "../../universes/coding/types.ts";
+import type { Board, BlockType, Mission, Program, ProgramNode } from "../../universes/coding/types.ts";
 import { CONTAINERS, COLORS, DIR_ORDER, REL_ORDER } from "../../universes/coding/defs.ts";
 import {
   type Outcome,
@@ -19,8 +19,9 @@ import {
 } from "../../universes/coding/editing.ts";
 import { sensesOf } from "../../universes/coding/features.ts";
 import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import { DRAWING_EXAMPLES } from "../../universes/coding/examples.ts";
 import { MISSIONS, NUDGES } from "../../universes/coding/levels/index.ts";
-import { changesFor, fixPar, fixScore, fromSpec, usesMagic } from "../../universes/coding/program.ts";
+import { changesFor, fixPar, fixScore, fromSpec, nextId, usesMagic } from "../../universes/coding/program.ts";
 import { recordMissionEvent } from "../../core/analytics.ts";
 import { createSignal } from "../../core/store.ts";
 import { beep } from "../../core/sound.ts";
@@ -45,6 +46,8 @@ export interface WinInfo {
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const cycle = <T>(items: T[], value: T) => items[(items.indexOf(value) + 1) % items.length];
+
+let nextExample = 0;
 
 const workspaces = new Map<number | "draw", Workspace>();
 let fast = false;
@@ -343,6 +346,14 @@ export class MissionSession {
         "hint",
       );
     this.hintStep = Math.min(2, this.hintStep + 1);
+  }
+
+  example() {
+    if (this.running) return;
+    const example = DRAWING_EXAMPLES[nextExample];
+    nextExample = (nextExample + 1) % DRAWING_EXAMPLES.length;
+    this.replace(fromSpec(example.program), fromSpec(example.magic));
+    this.say(example.intro);
   }
 
   toggleFast() {

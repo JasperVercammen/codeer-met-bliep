@@ -18,7 +18,8 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   const { MissionControl } = await import("../../src/app/screens/missionControl/MissionControl.tsx");
   const onMission = vi.fn();
   const onStarMap = vi.fn();
-  render(<MissionControl onStarMap={onStarMap} onMission={onMission} onDrawingBoard={vi.fn()} onSwitchPilot={vi.fn()} />);
+  const onDrawingBoard = vi.fn();
+  render(<MissionControl onStarMap={onStarMap} onMission={onMission} onDrawingBoard={onDrawingBoard} onSwitchPilot={vi.fn()} />);
 
   expect(screen.getByText("Hoi Mats!")).toBeTruthy();
   expect(screen.getByText("Navigator")).toBeTruthy();
@@ -33,4 +34,6 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   expect(onMission).toHaveBeenCalledWith(FIRST_DAILY + 1);
   await user.click(screen.getByRole("button", { name: /Verder vliegen/ }));
   expect(onStarMap).toHaveBeenCalledWith(12);
+  await user.click(screen.getByRole("button", { name: /Tekenblad/ }));
+  expect(onDrawingBoard).toHaveBeenCalled();
 });
