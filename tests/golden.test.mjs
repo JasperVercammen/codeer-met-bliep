@@ -1,11 +1,11 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { DIR_ORDER } from "../js/defs.js";
-import { botAt, headless, world } from "../js/engine.js";
-import { dailyFor, mulberry32 } from "../js/levels/daily.js";
-import { FIRST_DAILY, LEVELS } from "../js/levels/index.js";
-import { fromSpec } from "../js/program.js";
+import { DIR_ORDER } from "../src/universes/coding/defs.ts";
+import { botAt, headless, world } from "../src/universes/coding/engine.ts";
+import { dailyFor, mulberry32 } from "../src/universes/coding/levels/daily.ts";
+import { FIRST_DAILY, LEVELS } from "../src/universes/coding/levels/index.ts";
+import { fromSpec } from "../src/universes/coding/program.ts";
 
 const FIXTURE = new URL("./golden.json", import.meta.url);
 const GEN_SETS = 3;

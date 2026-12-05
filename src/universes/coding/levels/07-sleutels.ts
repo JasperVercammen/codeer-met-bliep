@@ -1,4 +1,5 @@
-export const planet7=[
+import type { Mission } from "../types.ts";
+export const planet7:Mission[]=[
   {id:"k1",w:7,name:"De sleutel",best:7,sol:["right","right","down","up","right","right","right"],
    hint:"Nieuw: een deur op slot! Pak eerst de gele sleutel. Rijdt Bliep daarna tegen de gele deur, dan gaat hij open.",
    howto:"Rechts, rechts, omlaag (sleutel!), omhoog, rechts, rechts, rechts.",map:["R..A.B","..a###"]},

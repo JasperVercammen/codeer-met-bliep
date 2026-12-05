@@ -1,7 +1,7 @@
 import { test, beforeEach } from "vitest";
 import assert from "node:assert/strict";
 import "./storage.mjs";
-import { active, addPlayer, isLoaded, key, loadPlayers, players, removePlayer, setActive, updatePlayer } from "../js/players.js";
+import { active, addPlayer, isLoaded, key, loadPlayers, players, removePlayer, setActive, updatePlayer } from "../src/core/players.ts";
 
 const clear = () => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); };
 beforeEach(() => { clear(); loadPlayers(); });

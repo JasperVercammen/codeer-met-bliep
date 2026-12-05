@@ -1,6 +1,6 @@
-import { newBlocks } from "./features.js";
-import { DIFF, TODAY } from "./levels/daily.js";
-import { DAILY, FIRST_DAILY, LEVELS, WORLDS } from "./levels/index.js";
+import { newBlocks } from "../src/universes/coding/features.ts";
+import { DIFF, TODAY } from "../src/universes/coding/levels/daily.ts";
+import { DAILY, FIRST_DAILY, LEVELS, WORLDS } from "../src/universes/coding/levels/index.ts";
 import { beep } from "./sound.js";
 import { S, progress, streak, unlocked } from "./state.js";
 import { teach } from "./ui/lessons.js";

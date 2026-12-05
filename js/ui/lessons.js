@@ -1,10 +1,10 @@
 import { robotSVG } from "./art.js";
-import { DIR_ORDER, ICON, LABEL, clauseText, condText } from "../defs.js";
-import { parse } from "../engine.js";
-import { cardOf } from "../features.js";
-import { fillGap, lessonTrace, lessonsAbout, lessonsFor, markSeen, pendingLessons } from "../lessons.js";
-import { ROBOTS, myRobot } from "../players.js";
-import { fromSpec } from "../program.js";
+import { DIR_ORDER, ICON, LABEL, clauseText, condText } from "../../src/universes/coding/defs.ts";
+import { parse } from "../../src/universes/coding/engine.ts";
+import { cardOf } from "../../src/universes/coding/features.ts";
+import { fillGap, lessonTrace, lessonsAbout, lessonsFor, markSeen, pendingLessons } from "../../src/universes/coding/lessons.ts";
+import { ROBOTS, myRobot } from "../../src/core/players.ts";
+import { fromSpec } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, level } from "../state.js";
 import { $, sleep } from "../util.js";

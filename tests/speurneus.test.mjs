@@ -1,8 +1,8 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { starsFor } from "../js/engine.js";
-import { LEVELS, WORLDS } from "../js/levels/index.js";
-import { changesFor, fixBest, fromSpec } from "../js/program.js";
+import { starsFor } from "../src/universes/coding/engine.ts";
+import { LEVELS, WORLDS } from "../src/universes/coding/levels/index.ts";
+import { changesFor, fixBest, fromSpec } from "../src/universes/coding/program.ts";
 
 const at = id => LEVELS.findIndex(L => L.id === id);
 const repairs = LEVELS.map((L, i) => ({ L, i })).filter(({ L }) => L.start);

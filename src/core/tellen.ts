@@ -1,8 +1,9 @@
-import { DIFF } from "./levels/daily.js";
+import type { Mission } from "../universes/coding/types.ts";
+import { DIFF } from "../universes/coding/levels/daily.ts";
 
 const KEY="bliep-tellen";
-let choice=null,loaded=false;
-const queue=[];
+let choice:string|null=null,loaded=false;
+const queue:{path:string,title:string,event:boolean}[]=[];
 try{choice=localStorage.getItem(KEY)}catch(e){}
 
 export const asked=()=>choice==="ja"||choice==="nee";
@@ -17,19 +18,19 @@ function load(){
   s.onload=flush;s.onerror=()=>{loaded=false;s.remove()};document.head.appendChild(s);
 }
 
-export function setCounting(on){
+export function setCounting(on:boolean){
   choice=on?"ja":"nee";
-  try{localStorage.setItem(KEY,choice)}catch(e){}
+  try{localStorage.setItem(KEY,choice as string)}catch(e){}
   if(on)load();else queue.length=0;
 }
 
-export function tel(path,title){
+export function tel(path:string,title?:string){
   if(choice!=="ja")return;
   queue.push({path,title:title||path,event:true});
   if(queue.length>20)queue.shift();
   flush();
 }
 
-export const telMissie=(L,i,what)=>tel(L.daily?`dag-${L.daily}/${what}`:`missie-${i+1}/${what}`,L.daily?`Dag ${DIFF[L.daily]}`:`${i+1}. ${L.name}`);
+export const telMissie=(L:Mission,i:number,what:string)=>tel(L.daily?`dag-${L.daily}/${what}`:`missie-${i+1}/${what}`,L.daily?`Dag ${DIFF[L.daily]}`:`${i+1}. ${L.name}`);
 
 if(choice==="ja")load();

@@ -1,13 +1,14 @@
-import { COLORS, DIRS, DIR_ORDER, KEYCOL, MAXSTEPS, countSpec, isVar } from "./defs.js";
-import { LEVELS } from "./levels/index.js";
-import { changesFor, fixScore, fromSpec } from "./program.js";
-import { beep } from "./sound.js";
-import { S, cur, curFn, fns, level, noElse, programs } from "./state.js";
+import type { Board, Mission, Program, ProgramNode, Spec } from "./types.ts";
+import { COLORS, DIRS, DIR_ORDER, KEYCOL, MAXSTEPS, countSpec, isVar } from "./defs.ts";
+import { LEVELS } from "./levels/index.ts";
+import { changesFor, fixScore, fromSpec } from "./program.ts";
+import { beep } from "../../../js/sound.js";
+import { S, cur, curFn, fns, level, noElse, programs } from "../../../js/state.js";
 
 export const view={reset(){},hud(){}};
 export let world;
-export function parse(rows){
-  const H=rows.length,W=rows[0].length,rocks=new Set(),stars=[],doors=new Map(),keyItems=new Map(),gates=new Map(),buttons=new Set(),bdoors=new Set(),starts=[[0,0]],goals=[];
+export function parse(rows:Board){
+  const H=rows.length,W=rows[0].length,rocks=new Set<string>(),stars:string[]=[],doors=new Map<string,string>(),keyItems=new Map<string,string>(),gates=new Map<string,string>(),buttons=new Set<string>(),bdoors=new Set<string>(),starts=[[0,0]],goals:number[][]=[];
   rows.forEach((r,y)=>[...r].forEach((c,x)=>{
     const k=x+","+y;
     if(c==="R"||c==="r")starts[c==="R"?0:1]=[x,y];else if(c==="B"||c==="b")goals[c==="B"?0:1]=[x,y];else if(c==="*")stars.push(k);else if(c==="#")rocks.add(k);
@@ -190,19 +191,19 @@ export function* play(){
   world.sad=1;beep(200,.2,"triangle");
   return{msg:left?`Bliep heeft nog niet alle sterren. Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`:"Bliep is nog niet bij de batterij. Nog even proberen!"};
 }
-export function simulate(i,spec,fnSpec=[],boards=null,lv=null){return headless(i,fromSpec(spec),fromSpec(fnSpec),boards,lv)}
-export function looseLoop(i,prog,fn,boards,lv=null){
-  const loops=[],walk=list=>list.forEach(n=>{if(n.type==="loop"&&(!n.src||n.src==="num"))loops.push(n);["body","els"].forEach(k=>n[k]&&walk(n[k]))});
+export function simulate(i:number,spec:Spec,fnSpec:Spec=[],boards:Board[]|null=null,lv:Mission|null=null){return headless(i,fromSpec(spec),fromSpec(fnSpec),boards,lv)}
+export function looseLoop(i:number,prog:Program,fn:Program,boards:Board[]|null,lv:Mission|null=null){
+  const loops:ProgramNode[]=[],walk=(list:Program)=>list.forEach(n=>{if(n.type==="loop"&&(!n.src||n.src==="num"))loops.push(n);(["body","els"] as const).forEach(k=>n[k]&&walk(n[k]))});
   walk(prog);walk(fn);
-  return loops.some(n=>{n.n--;try{return headless(i,prog,fn,boards,lv).every(r=>r==="win")}finally{n.n++}});
+  return loops.some(n=>{(n.n as number)--;try{return headless(i,prog,fn,boards,lv).every(r=>r==="win")}finally{(n.n as number)++}});
 }
-export function starsFor(i,spec,fnSpec=[],boards=null,lv=null){
+export function starsFor(i:number,spec:Spec,fnSpec:Spec=[],boards:Board[]|null=null,lv:Mission|null=null){
   const prog=fromSpec(spec),fn=fromSpec(fnSpec);
   if(headless(i,prog,fn,boards,lv).some(r=>r!=="win"))return 0;
   const L=lv||LEVELS[i],loose=looseLoop(i,prog,fn,boards,lv);
   return L.start?Math.max(1,fixScore(L,changesFor(L,fromSpec(spec),fromSpec(fnSpec)))-(loose?1:0)):scoreFor(L,countSpec(spec)+countSpec(fnSpec),loose);
 }
-export function headless(i,prog,fn,boards=null,lv=null,onStep=null){
+export function headless(i:number,prog:Program,fn:Program,boards:Board[]|null=null,lv:Mission|null=null,onStep:((value:any,b:number)=>void)|null=null):string[]{
   const keep={mode:S.mode,li:S.li,maps:S.maps,bi:S.bi,world,p:programs[i],f:fns[i],snd:S.soundOn,L:LEVELS[i]};
   try{
     S.mode="level";S.li=i;if(lv)LEVELS[i]=lv;S.soundOn=false;programs[i]=prog;fns[i]=fn;
@@ -214,4 +215,4 @@ export function headless(i,prog,fn,boards=null,lv=null,onStep=null){
     });
   }finally{({mode:S.mode,li:S.li,maps:S.maps,bi:S.bi,world}=keep);LEVELS[i]=keep.L;programs[i]=keep.p;fns[i]=keep.f;S.soundOn=keep.snd;view.reset()}
 }
-export function scoreFor(L,n,loose=false){return Math.max(1,(n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1)-(loose?1:0))}
+export function scoreFor(L:Mission,n:number,loose=false){return Math.max(1,(n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1)-(loose?1:0))}

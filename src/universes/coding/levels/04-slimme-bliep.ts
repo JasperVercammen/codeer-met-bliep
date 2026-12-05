@@ -1,6 +1,7 @@
-import { S3MAPS, detourRows, flipH, flipV, rockRows, stair, transpose } from "./generators.js";
+import type { Mission } from "../types.ts";
+import { S3MAPS, detourRows, flipH, flipV, rockRows, stair, transpose } from "./generators.ts";
 
-export const planet4=[
+export const planet4:Mission[]=[
   {id:"14",w:4,name:"Hoe ver?",best:2,sol:[{until:["right"]}],loop:true,until:true,
    hint:"Nieuw: ‘herhaal tot de batterij’. Bliep blijft gaan tot hij er is. Je programma moet werken op alle 3 de borden!",
    tip:"Kijk eerst naar alle borden. Bij Start probeert Bliep ze een voor een.",

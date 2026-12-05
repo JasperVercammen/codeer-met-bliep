@@ -1,13 +1,13 @@
-import { looseLoop, play, resetWorld, scoreFor, world } from "../engine.js";
-import { howtoOf } from "../levels/daily.js";
-import { NUDGE } from "../levels/index.js";
-import { changesFor, fixBest, fixScore, total } from "../program.js";
+import { looseLoop, play, resetWorld, scoreFor, world } from "../../src/universes/coding/engine.ts";
+import { howtoOf } from "../../src/universes/coding/levels/daily.ts";
+import { NUDGE } from "../../src/universes/coding/levels/index.ts";
+import { changesFor, fixBest, fixScore, total } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, cur, curFn, level, progress, save } from "../state.js";
 import { renderProgram } from "./blocks.js";
 import { renderBoards, say } from "./level.js";
 import { $, sleep } from "../util.js";
-import { telMissie } from "../tellen.js";
+import { telMissie } from "../../src/core/tellen.ts";
 
 const elFor=id=>document.querySelector(`.chip[data-id="${id}"],.loop[data-id="${id}"]`);
 function mark(st){

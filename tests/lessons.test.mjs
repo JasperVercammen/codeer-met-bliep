@@ -1,9 +1,9 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import "./storage.mjs";
-import { newBlocks } from "../js/features.js";
-import { LESSONS, fillGap, lessonResults, lessonsFor, markSeen, pendingLessons } from "../js/lessons.js";
-import { LEVELS } from "../js/levels/index.js";
+import { newBlocks } from "../src/universes/coding/features.ts";
+import { LESSONS, fillGap, lessonResults, lessonsFor, markSeen, pendingLessons } from "../src/universes/coding/lessons.ts";
+import { LEVELS } from "../src/universes/coding/levels/index.ts";
 
 const at = id => LEVELS.findIndex(L => L.id === id);
 

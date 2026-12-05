@@ -1,5 +1,6 @@
+import type { Board } from "../types.ts";
 export function stair(n){
-  const rows=[];
+  const rows:string[]=[];
   for(let y=0;y<=n;y++){let r="";for(let x=0;x<=n;x++)r+=(x===0&&y===0)?"R":(x===n&&y===n)?"B":(y>x?"#":".");rows.push(r)}
   return rows;
 }
@@ -8,7 +9,7 @@ export const flipV=rows=>rows.slice().reverse();
 export const flipH=rows=>rows.map(r=>[...r].reverse().join(""));
 export function randomBoards(rand=Math.random){
   const rnd=n=>Math.floor(rand()*n);
-  const out=[];
+  const out:Board[]=[];
   for(let k=0;k<3;k++){
     const W=6+rnd(3),H=4+rnd(2);
     const g=[...Array(H)].map(()=>Array(W).fill("."));
@@ -30,7 +31,7 @@ export function randomBoards(rand=Math.random){
 }
 export function rockRows(rand=Math.random){
   const rnd=n=>Math.floor(rand()*n);
-  const out=[];
+  const out:Board[]=[];
   for(let k=0;k<3;k++){
     const W=8+rnd(3),top=Array(W).fill("."),bot=Array(W).fill("."),used=new Set();
     for(let x=2+rnd(2);x<=W-3;x+=3+rnd(2)){top[x]="#";top[x+1]="*";used.add(x-1);used.add(x);used.add(x+1)}
@@ -42,7 +43,7 @@ export function rockRows(rand=Math.random){
   return out;
 }
 export function detourRows(rand=Math.random){
-  const rnd=n=>Math.floor(rand()*n),out=[];
+  const rnd=n=>Math.floor(rand()*n),out:Board[]=[];
   let over=0,under=0;
   for(let k=0;k<3;k++){
     const W=9+rnd(3),rows=[0,1,2].map(()=>Array(W).fill("."));
@@ -58,7 +59,7 @@ export function detourRows(rand=Math.random){
   return out;
 }
 export function starPaths(rand=Math.random){
-  const rnd=n=>Math.floor(rand()*n),out=[];
+  const rnd=n=>Math.floor(rand()*n),out:Board[]=[];
   let ups=0,rocks=0;
   while(out.length<3){
     const W=6+rnd(3),H=4+rnd(2),g=[...Array(H)].map(()=>Array(W).fill("."));
@@ -83,7 +84,7 @@ export function starPaths(rand=Math.random){
   return out;
 }
 export function dropBoards(rand,{mark="star",edge=true,single=false,endRight=false,endDown=false}={}){
-  const rnd=n=>Math.floor(rand()*n),out=[];
+  const rnd=n=>Math.floor(rand()*n),out:Board[]=[];
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   for(let k=0;k<3;k++){
     const W=5+rnd(3),H=4+rnd(2),g=[...Array(H)].map(()=>Array(W).fill("."));
@@ -110,7 +111,7 @@ export function dropBoards(rand,{mark="star",edge=true,single=false,endRight=fal
 }
 const MAZE_D=[[1,0],[0,1],[-1,0],[0,-1]];
 export function trailMazes(rand=Math.random){
-  const rnd=n=>Math.floor(rand()*n),out=[],D=MAZE_D;
+  const rnd=n=>Math.floor(rand()*n),out:Board[]=[],D=MAZE_D;
   const rules=[f=>f(1)?1:f(0)?0:3,f=>f(3)?3:f(0)?0:1,f=>f(0)?0:1,f=>f(0)?0:3,f=>f(0)?0:f(1)?1:3];
   const solves=(g,W,H,stars,rule)=>{
     let x=0,y=0,d=0,left=new Set(stars);
@@ -126,9 +127,9 @@ export function trailMazes(rand=Math.random){
   for(let tries=0;out.length<3;tries++){
     const g=carveMaze(rnd,5,4),W=g[0].length,H=g.length;
     for(let k=0;k<4;k++){const x=1+rnd(W-2),y=1+rnd(H-2);if((x+y)%2&&g[y][x]==="#")g[y][x]="."}
-    const prev=new Map([["0,0",null]]),q=[[0,0]];
-    while(q.length){const[x,y]=q.shift();for(const[dx,dy]of D){const a=x+dx,b=y+dy,k=a+","+b;if(a>=0&&b>=0&&a<W&&b<H&&g[b][a]!=="#"&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b])}}}
-    const path=[];for(let c=prev.get((W-1)+","+(H-1));c&&c+""!=="0,0";c=prev.get(c+""))path.push(c+"");
+    const prev=new Map<string,number[]|null>([["0,0",null]]),q=[[0,0]];
+    while(q.length){const[x,y]=q.shift() as number[];for(const[dx,dy]of D){const a=x+dx,b=y+dy,k=a+","+b;if(a>=0&&b>=0&&a<W&&b<H&&g[b][a]!=="#"&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b])}}}
+    const path:string[]=[];for(let c=prev.get((W-1)+","+(H-1));c&&c+""!=="0,0";c=prev.get(c+""))path.push(c+"");
     if(tries<5000&&rules.some(r=>solves(g,W,H,path,r)))continue;
     for(const c of path){const[x,y]=c.split(",").map(Number);g[y][x]="*"}
     g[0][0]="R";g[H-1][W-1]="B";
@@ -146,10 +147,10 @@ function carveMaze(rnd,cx,cy){
   return g;
 }
 export function mazeBoards(rand,{stars=0}={}){
-  const rnd=n=>Math.floor(rand()*n),out=[];
+  const rnd=n=>Math.floor(rand()*n),out:Board[]=[];
   const walk=(g,W,H)=>{
     const open=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&g[y][x]!=="#";
-    let x=0,y=0,d=0,moves=0;const seen=[];
+    let x=0,y=0,d=0,moves=0;const seen:number[][]=[];
     while(moves<300){
       if(x===W-1&&y===H-1)return seen;
       const s=MAZE_D[(d+1)%4],f=MAZE_D[d];

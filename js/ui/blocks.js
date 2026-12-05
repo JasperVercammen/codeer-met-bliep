@@ -1,8 +1,8 @@
-import { CNAMES, COLORS, CONTAINERS, DIR_ORDER, ICON, LABEL, REL_ORDER, SENSE, isVar } from "../defs.js";
-import { resetWorld } from "../engine.js";
-import { sensesOf, typesOf } from "../features.js";
-import { LEVELS } from "../levels/index.js";
-import { changesFor, findAny, fromSpec, getList, inFn, makeNode, total } from "../program.js";
+import { CNAMES, COLORS, CONTAINERS, DIR_ORDER, ICON, LABEL, REL_ORDER, SENSE, isVar } from "../../src/universes/coding/defs.ts";
+import { resetWorld } from "../../src/universes/coding/engine.ts";
+import { sensesOf, typesOf } from "../../src/universes/coding/features.ts";
+import { LEVELS } from "../../src/universes/coding/levels/index.ts";
+import { changesFor, findAny, fromSpec, getList, inFn, makeNode, total } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, cur, curFn, fns, hasFn, level, noElse, programs } from "../state.js";
 import { renderBoards, say } from "./level.js";

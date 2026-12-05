@@ -1,4 +1,5 @@
-export const planet6=[
+import type { Mission } from "../types.ts";
+export const planet6:Mission[]=[
   {id:"d1",w:6,name:"Kijk goed!",best:6,sol:["fwd","fwd","fwd","turnR","fwd","fwd"],turn:true,face:"right",
    hint:"Nieuw: Bliep heeft geen pijlen meer! Hij rijdt vooruit of draait op zijn plek. Het gele pijltje laat zien waar hij naartoe kijkt.",
    tip:"‘Draai rechts’ draait Bliep op zijn plek. Hij rijdt pas met ‘vooruit’.",

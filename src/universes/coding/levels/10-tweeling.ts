@@ -1,6 +1,7 @@
-import { transpose } from "./generators.js";
+import type { Mission } from "../types.ts";
+import { transpose } from "./generators.ts";
 
-export const planet10=[
+export const planet10:Mission[]=[
   {id:"tw1",w:10,name:"Twee Blieps",best:2,loop:true,sol:[{loop:4,body:["right"]}],
    hint:"Nieuw: twee Blieps! Ze doen allebei precies jouw programma, om de beurt. Bliep 1 (rode antenne) moet naar de groene batterij, Bliep 2 (blauwe antenne) naar de blauwe.",
    map:["R...B",".....","r...b"]},

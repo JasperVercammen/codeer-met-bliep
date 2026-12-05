@@ -1,7 +1,8 @@
-import { mulberry32 } from "./daily.js";
-import { NIET_MAPS, dropBoards, flipH, flipV, starPaths, transpose } from "./generators.js";
+import type { Mission } from "../types.ts";
+import { mulberry32 } from "./daily.ts";
+import { NIET_MAPS, dropBoards, flipH, flipV, starPaths, transpose } from "./generators.ts";
 
-export const planet5=[
+export const planet5:Mission[]=[
   {id:"l1",w:5,noElse:true,name:"Niet vrij",best:4,sol:[{until:[{if:"right",s:"nfree",then:["down"]},"right"]}],bad:[[{until:[{if:"down",then:["down"]},"right"]}]],until:true,cond:true,logic:true,
    hint:"Nieuw: ‘niet’! Klik in het als-blok op ‘vrij is’ en het wordt ‘niet vrij is’. Bliep gaat altijd naar rechts. Alleen als dat niet kan, eerst omlaag.",
    tip:"In deze missie heeft het als-blok geen ‘anders’. Bliep doet dus alleen iets als de regel klopt.",

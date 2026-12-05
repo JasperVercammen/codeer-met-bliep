@@ -1,3 +1,4 @@
+import type { Pilot, PilotList } from "./types.ts";
 export const ROBOTS=[
   {body:"#f2f5f7",eyes:"#ffc93c",ball:"#ff6b57",extra:"",label:"Witte robot"},
   {body:"#8fe3b5",eyes:"#7cf3ff",ball:"#ffc93c",extra:"ears",label:"Groene robot"},
@@ -15,23 +16,23 @@ const PER_PLAYER=["bliep-v1","bliep-laatste","bliep-uitleg"];
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const storedKeys=()=>{try{return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))}catch(e){return[]}};
-const keyOf=(base,id)=>!id||id===FIRST?base:`${base}~${id}`;
+const storedKeys=():string[]=>{try{return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i) as string)}catch(e){return[]}};
+const keyOf=(base:string,id:string|null)=>!id||id===FIRST?base:`${base}~${id}`;
 
-function read(){
+function read():PilotList|null{
   try{const d=JSON.parse(get(LIST)||"null");if(d&&Array.isArray(d.list))return d}catch(e){}
   return null;
 }
-function rebuild(){
-  const list=[];
+function rebuild():PilotList{
+  const list:Pilot[]=[];
   if(get(NAME)||PER_PLAYER.some(k=>get(k)))list.push({id:FIRST,name:get(NAME)||"Piloot",robot:0});
   const ids=new Set(storedKeys().filter(k=>PER_PLAYER.some(b=>k.startsWith(b+"~"))).map(k=>k.slice(k.indexOf("~")+1)));
   ids.forEach(id=>list.push({id,name:`Piloot ${list.length+1}`,robot:list.length%ROBOTS.length}));
   return{active:list.length?list[0].id:null,list};
 }
-const valid=d=>{if(!d.list.some(p=>p.id===d.active))d.active=d.list.length?d.list[0].id:null;return d};
+const valid=(d:PilotList)=>{if(!d.list.some(p=>p.id===d.active))d.active=d.list.length?d.list[0].id:null;return d};
 
-let data,loadedId;
+let data:PilotList,loadedId:string|null;
 export function loadPlayers(){
   const stored=read();
   data=valid(stored||rebuild());
@@ -42,15 +43,15 @@ loadPlayers();
 const fresh=()=>{const d=read();if(d)data=valid(d)};
 const store=()=>put(LIST,JSON.stringify(data));
 
-export const key=(base,id=loadedId)=>keyOf(base,id);
+export const key=(base:string,id:string|null=loadedId)=>keyOf(base,id);
 export const players=()=>data.list;
 export const active=()=>data.list.find(p=>p.id===data.active)||null;
-export const robotOf=p=>ROBOTS[p&&p.robot]||ROBOTS[0];
+export const robotOf=(p:Pilot|null)=>ROBOTS[(p&&p.robot) as number]||ROBOTS[0];
 export const myRobot=()=>robotOf(active());
-export const isLoaded=id=>keyOf(PER_PLAYER[0],id)===keyOf(PER_PLAYER[0],loadedId);
+export const isLoaded=(id:string)=>keyOf(PER_PLAYER[0],id)===keyOf(PER_PLAYER[0],loadedId);
 
-export function setActive(id){fresh();data.active=id;return store()}
-export function addPlayer(name,robot){
+export function setActive(id:string){fresh();data.active=id;return store()}
+export function addPlayer(name:string,robot:number):Pilot|null{
   fresh();
   const used=new Set(data.list.map(p=>p.id));
   let id=FIRST,n=data.list.length;
@@ -59,12 +60,12 @@ export function addPlayer(name,robot){
   if(store())return p;
   data.list.pop();data.active=prev;return null;
 }
-export function updatePlayer(id,ch){
+export function updatePlayer(id:string,ch:Partial<Pilot>){
   fresh();const p=data.list.find(x=>x.id===id);if(!p)return;
   Object.assign(p,ch);store();
   if(id===FIRST&&ch.name)put(NAME,ch.name);
 }
-export function removePlayer(id){
+export function removePlayer(id:string){
   fresh();
   PER_PLAYER.forEach(k=>del(keyOf(k,id)));
   if(id===FIRST)del(NAME);
