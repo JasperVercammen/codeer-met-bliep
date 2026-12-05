@@ -22,11 +22,11 @@ test.each(MISSIONS.map((mission, index) => [mission.id, index] as const))(
       <MissionScreen index={index} backLabel="← Menu" onBack={vi.fn()} onWin={vi.fn()} />,
     );
     const shown = countBlocks(solution) + (mission.func ? countBlocks(magic) : 0);
-    expect(container.querySelectorAll(".program div[data-id]").length).toBe(shown);
+    expect(container.querySelectorAll("#progcard .program div[data-id]").length).toBe(shown);
     const palette = [...container.querySelectorAll<HTMLButtonElement>(".palette .blk")];
     expect(palette.map(button => button.dataset.type)).toEqual(typesOf(mission));
     if (mission.start) return;
     palette.forEach(button => fireEvent.click(button));
-    expect(container.querySelector(".program")!.textContent).not.toBe("");
+    expect(container.querySelector("#progcard .program")!.textContent).not.toBe("");
   },
 );

@@ -18,8 +18,10 @@ import {
   totalBlocks,
 } from "../../universes/coding/editing.ts";
 import { sensesOf } from "../../universes/coding/features.ts";
-import { MISSIONS } from "../../universes/coding/levels/index.ts";
-import { changesFor, fixPar, fixScore, fromSpec } from "../../universes/coding/program.ts";
+import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import { MISSIONS, NUDGES } from "../../universes/coding/levels/index.ts";
+import { changesFor, fixPar, fixScore, fromSpec, usesMagic } from "../../universes/coding/program.ts";
+import { recordMissionEvent } from "../../core/analytics.ts";
 import { createSignal } from "../../core/store.ts";
 import { beep } from "../../core/sound.ts";
 import { failMessage } from "./messages.ts";
@@ -173,13 +175,14 @@ export class MissionSession {
     return true;
   }
 
+  private noSelfMagic() {
+    this.say("Een toverblok kan zichzelf niet gebruiken. Zet het in ‘Mijn programma’.", "bad");
+    beep(180, 0.15, "sawtooth");
+  }
+
   addBlock(type: BlockType, target: Target = this.target, index: number | null = null) {
     if (this.running || this.lookFirst()) return;
-    if (type === "func" && inMagic(this.workspace, target)) {
-      this.say("Een toverblok kan zichzelf niet gebruiken. Zet het in ‘Mijn programma’.", "bad");
-      beep(180, 0.15, "sawtooth");
-      return;
-    }
+    if (type === "func" && inMagic(this.workspace, target)) return this.noSelfMagic();
     const node = makeNode(type, this.workspace, this.relative);
     const list = listAt(this.workspace, target) || this.workspace.program;
     if (index === null) list.push(node);
@@ -254,11 +257,10 @@ export class MissionSession {
     const found = findNode(this.workspace, id);
     const list = listAt(this.workspace, target);
     if (!found || !list) return;
-    if (found.node.type === "func" && inMagic(this.workspace, target)) return;
+    if (usesMagic(found.node) && inMagic(this.workspace, target)) return this.noSelfMagic();
     const [node] = found.list.splice(found.index, 1);
-    const adjusted = found.list === list && found.index < index ? index - 1 : index;
-    list.splice(adjusted, 0, node);
-    beep(520, 0.05, "triangle");
+    list.splice(index, 0, node);
+    beep(620, 0.05, "triangle", 0.04);
     this.edited();
   }
 
@@ -300,6 +302,36 @@ export class MissionSession {
     this.workspace.magic.splice(0, Infinity, ...magic);
     this.target = null;
     this.edited();
+  }
+
+  hint() {
+    const mission = this.mission;
+    if (!mission) {
+      this.say(
+        "Probeer eens een toverblok dat een vierkantje tekent, en gebruik het een paar keer. Of druk op Voorbeeld.",
+        "hint",
+      );
+      return;
+    }
+    const index = this.index as number;
+    if (this.hintStep < 2) recordMissionEvent(mission, index, this.hintStep === 0 ? "hint" : "oplossing");
+    if (this.hintStep === 0 && mission.start) {
+      const par = fixPar(mission);
+      this.say(
+        `Je hoeft maar ${par} ${par === 1 ? "ding" : "dingen"} te veranderen. Doe alsof jij Bliep bent en volg het programma blok voor blok. Klik nog een keer op Hint als je de oplossing wilt zien.`,
+        "hint",
+      );
+    } else if (this.hintStep === 0)
+      this.say(
+        `Met ${mission.par} blokken krijg je 3 sterren. ${NUDGES[mission.planet]} Klik nog een keer op Hint als je de oplossing wilt zien.`,
+        "hint",
+      );
+    else
+      this.say(
+        "Oplossing: " + (mission.walkthrough || walkthroughOf(mission.solution, mission.magicSolution)),
+        "hint",
+      );
+    this.hintStep = Math.min(2, this.hintStep + 1);
   }
 
   toggleFast() {

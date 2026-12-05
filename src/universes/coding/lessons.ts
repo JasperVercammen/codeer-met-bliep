@@ -4,7 +4,7 @@ import { JOIN_LABEL, LABEL } from "./defs.ts";
 import { botAt, conditionHolds, runHeadless, simulate, world } from "./engine.ts";
 import { featuresOf, newFeatures } from "./features.ts";
 import { stair } from "./levels/generators.ts";
-import { storageKey } from "../../core/pilots.ts";
+import { activePilot, storageKey } from "../../core/pilots.ts";
 
 const SEEN_KEY = "bliep-uitleg";
 
@@ -343,20 +343,26 @@ const lessonsCovering = (features: string[]) =>
 export const lessonsIntroducedAt = (missionIndex: number) => lessonsCovering(newFeatures(missionIndex));
 export const lessonsAbout = (mission: Mission) => lessonsCovering(featuresOf(mission));
 
-let seen: Set<string>;
-try {
-  seen = new Set(JSON.parse(localStorage.getItem(storageKey(SEEN_KEY)) || "[]"));
-} catch {
-  seen = new Set();
+const seenKey = () => storageKey(SEEN_KEY, activePilot()?.id ?? null);
+
+function seenLessons(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(seenKey()) || "[]"));
+  } catch {
+    return new Set();
+  }
 }
 
-export const pendingLessons = (missionIndex: number) =>
-  lessonsIntroducedAt(missionIndex).filter(lesson => !seen.has(lesson.id));
+export const pendingLessons = (missionIndex: number) => {
+  const seen = seenLessons();
+  return lessonsIntroducedAt(missionIndex).filter(lesson => !seen.has(lesson.id));
+};
 
 export function markLessonsSeen(lessons: Lesson[]) {
+  const seen = seenLessons();
   lessons.forEach(lesson => seen.add(lesson.id));
   try {
-    localStorage.setItem(storageKey(SEEN_KEY), JSON.stringify([...seen]));
+    localStorage.setItem(seenKey(), JSON.stringify([...seen]));
   } catch {}
 }
 
