@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { prototypeRequested } from "./prototype-rekenen/requested.ts";
 import { recordEvent, recordMissionEvent } from "../core/analytics.ts";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
@@ -14,12 +15,17 @@ import { useTypedSecret } from "./extras/secret.ts";
 import { useSettings, useT } from "./hooks.ts";
 import { showLanguage } from "./language.ts";
 
+const RekenenPrototype = lazy(() =>
+  import("./prototype-rekenen/Prototype.tsx").then(module => ({ default: module.RekenenPrototype })),
+);
+
 export type Screen =
   | { name: "title"; launching: boolean }
   | { name: "missionControl" }
   | { name: "starMap"; start: number; flyTo?: number }
   | { name: "mission"; index: number | null; visit: number }
-  | { name: "finish"; info: WinInfo };
+  | { name: "finish"; info: WinInfo }
+  | { name: "prototype" };
 
 const pilotId = () => {
   const pilot = activePilot();
@@ -27,7 +33,9 @@ const pilotId = () => {
 };
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: "title", launching: false });
+  const [screen, setScreen] = useState<Screen>(
+    prototypeRequested() ? { name: "prototype" } : { name: "title", launching: false },
+  );
   useTypedSecret();
   const { language } = useSettings();
   const t = useT();
@@ -62,6 +70,16 @@ export function App() {
 
   return (
     <>
+      {screen.name === "prototype" && (
+        <Suspense fallback={null}>
+          <RekenenPrototype
+            onCoding={() => {
+              history.replaceState(null, "", location.pathname);
+              setScreen({ name: "missionControl" });
+            }}
+          />
+        </Suspense>
+      )}
       {screen.name === "title" && (
         <TitleScreen
           launching={screen.launching}
@@ -110,7 +128,9 @@ export function App() {
           }
         />
       )}
-      {screen.name !== "mission" && screen.name !== "missionControl" && <SoundButton className="mute" />}
+      {screen.name !== "mission" && screen.name !== "missionControl" && screen.name !== "prototype" && (
+        <SoundButton className="mute" />
+      )}
     </>
   );
 }

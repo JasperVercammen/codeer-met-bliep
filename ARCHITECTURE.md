@@ -50,7 +50,7 @@ src/universes/coding engine, program, editing, levels, progress, features, lesso
 
 ## Offline and deploy
 
-`vite-plugin-pwa` generates `sw.js` with every built file precached. The service worker is registered from `main.tsx` in production builds only ([ADR 0001](docs/adr/0001-offline-first-pwa.md)). Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck, tests, build, then deploy to GitHub Pages. Pull requests run the same checks in `check.yml`.
+`vite-plugin-pwa` generates `sw.js` with every built file precached, except the hidden maths prototype chunk (`Prototype-*`, see [docs/rekenen-planeten.md](docs/rekenen-planeten.md)). The service worker is registered from `main.tsx` in production builds only ([ADR 0001](docs/adr/0001-offline-first-pwa.md)). Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck, tests, build, then deploy to GitHub Pages. Pull requests run the same checks in `check.yml`.
 
 ## Tests
 

@@ -12,7 +12,7 @@ afterEach(() => {
 
 const DUTCH =
   /(?<![-\w])(het|een|niet|naar|voor|blokken|keer|zolang|herhaal|teller|sterren|vrij|klik|kies|jouw|missie|wereld|piloot|bord|deur|sleutel|toverblok|batterij|terug|volgende|opnieuw|klaar|tekenblad|uitdaging|speurneus)(?![-\w])/i;
-const TEXT_FILES = /\/(i18n|levels\/text|lessons\/text)\//;
+const TEXT_FILES = /\/(i18n|levels\/text|lessons\/text|prototype-rekenen)\//;
 
 const sources = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
