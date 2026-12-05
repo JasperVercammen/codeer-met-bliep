@@ -5,10 +5,13 @@ import { Starfield } from "../components/Starfield.tsx";
 import { Stars } from "../components/Stars.tsx";
 import { click, shake } from "../components/feedback.ts";
 import type { Who } from "./Prototype.tsx";
+import type { CargoTask, FuelTask, HouseTask, LineTask, Sum } from "./mathModel.ts";
 
 interface Props {
   me: Who;
   onBack: () => void;
+  title?: string;
+  kicker?: string;
 }
 
 const good = () => {
@@ -137,7 +140,7 @@ const finishOf = (game: Run): Finish | null =>
       }
     : null;
 
-const FUEL = [
+const DEFAULT_FUEL: FuelTask[] = [
   { target: 10, have: 6 },
   { target: 10, have: 3 },
   { target: 8, have: 5 },
@@ -222,7 +225,13 @@ function Rocket({
   );
 }
 
-function FuelStation({ me, onBack }: Props) {
+function FuelStation({
+  me,
+  onBack,
+  tasks: FUEL = DEFAULT_FUEL,
+  title = "Tankstation",
+  kicker = "Planeet Tellen · missie 4",
+}: Props & { tasks?: FuelTask[] }) {
   const game = useRun(FUEL.length);
   const q = FUEL[Math.min(game.step, FUEL.length - 1)];
   const [added, setAdded] = useState(0);
@@ -256,8 +265,8 @@ function FuelStation({ me, onBack }: Props) {
 
   return (
     <Shell
-      kicker="Planeet Tellen · missie 4"
-      title="Tankstation"
+      kicker={kicker}
+      title={title}
       say={say}
       me={me}
       onBack={onBack}
@@ -297,7 +306,7 @@ function FuelStation({ me, onBack }: Props) {
   );
 }
 
-const JUMPS = [
+const DEFAULT_JUMPS: LineTask[] = [
   { from: 7, by: 5 },
   { from: 8, by: 4 },
   { from: 13, by: -5 },
@@ -305,10 +314,22 @@ const JUMPS = [
   { from: 15, by: -8 },
 ];
 
-function NumberLine({ me, onBack }: Props) {
+function NumberLine({
+  me,
+  onBack,
+  tasks: JUMPS = DEFAULT_JUMPS,
+  title = "Getallenbaan",
+  kicker = "Planeet Brug · missie 2",
+}: Props & { tasks?: LineTask[] }) {
   const game = useRun(JUMPS.length);
   const q = JUMPS[Math.min(game.step, JUMPS.length - 1)];
   const answer = q.from + q.by;
+  const lo = Math.min(
+    Math.floor(Math.min(q.from, answer) / 10) * 10,
+    Math.max(0, Math.max(q.from, answer) - 20),
+  );
+  const ten = q.by > 0 ? Math.ceil((q.from + 1) / 10) * 10 : Math.floor((q.from - 1) / 10) * 10;
+  const crosses = (q.by > 0 && answer > ten) || (q.by < 0 && answer < ten);
   const [at, setAt] = useState(q.from);
   const [hop, setHop] = useState(0);
   const [hops, setHops] = useState<[number, number][]>([]);
@@ -324,7 +345,7 @@ function NumberLine({ me, onBack }: Props) {
     setSay(`Bliep staat op ${q.from}. Waar landt hij na ${q.by > 0 ? "+" : "−"} ${Math.abs(q.by)}?`);
   }, [game.step, game.run, q.from, q.by]);
 
-  const pick = (n: number) => {
+  const choose = (n: number) => {
     if (busy) return;
     if (n !== answer) {
       bad();
@@ -332,19 +353,18 @@ function NumberLine({ me, onBack }: Props) {
       setWrong(n);
       setTimeout(() => setWrong(null), 600);
       setSay(
-        q.by > 0
-          ? "Probeer eerst naar 10 te springen. Hoeveel is dat?"
-          : "Spring eerst terug naar 10. Hoeveel blijft er dan over?",
+        crosses
+          ? `Spring eerst naar ${ten}. Hoeveel moet er dan nog bij?`
+          : "Tel de sprongen op de baan. Probeer nog eens!",
       );
       return;
     }
     good();
     setBusy(true);
-    const ten = (q.by > 0 && q.from < 10 && answer > 10) || (q.by < 0 && q.from > 10 && answer < 10);
-    const path: [number, number][] = ten
+    const path: [number, number][] = crosses
       ? [
-          [q.from, 10],
-          [10, answer],
+          [q.from, ten],
+          [ten, answer],
         ]
       : [[q.from, answer]];
     path.forEach((step, i) =>
@@ -357,16 +377,18 @@ function NumberLine({ me, onBack }: Props) {
     );
     const sizes = path.map(([a, b]) => Math.abs(b - a));
     setSay(
-      ten ? `Eerst ${sizes[0]} naar 10, dan nog ${sizes[1]}. Ik ben op ${answer}!` : `Ik ben op ${answer}!`,
+      crosses
+        ? `Eerst ${sizes[0]} naar ${ten}, dan nog ${sizes[1]}. Ik ben op ${answer}!`
+        : `Ik ben op ${answer}!`,
     );
     setTimeout(game.next, path.length * 750 + 1000);
   };
 
-  const pos = (n: number) => `${(n / 20) * 100}%`;
+  const pos = (n: number) => `${((n - lo) / 20) * 100}%`;
   return (
     <Shell
-      kicker="Planeet Sprong · missie 2"
-      title="Getallenbaan"
+      kicker={kicker}
+      title={title}
       say={say}
       me={me}
       onBack={onBack}
@@ -384,8 +406,8 @@ function NumberLine({ me, onBack }: Props) {
         <div className="pr-track">
           <svg className="pr-arcs" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
             {hops.map(([a, b], i) => {
-              const x1 = (a / 20) * 200;
-              const x2 = (b / 20) * 200;
+              const x1 = ((a - lo) / 20) * 200;
+              const x2 = ((b - lo) / 20) * 200;
               return <path key={i} d={`M${x1} 40 Q${(x1 + x2) / 2} 0 ${x2} 40`} pathLength={1} />;
             })}
           </svg>
@@ -402,12 +424,12 @@ function NumberLine({ me, onBack }: Props) {
           </span>
           <div className="pr-rail" />
           <div className="pr-stones">
-            {Array.from({ length: 21 }, (_, n) => (
+            {Array.from({ length: 21 }, (_, k) => lo + k).map(n => (
               <button
                 key={n}
                 style={{ left: pos(n) }}
-                className={`${n === 10 ? "ten" : ""}${n % 5 === 0 ? " five" : ""}${n === wrong ? " wrong" : ""}${busy && n === answer ? " right" : ""}${n === q.from ? " from" : ""}`}
-                onClick={() => pick(n)}
+                className={`${n % 10 === 0 ? "ten" : ""}${n % 5 === 0 ? " five" : ""}${n === wrong ? " wrong" : ""}${busy && n === answer ? " right" : ""}${n === q.from ? " from" : ""}`}
+                onClick={() => choose(n)}
               >
                 {n}
               </button>
@@ -419,8 +441,7 @@ function NumberLine({ me, onBack }: Props) {
   );
 }
 
-type Row = [number | null, number | null];
-const HOUSES: { roof: number; rows: Row[] }[] = [
+const DEFAULT_HOUSES: HouseTask[] = [
   {
     roof: 7,
     rows: [
@@ -448,7 +469,13 @@ const HOUSES: { roof: number; rows: Row[] }[] = [
   },
 ];
 
-function SplitHouse({ me, onBack }: Props) {
+function SplitHouse({
+  me,
+  onBack,
+  tasks: HOUSES = DEFAULT_HOUSES,
+  title = "Splitsstation",
+  kicker = "Planeet Tien · missie 4",
+}: Props & { tasks?: HouseTask[] }) {
   const game = useRun(HOUSES.length);
   const house = HOUSES[Math.min(game.step, HOUSES.length - 1)];
   const [filled, setFilled] = useState<Record<number, number>>({});
@@ -495,8 +522,8 @@ function SplitHouse({ me, onBack }: Props) {
 
   return (
     <Shell
-      kicker="Planeet Tien · missie 4"
-      title="Splitsstation"
+      kicker={kicker}
+      title={title}
       say={say}
       me={me}
       onBack={onBack}
@@ -538,21 +565,16 @@ function SplitHouse({ me, onBack }: Props) {
   );
 }
 
-interface Sum {
-  text: string;
-  answer: number;
-}
-
 function makeSum(): Sum {
   const plus = Math.random() < 0.6;
   if (plus) {
     const a = 1 + Math.floor(Math.random() * 10);
     const b = 1 + Math.floor(Math.random() * Math.min(9, 20 - a));
-    return { text: `${a} + ${b}`, answer: a + b };
+    return { text: `${a} + ${b} = ?`, answer: a + b };
   }
   const a = 3 + Math.floor(Math.random() * 16);
   const b = 1 + Math.floor(Math.random() * Math.min(9, a));
-  return { text: `${a} − ${b}`, answer: a - b };
+  return { text: `${a} − ${b} = ?`, answer: a - b };
 }
 
 interface Meteor {
@@ -567,11 +589,31 @@ interface Meteor {
   since: number;
 }
 
-const ROUND_SECONDS = 60;
 const SHIELDS = 3;
 const LANES = [12, 31, 50, 69, 88];
 
-function MeteorRain({ me, onBack }: Props) {
+function SumText({ text }: { text: string }) {
+  const [before, after] = text.split("?");
+  return (
+    <>
+      {before}
+      <b>?</b>
+      {after}
+    </>
+  );
+}
+
+function MeteorRain({
+  me,
+  onBack,
+  make = makeSum,
+  seconds,
+  goal,
+  title = "Meteorietenregen",
+  kicker = "Planeet Bliksem · missie 1",
+}: Props & { make?: () => Sum; seconds?: number; goal?: number }) {
+  const timed = seconds !== undefined || goal === undefined;
+  const limit = seconds ?? 60;
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [, setFrame] = useState(0);
   const [say, setSay] = useState(
@@ -580,11 +622,11 @@ function MeteorRain({ me, onBack }: Props) {
   const world = useRef({
     meteors: [] as Meteor[],
     queue: [] as Sum[],
-    sum: makeSum(),
+    sum: make(),
     solved: 0,
     misses: 0,
     wrongTaps: 0,
-    time: ROUND_SECONDS,
+    time: limit,
     nextSpawn: 0,
     sinceCorrect: 0,
     lastLane: -1,
@@ -600,11 +642,11 @@ function MeteorRain({ me, onBack }: Props) {
       ...world.current,
       meteors: [],
       queue: [],
-      sum: makeSum(),
+      sum: make(),
       solved: 0,
       misses: 0,
       wrongTaps: 0,
-      time: ROUND_SECONDS,
+      time: limit,
       nextSpawn: 0,
       sinceCorrect: 0,
       laser: null,
@@ -615,7 +657,7 @@ function MeteorRain({ me, onBack }: Props) {
 
   const nextSum = () => {
     const w = world.current;
-    w.sum = w.queue.length && Math.random() < 0.5 ? w.queue.shift()! : makeSum();
+    w.sum = w.queue.length && Math.random() < 0.5 ? w.queue.shift()! : make();
     w.sinceCorrect = 2;
   };
 
@@ -627,7 +669,7 @@ function MeteorRain({ me, onBack }: Props) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const w = world.current;
-      w.time -= dt;
+      if (timed) w.time -= dt;
       w.nextSpawn -= dt;
       const fallSeconds = Math.max(4.2, 8 - w.solved * 0.18);
       if (w.nextSpawn <= 0) {
@@ -637,7 +679,7 @@ function MeteorRain({ me, onBack }: Props) {
         if (!correct) {
           do
             value = Math.max(0, w.sum.answer + [-3, -2, -1, 1, 2, 3, 10, -10][Math.floor(Math.random() * 8)]);
-          while (value === w.sum.answer || value > 20);
+          while (value === w.sum.answer || value > Math.max(20, w.sum.answer + 10));
         }
         w.sinceCorrect = correct ? 0 : w.sinceCorrect + 1;
         let lane = Math.floor(Math.random() * LANES.length);
@@ -678,7 +720,11 @@ function MeteorRain({ me, onBack }: Props) {
         }
       }
       w.meteors = w.meteors.filter(m => !(m.state !== "fall" && m.state !== "wrong" && now - m.since > 500));
-      if (w.time <= 0 || w.misses >= SHIELDS) {
+      if (
+        (timed && w.time <= 0) ||
+        w.misses >= SHIELDS ||
+        (goal !== undefined && !timed && w.solved >= goal)
+      ) {
         w.time = Math.max(0, w.time);
         setPhase("over");
         return;
@@ -711,12 +757,21 @@ function MeteorRain({ me, onBack }: Props) {
 
   const w = world.current;
   const now = performance.now();
-  const solvedStars = w.solved >= 15 ? 3 : w.solved >= 8 ? 2 : 1;
+  const slips = w.misses + w.wrongTaps;
+  const solvedStars = timed
+    ? w.solved >= Math.round((15 * limit) / 60)
+      ? 3
+      : w.solved >= Math.round((8 * limit) / 60)
+        ? 2
+        : 1
+    : w.misses >= SHIELDS
+      ? 1
+      : starsFor(slips);
   const finish: Finish | null =
     phase === "over"
       ? {
           stars: solvedStars,
-          title: w.misses >= SHIELDS ? "Schild op!" : "Tijd om!",
+          title: w.misses >= SHIELDS ? "Schild op!" : timed ? "Tijd om!" : "Missie gelukt!",
           text: `Je schoot ${w.solved} ${w.solved === 1 ? "som" : "sommen"} kapot.`,
           onAgain: start,
         }
@@ -724,8 +779,8 @@ function MeteorRain({ me, onBack }: Props) {
 
   return (
     <Shell
-      kicker="Planeet Bliksem · missie 1"
-      title="Meteorietenregen"
+      kicker={kicker}
+      title={title}
       say={say}
       me={me}
       onBack={onBack}
@@ -745,7 +800,10 @@ function MeteorRain({ me, onBack }: Props) {
     >
       <div className={`pr-rain${now - w.hitAt < 400 ? " hit" : ""}`}>
         <div className="pr-timer">
-          <i style={{ width: `${(w.time / ROUND_SECONDS) * 100}%` }} className={w.time < 10 ? "low" : ""} />
+          <i
+            style={{ width: `${(timed ? w.time / limit : 1 - w.solved / (goal ?? 1)) * 100}%` }}
+            className={timed && w.time < 10 ? "low" : ""}
+          />
         </div>
         <div className="pr-sky" ref={sky}>
           {w.meteors.map(m => (
@@ -773,22 +831,307 @@ function MeteorRain({ me, onBack }: Props) {
         <div className="pr-shieldline" />
         <div className="pr-base">
           <Robot robot={me.robot} />
-          <span className="pr-display">
-            {phase === "play" ? (
-              <>
-                {w.sum.text} = <b>?</b>
-              </>
-            ) : (
-              "– – –"
-            )}
-          </span>
+          <span className="pr-display">{phase === "play" ? <SumText text={w.sum.text} /> : "– – –"}</span>
         </div>
         {phase === "ready" && (
           <div className="pr-ready">
-            <p>60 seconden · 3 schilden</p>
+            <p>{timed ? `${limit} seconden · 3 schilden` : `Schiet er ${goal} · 3 schilden`}</p>
             <button className="pr-btn big" onClick={start}>
               Start!
             </button>
+          </div>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+const DEFAULT_CARGO: CargoTask[] = [
+  { mode: "times", rows: 3, cols: 4, loose: 0, text: "3 × 4", answer: 12 },
+  { mode: "tens", rows: 4, cols: 10, loose: 7, text: "4 rijen van 10 en 7 los", answer: 47 },
+  { mode: "divide", rows: 5, cols: 3, loose: 0, text: "15 : 5", answer: 3 },
+  { mode: "times", rows: 6, cols: 2, loose: 0, text: "6 × 2", answer: 12 },
+];
+
+function cargoSay(q: CargoTask) {
+  if (q.mode === "times")
+    return `${q.rows} ${q.rows === 1 ? "rij" : "rijen"} van ${q.cols} kratten. Hoeveel kratten zijn dat samen?`;
+  if (q.mode === "divide")
+    return `${q.rows * q.cols} kratten, eerlijk verdeeld over ${q.rows} raketten. Hoeveel krijgt elke raket?`;
+  return "Hoeveel kratten staan er in het ruim? Een volle rij is 10.";
+}
+
+function cargoHint(q: CargoTask) {
+  if (q.mode === "times")
+    return `Tel per rij: ${Array.from({ length: Math.min(3, q.rows) }, (_, i) => (i + 1) * q.cols).join(", ")}, …`;
+  if (q.mode === "divide") return "Kijk naar één raket. Hoeveel kratten staan daar?";
+  return "Tel eerst de volle rijen: 10, 20, 30… en dan de losse erbij.";
+}
+
+function Keypad({
+  value,
+  onChange,
+  onOk,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onOk: () => void;
+}) {
+  return (
+    <div className="pr-keys">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
+        <button key={n} onClick={() => value.length < 3 && onChange(value + n)}>
+          {n}
+        </button>
+      ))}
+      <button className="soft" onClick={() => onChange(value.slice(0, -1))} aria-label="Wissen">
+        ⌫
+      </button>
+      <button onClick={() => value.length < 3 && onChange(value === "0" ? "0" : value + "0")}>0</button>
+      <button className="ok" onClick={onOk} disabled={!value}>
+        OK
+      </button>
+    </div>
+  );
+}
+
+function Cargo({
+  me,
+  onBack,
+  tasks: CARGO = DEFAULT_CARGO,
+  title = "Vrachtruim",
+  kicker = "Planeet Tafels · missie 1",
+}: Props & { tasks?: CargoTask[] }) {
+  const game = useRun(CARGO.length);
+  const q = CARGO[Math.min(game.step, CARGO.length - 1)];
+  const [typed, setTyped] = useState("");
+  const [solved, setSolved] = useState(false);
+  const [say, setSay] = useState("");
+  const hold = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setTyped("");
+    setSolved(false);
+    setSay(cargoSay(q));
+  }, [game.step, game.run, q]);
+
+  const submit = () => {
+    if (!typed || solved) return;
+    click();
+    if (Number(typed) === q.answer) {
+      good();
+      setSolved(true);
+      setSay(q.mode === "tens" ? `Ja! Dat zijn er ${q.answer}.` : `Ja! ${q.text} = ${q.answer}.`);
+      setTimeout(game.next, 1300);
+    } else {
+      bad();
+      game.miss();
+      shake(hold.current);
+      setTyped("");
+      setSay(cargoHint(q));
+    }
+  };
+
+  const big = q.rows * q.cols + q.loose > 40;
+  return (
+    <Shell
+      kicker={kicker}
+      title={title}
+      say={say}
+      me={me}
+      onBack={onBack}
+      status={<Steps step={game.step} total={game.total} />}
+      finish={finishOf(game)}
+    >
+      <div className="pr-cargo">
+        <div className="pr-cargoleft">
+          <div className="pr-sumcard small">
+            <span>{q.mode === "tens" ? "Hoeveel?" : q.text}</span>
+            <span className="op">=</span>
+            <span className={`ans${solved ? " solved" : ""}`}>{typed || "?"}</span>
+          </div>
+          <div
+            className={`pr-hold ${q.mode}${big ? " big" : ""}`}
+            ref={hold}
+            key={`${game.run}-${game.step}`}
+          >
+            {q.mode === "divide"
+              ? Array.from({ length: q.rows }, (_, r) => (
+                  <div key={r} className="pr-bay">
+                    <span className="pr-bayicon">🚀</span>
+                    {Array.from({ length: q.cols }, (_, c) => (
+                      <i
+                        key={c}
+                        className="pr-crate"
+                        style={{ animationDelay: `${(c * q.rows + r) * 25}ms` }}
+                      />
+                    ))}
+                  </div>
+                ))
+              : Array.from({ length: q.rows }, (_, r) => (
+                  <div key={r} className={`pr-crow${q.mode === "tens" ? " pallet" : ""}`}>
+                    {Array.from({ length: q.cols }, (_, c) => (
+                      <i
+                        key={c}
+                        className="pr-crate"
+                        style={{ animationDelay: `${(r * q.cols + c) * 18}ms` }}
+                      />
+                    ))}
+                    {q.mode === "times" && <span className="pr-rowsum">{(r + 1) * q.cols}</span>}
+                  </div>
+                ))}
+            {q.loose > 0 && (
+              <div className="pr-crow loose">
+                {Array.from({ length: q.loose }, (_, c) => (
+                  <i key={c} className="pr-crate" style={{ animationDelay: `${(q.rows * 10 + c) * 18}ms` }} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <Keypad
+          value={typed}
+          onChange={v => {
+            click();
+            setTyped(v);
+          }}
+          onOk={submit}
+        />
+      </div>
+    </Shell>
+  );
+}
+
+interface OopsRound {
+  items: { text: string; shown: number; answer: number }[];
+  wrong: number;
+  options: number[];
+}
+
+function makeOopsRound(make: () => Sum): OopsRound {
+  const items: OopsRound["items"] = [];
+  const seen = new Set<string>();
+  let guard = 0;
+  while (items.length < 4 && guard++ < 60) {
+    const sum = make();
+    if (seen.has(sum.text)) continue;
+    seen.add(sum.text);
+    items.push({ text: sum.text, shown: sum.answer, answer: sum.answer });
+  }
+  const wrong = Math.floor(Math.random() * items.length);
+  const item = items[wrong];
+  const offsets = [-2, -1, 1, 2, ...(item.answer >= 10 ? [10, -10] : [])].filter(d => item.answer + d >= 0);
+  item.shown = item.answer + offsets[Math.floor(Math.random() * offsets.length)];
+  const options = new Set([item.answer, item.shown]);
+  for (let k = 1; options.size < 3; k++) options.add(item.answer + k);
+  return { items, wrong, options: [...options].sort((a, b) => a - b) };
+}
+
+function Oops({
+  me,
+  onBack,
+  make = makeSum,
+  count = 4,
+  title = "Bliep rekent fout",
+  kicker = "Speurneus",
+}: Props & { make?: () => Sum; count?: number }) {
+  const [rounds, setRounds] = useState(() => Array.from({ length: count }, () => makeOopsRound(make)));
+  const game = useRun(rounds.length);
+  const round = rounds[Math.min(game.step, rounds.length - 1)];
+  const [found, setFound] = useState(false);
+  const [fixed, setFixed] = useState(false);
+  const [shaking, setShaking] = useState<number | null>(null);
+  const [say, setSay] = useState("");
+  useEffect(() => {
+    setFound(false);
+    setFixed(false);
+    setSay("Ik heb snel gerekend… maar één som is fout! Welke?");
+  }, [game.step, game.run]);
+
+  const tapCard = (i: number) => {
+    if (found) return;
+    click();
+    if (i === round.wrong) {
+      good();
+      setFound(true);
+      setSay("Gevonden! Wat had ik moeten antwoorden?");
+    } else {
+      bad();
+      game.miss();
+      setShaking(i);
+      setTimeout(() => setShaking(null), 350);
+      setSay("Nee hoor, die klopt! Reken nog eens na.");
+    }
+  };
+
+  const fix = (n: number) => {
+    if (fixed) return;
+    click();
+    if (n === round.items[round.wrong].answer) {
+      good();
+      setFixed(true);
+      setSay("Dank je! Nu klopt alles weer.");
+      setTimeout(game.next, 1200);
+    } else {
+      bad();
+      game.miss();
+      setSay("Hmm, dat klopt ook niet. Probeer nog eens.");
+    }
+  };
+
+  return (
+    <Shell
+      kicker={kicker}
+      title={title}
+      say={say}
+      me={me}
+      onBack={onBack}
+      status={<Steps step={game.step} total={game.total} />}
+      finish={
+        finishOf(game) && {
+          ...finishOf(game)!,
+          onAgain: () => {
+            setRounds(Array.from({ length: count }, () => makeOopsRound(make)));
+            game.again();
+          },
+        }
+      }
+    >
+      <div className="pr-oops" key={`${game.run}-${game.step}`}>
+        <div className="pr-sheet">
+          <span className="kicker">Rekenblad van Bliep</span>
+          {round.items.map((item, i) => {
+            const isWrong = i === round.wrong;
+            const [before, after] = item.text.split("?");
+            return (
+              <button
+                key={i}
+                className={`pr-line${found && isWrong ? " caught" : ""}${shaking === i ? " nope" : ""}`}
+                onClick={() => tapCard(i)}
+              >
+                <span>
+                  {before}
+                  {found && isWrong ? (
+                    <>
+                      <s>{item.shown}</s>
+                      <b className={fixed ? "fixed" : "blank"}>{fixed ? item.answer : "?"}</b>
+                    </>
+                  ) : (
+                    <b>{item.shown}</b>
+                  )}
+                  {after}
+                </span>
+                <em>{found && isWrong ? (fixed ? "✓" : "✗") : "✓"}</em>
+              </button>
+            );
+          })}
+        </div>
+        {found && !fixed && (
+          <div className="pr-fixes">
+            {round.options.map(n => (
+              <button key={n} className="pr-btn" onClick={() => fix(n)}>
+                {n}
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -801,4 +1144,8 @@ export const LEVELS = [
   { key: "B", name: "Getallenbaan (sprong over 10)", Component: NumberLine },
   { key: "C", name: "Splitsstation (splitsen)", Component: SplitHouse },
   { key: "D", name: "Meteorietenregen (60 s, 3 schilden)", Component: MeteorRain },
+  { key: "E", name: "Vrachtruim (tientallen, ×, :)", Component: Cargo },
+  { key: "F", name: "Bliep rekent fout (speurneus)", Component: Oops },
 ];
+
+export { Cargo, FuelStation, MeteorRain, NumberLine, Oops, SplitHouse };

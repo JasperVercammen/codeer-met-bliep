@@ -1,127 +1,203 @@
+import { useState } from "react";
 import { Robot } from "../components/Robot.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { Starfield } from "../components/Starfield.tsx";
 import { Stars } from "../components/Stars.tsx";
 import { click } from "../components/feedback.ts";
+import {
+  GAME_NAMES,
+  MIX_PLANET,
+  PLANETS,
+  SKILL_NAMES,
+  missionsOf,
+  planetOpen,
+  type MathConfig,
+} from "./mathModel.ts";
+import { Planet, type PlanetLook } from "./Planet.tsx";
 import type { Who } from "./Prototype.tsx";
 
-const PLANETS = [
-  {
-    nr: 1,
-    name: "Planeet Tellen",
-    idea: "Tellen en aanvullen tot 10",
-    level: "A",
-    type: "Tankstation",
-    color: "#2bb673",
-    stars: [3, 3, 2, 3, 3, 3, 2, 3, 3, 3],
-  },
-  {
-    nr: 2,
-    name: "Planeet Tien",
-    idea: "Splitsen van getallen tot 10",
-    level: "C",
-    type: "Splitsstation",
-    color: "#ff9f1c",
-    stars: [3, 2, 3, 0, 0, 0, 0, 0, 0, 0],
-  },
-  {
-    nr: 3,
-    name: "Planeet Sprong",
-    idea: "Plus en min tot 20, over de 10",
-    level: "B",
-    type: "Getallenbaan",
-    color: "#3d7bff",
-    stars: Array(10).fill(0),
-  },
-  {
-    nr: 4,
-    name: "Planeet Bliksem",
-    idea: "Vlot rekenen tot 20",
-    level: "D",
-    type: "Meteorietenregen",
-    color: "#e84fa0",
-    stars: Array(10).fill(0),
-  },
-  {
-    nr: 5,
-    name: "Planeet Tafels",
-    idea: "Maal en gedeeld door",
-    level: null,
-    type: "?",
-    color: "#8b5cf6",
-    stars: Array(10).fill(0),
-  },
-];
+const FAKE_STARS: Record<number, number[]> = {
+  1: [3, 3, 2, 3, 3, 3, 2, 3, 3, 3],
+  2: [3, 2, 3],
+};
+const CURRENT = 2;
 
-export function MathMap({
-  me,
-  onBack,
-  onLevel,
-}: {
+function shade(hex: string, amount: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(amount > 0 ? c + (255 - c) * amount : c * (1 + amount));
+  const r = mix(n >> 16);
+  const g = mix((n >> 8) & 255);
+  const b = mix(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+const lookOf = (color: string, moons: string[]): PlanetLook => ({
+  light: shade(color, 0.55),
+  mid: color,
+  dark: shade(color, -0.6),
+  glow: shade(color, 0.2),
+  ring: shade(color, 0.7),
+  surface: "bands",
+  moons,
+});
+
+const ROLE_CLASS: Record<string, string> = {
+  Nieuw: "new",
+  Speurneus: "sleuth",
+  "Tegen de tijd": "time",
+  Eindbaas: "boss",
+};
+
+interface Props {
   me: Who;
+  config: MathConfig;
   onBack: () => void;
-  onLevel: (key: string) => void;
-}) {
+  onSettings: () => void;
+  onMission: (planet: number, slot: number) => void;
+}
+
+export function MathMap({ me, config, onBack, onSettings, onMission }: Props) {
+  const [selected, setSelected] = useState(CURRENT);
+  const planet = PLANETS[selected - 1];
+  const open = planetOpen(planet, config);
+  const missions = missionsOf(planet, config);
+  const stars = FAKE_STARS[planet.nr] || [];
+  const nextSlot = stars.length < 10 ? stars.length : -1;
+  const tablePlanet = planet.skill === "times" || planet.skill === "divide";
+  const moons = tablePlanet
+    ? config.tables.slice(0, 3).map(String)
+    : planet.nr === MIX_PLANET
+      ? ["+", "×", "−"]
+      : [];
+
   return (
     <div id="scr">
       <div className="s-scene">
-        <Starfield fill="#0b1030" />
+        <Starfield fill="#070a22" />
+        <div className="pr-nebula dim" aria-hidden="true" />
         <div className="pr-map">
           <header className="pr-hhead">
             <button
-              className="sbtn"
+              className="pr-back"
               onClick={() => {
                 click();
                 onBack();
               }}
+              aria-label="Terug naar de universa"
             >
-              ← Universa
+              ←
             </button>
-            <span className="pr-brand">
-              <b>Rekenwereld</b>
+            <span className="pr-ltitle">
+              <span className="kicker">Rekenwereld</span>
+              <b>Kies een planeet</b>
             </span>
+            <button
+              className="pr-parent"
+              onClick={() => {
+                click();
+                onSettings();
+              }}
+            >
+              ⚙ Wat kent {me.name} al?
+            </button>
             <SoundButton />
           </header>
-          <ol className="pr-route">
-            {PLANETS.map((planet, i) => {
-              const done = planet.stars.filter(s => s > 0).length;
-              const here = i === 1;
-              return (
-                <li key={planet.nr} className={i % 2 ? "right" : "left"}>
-                  <button
-                    className={`pr-rplanet panel${here ? " here" : ""}${planet.level ? "" : " locked"}`}
-                    disabled={!planet.level}
-                    onClick={() => {
-                      click();
-                      if (planet.level) onLevel(planet.level);
-                    }}
-                  >
-                    <span className="pr-rball" style={{ "--c": planet.color } as React.CSSProperties}>
-                      {planet.nr}
-                      {here && (
-                        <span className="pr-rbliep">
-                          <Robot robot={me.robot} />
+
+          <div className="pr-mapgrid">
+            <ol className="pr-path">
+              {PLANETS.map(p => {
+                const pOpen = planetOpen(p, config);
+                const done = (FAKE_STARS[p.nr] || []).length;
+                return (
+                  <li key={p.nr} className={p.nr % 2 ? "l" : "r"}>
+                    <button
+                      className={`pr-pnode${p.nr === selected ? " sel" : ""}${pOpen ? "" : " off"}`}
+                      onClick={() => {
+                        click();
+                        setSelected(p.nr);
+                      }}
+                    >
+                      <span className="pr-pball" style={{ "--c": p.color } as React.CSSProperties}>
+                        {pOpen ? p.nr : "🔒"}
+                        {p.nr === CURRENT && (
+                          <span className="pr-pbliep">
+                            <Robot robot={me.robot} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="pr-pname">
+                        <b>{p.name}</b>
+                        <small>{pOpen ? (done === 10 ? "★ klaar" : `${done}/10`) : "nog niet geleerd"}</small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <section className={`pr-detail${open ? "" : " off"}`} key={planet.nr}>
+              <div className="pr-dhead">
+                <span className="pr-dplanet">
+                  <Planet look={lookOf(planet.color, moons)} />
+                </span>
+                <div>
+                  <span className="kicker">Planeet {planet.nr} van 10</span>
+                  <h2>Planeet {planet.name}</h2>
+                  <p>{planet.idea}</p>
+                  <div className="pr-chips">
+                    <span className="pr-chip">
+                      {planet.nr === MIX_PLANET ? `alles wat ${me.name} kent` : SKILL_NAMES[planet.skill]}
+                    </span>
+                    {tablePlanet &&
+                      config.tables.map(t => (
+                        <span key={t} className="pr-chip table">
+                          tafel van {t}
                         </span>
-                      )}
-                    </span>
-                    <span className="pr-rtext">
-                      <strong>{planet.name}</strong>
-                      <span>{planet.idea}</span>
-                      <span className="mono pr-small">
-                        Speltype: {planet.type} · {done}/10
-                      </span>
-                      <span className="pr-rdots">
-                        {planet.stars.map((s, k) => (
-                          <i key={k} className={s ? "on" : k === done && here ? "next" : ""} />
-                        ))}
-                      </span>
-                    </span>
-                    {done === 10 && <Stars count={3} />}
+                      ))}
+                  </div>
+                </div>
+              </div>
+              {open ? (
+                <ol className="pr-missions">
+                  {missions.map((m, i) => (
+                    <li key={m.slot}>
+                      <button
+                        className={`pr-mtile ${ROLE_CLASS[m.role] || ""}${i === nextSlot ? " next" : ""}${stars[i] ? " done" : ""}`}
+                        onClick={() => {
+                          click();
+                          onMission(planet.nr, m.slot);
+                        }}
+                      >
+                        <span className="pr-mnr">{m.slot}</span>
+                        <span className="pr-mtext">
+                          <b>{m.name}</b>
+                          <small>
+                            {m.role} · {GAME_NAMES[m.game]}
+                            {m.seconds ? ` · ${m.seconds}s` : ""}
+                          </small>
+                        </span>
+                        {stars[i] ? (
+                          <Stars count={stars[i]} />
+                        ) : i === nextSlot ? (
+                          <span className="pr-go">Speel</span>
+                        ) : null}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className="pr-lockedmsg">
+                  <p>
+                    Deze planeet staat uit: <b>{SKILL_NAMES[planet.skill]}</b> heeft {me.name} nog niet
+                    geleerd.
+                  </p>
+                  <button className="pr-btn ghost" onClick={onSettings}>
+                    Aanzetten bij ‘Wat kent {me.name} al?’
                   </button>
-                </li>
-              );
-            })}
-          </ol>
+                </div>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </div>
