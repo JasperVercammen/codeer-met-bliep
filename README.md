@@ -1,108 +1,113 @@
 <p align="center">
-  <img src="public/icons/icon-192.png" width="112" alt="Bliep de robot">
+  <img src="public/icons/icon-192.png" width="112" alt="Bliep the robot">
 </p>
 
-<h1 align="center">Codeer met Bliep</h1>
+<h1 align="center">Code with Bliep</h1>
 
 <p align="center">
-  <strong>Leer programmeren met een robot.</strong><br>
-  Gratis, in het Nederlands, zonder account en zonder reclame.
+  <strong>Learn to code with a robot.</strong><br>
+  Free, in English and Dutch, with no account and no ads.
+</p>
+
+<p align="center"><b>English</b> · <a href="README.nl.md">Nederlands</a></p>
+
+<p align="center">
+  <a href="https://jaspervercammen.github.io/codeer-met-bliep/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play%20now-online-2bb673?style=for-the-badge" alt="Play now"></a>
+  <img src="https://img.shields.io/badge/language-English%20%C2%B7%20Nederlands-ff9f1c?style=for-the-badge" alt="English and Dutch">
+  <img src="https://img.shields.io/badge/works-offline-3d7bff?style=for-the-badge" alt="Works offline">
 </p>
 
 <p align="center">
-  <a href="https://jaspervercammen.github.io/codeer-met-bliep/"><img src="https://img.shields.io/badge/%E2%96%B6%20Speel%20nu-online-2bb673?style=for-the-badge" alt="Speel nu"></a>
-  <img src="https://img.shields.io/badge/taal-Nederlands-ff9f1c?style=for-the-badge" alt="Nederlands">
-  <img src="https://img.shields.io/badge/werkt-offline-3d7bff?style=for-the-badge" alt="Werkt offline">
+  <img src="docs/screenshots/missiecentrum.jpg" width="820" alt="Mission control: the star map past the planets, today's missions and the drawing board">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/missiecentrum.jpg" width="820" alt="Het missiecentrum: de sterrenreis langs de planeten, de missies van vandaag en het tekenblad">
-</p>
+## How does it work?
 
-## Hoe werkt het?
+Enter your name, pick your robot and launch your rocket. On the star map you fly past ten planets. Tap a mission and the rocket flies there.
 
-Vul je naam in, kies je robot en lanceer je raket. Op de sterrenkaart vlieg je langs tien planeten. Tik op een missie en de raket vliegt erheen.
+Click or drag blocks into your program and press **Start**. Bliep runs your blocks one by one. Does it grab every star and reach the battery? Then the mission is done. The fewer blocks you need, the more stars you get.
 
-Klik of sleep blokken in je programma en druk op **Start**. Bliep voert je blokken een voor een uit. Pakt hij alle sterren en komt hij bij de batterij? Dan is het level gelukt. Hoe minder blokken je nodig hebt, hoe meer sterren je krijgt.
+Does Bliep bump into a rock? No problem. The block where it went wrong lights up, so you can see what to fix.
 
-Botst Bliep tegen een rots? Geen probleem. Het blok waar het misging licht op, zodat je kunt zien wat je moet verbeteren.
+In a **Bug hunt** mission a program is already there, with a mistake in it. Press Start first and watch where it goes wrong. Then fix it with as few changes as possible: that gives the most stars.
 
-Bij een **Speurneus**-missie staat er al een programma klaar, met een foutje erin. Druk eerst op Start en kijk waar het misgaat. Repareer het daarna met zo weinig mogelijk veranderingen: dat geeft de meeste sterren.
+## What it looks like
 
-## Zo ziet het eruit
+The screenshots show the Dutch version; English players see the same screens in English.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/sterrenkaart.jpg" alt="De sterrenkaart met de raket op weg naar de volgende missie"><br><sub><b>Sterrenkaart</b>: veeg om te vliegen, tik op een missie.</sub></td>
-    <td width="50%"><img src="docs/screenshots/uitleg.jpg" alt="Uitleg bij een nieuw blok, met een voorbeeldbord"><br><sub><b>Uitleg</b>: bij elk nieuw blok eerst kijken, dan zelf proberen.</sub></td>
+    <td width="50%"><img src="docs/screenshots/sterrenkaart.jpg" alt="The star map with the rocket on its way to the next mission"><br><sub><b>Star map</b>: swipe to fly, tap a mission.</sub></td>
+    <td width="50%"><img src="docs/screenshots/uitleg.jpg" alt="A lesson for a new block, with a practice board"><br><sub><b>Lesson</b>: for every new block, watch first, then try it yourself.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/programma.jpg" alt="Bliep voert een programma met herhaal en als … dan … anders uit"><br><sub><b>Programmeren</b>: klik blokken in je programma en druk op Start.</sub></td>
-    <td><img src="docs/screenshots/gelukt.jpg" alt="Perfecte landing met drie sterren"><br><sub><b>Gelukt</b>: hoe minder blokken, hoe meer sterren.</sub></td>
+    <td><img src="docs/screenshots/programma.jpg" alt="Bliep runs a program with repeat and if … then … else"><br><sub><b>Programming</b>: click blocks into your program and press Start.</sub></td>
+    <td><img src="docs/screenshots/gelukt.jpg" alt="Perfect landing with three stars"><br><sub><b>Done</b>: the fewer blocks, the more stars.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/speurneus.jpg" alt="Een Speurneus-missie: het blok met de rode rand liet zien waar het misging"><br><sub><b>Speurneus</b>: zoek de fout en verander alleen wat fout is.</sub></td>
-    <td><img src="docs/screenshots/tekenblad.jpg" alt="Het tekenblad met een spiraal getekend door Bliep"><br><sub><b>Tekenblad</b>: vrij tekenen met kleuren, toverblokken en de teller.</sub></td>
+    <td><img src="docs/screenshots/speurneus.jpg" alt="A Bug hunt mission: the block with the red border showed where it went wrong"><br><sub><b>Bug hunt</b>: find the mistake and change only what's wrong.</sub></td>
+    <td><img src="docs/screenshots/tekenblad.jpg" alt="The drawing board with a spiral drawn by Bliep"><br><sub><b>Drawing board</b>: draw freely with colours, magic blocks and the counter.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/titel.jpg" alt="Het titelscherm met de lanceerknop"><br><sub><b>Lanceren</b>: vul je naam in en vertrek.</sub></td>
-    <td align="center"><img src="docs/screenshots/mobiel.jpg" width="190" alt="De sterrenkaart op een telefoon"><br><sub><b>Ook op telefoon en tablet.</b></sub></td>
+    <td><img src="docs/screenshots/titel.jpg" alt="The title screen with the launch button"><br><sub><b>Launch</b>: enter your name and take off.</sub></td>
+    <td align="center"><img src="docs/screenshots/mobiel.jpg" width="190" alt="The star map on a phone"><br><sub><b>On phones and tablets too.</b></sub></td>
   </tr>
 </table>
 
-## Tien planeten, 100 missies
+## Ten planets, 100 missions
 
-| Planeet | Wat je doet | Wat je leert |
+| Planet | What you do | What you learn |
 | --- | --- | --- |
-| 1. **Stappen** | Pijlen klikken | Volgorde |
-| 2. **Herhalen** | Het herhaal-blok | Lussen |
-| 3. **Toverblok** | Je eigen blok bouwen en hergebruiken | Functies |
-| 4. **Slimme Bliep** | *Herhaal tot de batterij* en *als … dan … anders* | Voorwaarden, en programma's die op elk bord werken |
-| 5. **Logica** | *Niet*, *en* en *of* in je regel, en zoeken naar sterren | Logisch denken |
-| 6. **Draaien** | Alleen *vooruit*, *draai links* en *draai rechts* | Denken vanuit de robot |
-| 7. **Sleutels** | Sleutels, deuren en EN- en OF-poorten | Toestand |
-| 8. **Tellen** | *Zolang*, een teller die op- en aftelt | Variabelen |
-| 9. **Doolhof** | Eén regel die elk doolhof oplost | Algoritmes |
-| 10. **Tweeling** | Twee Blieps met hetzelfde programma, *wacht* en knoppen | Samenwerken en gelijktijdigheid |
+| 1. **Steps** | Clicking arrows | Sequence |
+| 2. **Repeat** | The repeat block | Loops |
+| 3. **Magic block** | Building your own block and reusing it | Functions |
+| 4. **Smart Bliep** | *Repeat until battery* and *if … then … else* | Conditions, and programs that work on every board |
+| 5. **Logic** | *Not*, *and* and *or* in your rule, and looking for stars | Logical thinking |
+| 6. **Turning** | Only *forward*, *turn left* and *turn right* | Thinking from the robot's point of view |
+| 7. **Keys** | Keys, doors, and AND and OR gates | State |
+| 8. **Counting** | *While*, and a counter that counts up and down | Variables |
+| 9. **Maze** | One rule that solves every maze | Algorithms |
+| 10. **Twins** | Two Blieps with the same program, *wait* and buttons | Teamwork and concurrency |
 
-Elke planeet heeft een **Speurneus**-missie en een eindbaas.
+Every planet has a **Bug hunt** mission and a boss mission.
 
-## Elke dag 3 nieuwe uitdagingen
+## 3 new missions every day
 
-In het missiecentrum staan elke dag een **makkelijke**, een **gemiddelde** en een **moeilijke** missie. Ze worden gemaakt op basis van de datum, dus iedereen krijgt dezelfde. Speel je meerdere dagen na elkaar, dan groeit je **reeks**.
+Mission control has an **easy**, a **medium** and a **hard** mission every day. They are made from the date, so everyone gets the same ones. Play several days in a row and your **streak** grows.
 
-## Nog meer
+## And more
 
-- **Meerdere piloten**: broers, zussen en vriendjes spelen op hetzelfde toestel, elk met een eigen naam, robot en voortgang. Tik op je robot om te vliegen, of op *Nieuwe piloot*. Via *Piloten aanpassen* tik je op een piloot om de naam of robot te veranderen; *Klaar* brengt je terug. Een piloot verwijderen vraagt eerst een rekensom voor een grote mens. In het missiecentrum wissel je met *wissel van piloot*.
-- **Rangen**: met elke ster klim je van Ruimtecadet tot Melkweglegende.
-- **Tekenblad**: laat Bliep vrij tekenen met kleuren, toverblokken en de teller. Druk op *Voorbeeld* voor vierkantjes of een spiraal.
-- **Uitleg**: bij elk nieuw blok laat Bliep zien hoe het werkt. Daarna probeer je het zelf op een klein bord. Met *? Uitleg* kijk je het opnieuw.
-- **Hint**: de eerste klik geeft een tip, de tweede toont de oplossing.
-- **Geluid**: tik op de luidspreker rechtsboven om het geluid uit of aan te zetten. Bliep onthoudt je keuze.
-- **Slepen**: verplaats blokken of zet ze ertussen, ook op een tablet.
+- **Several pilots**: brothers, sisters and friends play on the same device, each with their own name, robot and progress. Tap your robot to fly, or *New pilot*. Under *Change pilots* you tap a pilot to change its name or robot; *Done* takes you back. Removing a pilot first asks a grown-up to solve a sum. In mission control you switch with *switch pilot*.
+- **Ranks**: every star takes you higher, from Space cadet to Milky Way legend.
+- **Drawing board**: let Bliep draw freely with colours, magic blocks and the counter. Press *Example* for small squares or a spiral.
+- **Lessons**: for every new block, Bliep shows how it works. Then you try it yourself on a small board. Watch it again with *? Lesson*.
+- **Hint**: the first click gives a tip, the second shows the solution.
+- **Language**: pick *English* or *Nederlands* on the title screen. By default Bliep follows your browser's language.
+- **Sound**: tap the speaker at the top right to turn sound off or on. Bliep remembers your choice.
+- **Dragging**: move blocks or put them in between, on a tablet too.
 
-## Installeren als app
+## Install as an app
 
-Bliep werkt als app op je beginscherm, ook zonder internet.
+Bliep works as an app on your home screen, even without internet.
 
-- **iPad of iPhone**: open de site in Safari, tik op *Deel* en kies *Zet op beginscherm*.
-- **Android of Chrome op de computer**: kies *Zet Bliep op je beginscherm* in het missiecentrum, of *Installeren* in het browsermenu.
+- **iPad or iPhone**: open the site in Safari, tap *Share* and choose *Add to Home Screen*.
+- **Android or Chrome on a computer**: choose *Put Bliep on your home screen* in mission control, or *Install* in the browser menu.
 
-## Voor ouders
+## For parents
 
-- **Privacy**: geen account, geen reclame. Voortgang, naam en programma's blijven in de eigen browser. Bliep vraagt of hij mag meetellen; alleen na een ja van een ouder stuurt hij anonieme tellingen naar [GoatCounter](https://www.goatcounter.com): missie of dagmissie geopend, gelukt met hoeveel sterren, hint of oplossing bekeken, tekenblad geopend. GoatCounter ziet daarbij de browser, de schermgrootte en het land; geen cookies, geen naam, geen programma's. Aan- of uitzetten kan altijd in het missiecentrum.
-- **Tip**: laat je kind eerst hardop vertellen wat Bliep moet doen, en pas daarna de blokken klikken.
+- **Privacy**: no account, no ads. Progress, names and programs stay in your own browser. Bliep asks whether it may count; only after a parent says yes does it send anonymous counts to [GoatCounter](https://www.goatcounter.com): mission or daily mission opened, finished with how many stars, hint or solution viewed, drawing board opened. GoatCounter sees the browser, screen size and country; no cookies, no names, no programs. You can switch it on or off at any time in mission control.
+- **Tip**: let your child first say out loud what Bliep should do, and only then click the blocks.
 
 <details>
-<summary>Geheime code: alle werelden openen</summary>
+<summary>Secret code: open every planet</summary>
 
-Tik 7 keer snel op het Bliep-logo, of typ <code>bliep</code> op het toetsenbord. Doe het nog een keer om de werelden weer op slot te doen. Sterren moet je nog altijd zelf verdienen.
+Tap the Bliep logo 7 times quickly, or type <code>bliep</code> on the keyboard. Do it again to lock the planets. You still have to earn the stars yourself.
 
 </details>
 
-## Zelf aan de slag
+## Working on the code
 
-Het spel is gemaakt met React en TypeScript, gebouwd met [Vite](https://vite.dev). Hoe de delen samenhangen staat in [ARCHITECTURE.md](ARCHITECTURE.md). Je hebt [Node.js](https://nodejs.org) 22.12 of nieuwer nodig. Installeer eenmalig de afhankelijkheden en start dan de ontwikkelserver:
+The game is made with React and TypeScript, built with [Vite](https://vite.dev). How the parts fit together is in [ARCHITECTURE.md](ARCHITECTURE.md). You need [Node.js](https://nodejs.org) 22.12 or newer. Install the dependencies once, then start the development server:
 
 ```bash
 npm install
@@ -112,47 +117,49 @@ npm install
 npm run dev
 ```
 
-Open daarna http://localhost:5173/codeer-met-bliep/. Wijzigingen zie je meteen.
+Then open http://localhost:5173/codeer-met-bliep/. You see changes straight away.
 
-Controleren of alle missies op te lossen zijn:
+Check that every mission can be solved:
 
 ```bash
 npm test
 ```
 
-Na een bewuste wijziging in hoe de engine speelt, de golden traces opnieuw vastleggen en de diff van `tests/golden.json` nakijken:
+After a deliberate change to how the engine plays, record the golden traces again and review the diff of `tests/golden.json`:
 
 ```bash
 npm run golden
 ```
 
-De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna `npm run preview`.
+To see the built version, with service worker, run `npm run build` and then `npm run preview`.
 
-| Bestand | Inhoud |
+| File | Contents |
 | --- | --- |
-| `index.html` | De pagina waarin React het spel start |
-| `src/core/pilots.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
-| `src/core/settings.ts` | Instellingen: geluid (`bliep-geluid`) en de geheime code (`bliep-alles`) |
-| `src/core/ranks.ts` | Rangen: van Ruimtecadet tot Melkweglegende |
-| `src/core/sound.ts` | Piepjes via de Web Audio API |
-| `src/core/analytics.ts` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
-| `src/universes/coding/engine.ts` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen. Geeft gebeurtenissen en redencodes terug, speelt zelf geen geluid |
-| `src/universes/coding/program.ts` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
-| `src/universes/coding/editing.ts` | Een programma bewerken: blokken maken, zoeken, tellen |
-| `src/universes/coding/defs.ts` | Blokken: namen, iconen, kleuren, sensoren |
-| `src/universes/coding/types.ts` | Types voor missies, programma's en voortgang |
-| `src/universes/coding/progress.ts` | Voortgang van een piloot: sterren, welke missies open zijn, de huidige missie, de reeks dagmissies |
-| `src/universes/coding/features.ts` | Welke blokken een missie gebruikt en welke nieuw zijn |
-| `src/universes/coding/lessons.ts` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
-| `src/universes/coding/levels/` | Eén bestand per planeet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` voor willekeurige borden, `daily.ts` voor de uitdagingen van de dag, `index.ts` zet alles op een rij |
-| `src/app/` | Wat je ziet, in React: start en service worker (`main.tsx`), de schermen (`App.tsx`, `screens/`, `coding/`) en alle opmaak (`game.css`). Zie [ARCHITECTURE.md](ARCHITECTURE.md) voor wat waar staat. |
-| `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
-| `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
-| `public/icons/` | App-iconen |
-| `tsconfig.json` | TypeScript; `npm run typecheck` controleert alle code in `src/` |
-| `tests/` | Tests, uitgevoerd met Vitest |
-| `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
-| `GLOSSARY.md` | Woordenlijst: de speltermen in het Engels, met hun Nederlandse naam (Engels) |
-| `docs/adr/` | Architectuurbeslissingen: wat we kozen en waarom (Engels) |
+| `index.html` | The page in which React starts the game |
+| `src/core/pilots.ts` | Pilots and their robots (`bliep-piloten` in `localStorage`); every pilot gets its own keys for progress, last mission and lessons |
+| `src/core/settings.ts` | Settings: language (`bliep-taal`), sound (`bliep-geluid`) and the secret code (`bliep-alles`) |
+| `src/core/i18n/` | Translations: `t(key, params)` with one dictionary per language (`nl.ts`, `en.ts`) |
+| `src/core/ranks.ts` | Ranks: from Space cadet to Milky Way legend |
+| `src/core/sound.ts` | Beeps through the Web Audio API |
+| `src/core/analytics.ts` | Anonymous counts through GoatCounter, only after consent (`bliep-tellen` in `localStorage`) |
+| `src/universes/coding/engine.ts` | The world and running programs: moving, sensors, winning, counting stars. Returns events and reason codes, plays no sound itself |
+| `src/universes/coding/program.ts` | The program as a tree of blocks, and how many changes a Bug hunt solution costs |
+| `src/universes/coding/editing.ts` | Editing a program: making, finding and counting blocks |
+| `src/universes/coding/defs.ts` | Blocks: icons, colours, sensors |
+| `src/universes/coding/text.ts` | Names of blocks, conditions and colours in the chosen language |
+| `src/universes/coding/types.ts` | Types for missions, programs and progress |
+| `src/universes/coding/progress.ts` | A pilot's progress: stars, which missions are open, the current mission, the daily streak |
+| `src/universes/coding/features.ts` | Which blocks a mission uses and which are new |
+| `src/universes/coding/lessons.ts` | Lessons for new blocks: practice boards and checks; the texts per language are in `lessons/text/` |
+| `src/universes/coding/levels/` | One file per planet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` for random boards, `daily.ts` for the daily missions, `index.ts` puts it all in order; names, hints and walkthroughs per language are in `levels/text/` |
+| `src/app/` | What you see, in React: startup and service worker (`main.tsx`), the screens (`App.tsx`, `screens/`, `coding/`) and all styling (`game.css`). See [ARCHITECTURE.md](ARCHITECTURE.md) for what is where. |
+| `vite.config.js` | Building with Vite, the service worker for offline play (made by `vite-plugin-pwa`) and the tests (Vitest) |
+| `public/manifest.webmanifest`, `public/manifest.en.webmanifest` | App details for installing on the home screen, per language |
+| `public/icons/` | App icons |
+| `tsconfig.json` | TypeScript; `npm run typecheck` checks all code in `src/` |
+| `tests/` | Tests, run with Vitest |
+| `docs/planeten.md` | Design of the planets and missions, the fields of a mission and what the tests check |
+| `GLOSSARY.md` | Glossary: the game's terms in English, with their Dutch names |
+| `docs/adr/` | Architecture decisions: what we chose and why |
 
-Elke push naar `main` wordt door een GitHub Action getest, gebouwd en op GitHub Pages gezet (`.github/workflows/deploy.yml`).
+Every push to `main` is tested, built and published to GitHub Pages by a GitHub Action (`.github/workflows/deploy.yml`).
