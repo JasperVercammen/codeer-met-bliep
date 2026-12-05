@@ -45,7 +45,7 @@ function lesFrame(l,step){
 }
 function lesStage(l,part){
   const p=l[part];
-  return`<div class="les-stage"><div class="les-progs">${p.fn?`<h3>Toverblok</h3><div class="program fn les-prog" data-p="fn"></div><h3>Programma</h3>`:""}<div class="program les-prog" data-p="main"></div></div>
+  return`<div class="les-stage"><div class="les-progs">${p.magic?`<h3>Toverblok</h3><div class="program fn les-prog" data-p="fn"></div><h3>Programma</h3>`:""}<div class="program les-prog" data-p="main"></div></div>
     <div class="les-play"><div class="les-hud"></div><p class="les-q" aria-live="polite"></p><div class="les-boards">${p.boards.map((_,b)=>`<div class="les-board" data-b="${b}"></div>`).join("")}</div></div></div>`;
 }
 const preorder=list=>list.flatMap(n=>[n,...preorder(n.body||[]),...preorder(n.else||[])]);
@@ -61,7 +61,7 @@ function lesLook(){
     <div class="les-cards">${l.features.map(k=>cardOf(k).html).join("")}</div>
     <div class="les-say">${l.say.map(s=>`<p>${s}</p>`).join("")}</div>${lesStage(l,"demo")}
     <div class="les-btns"><button class="sbtn" data-again>Nog eens</button><button class="sbtn go" data-next>Nu ik! →</button></div></div>`;
-  const prog=fromSpec(l.demo.spec),fn=fromSpec(l.demo.fn||[]);
+  const prog=fromSpec(l.demo.spec),fn=fromSpec(l.demo.magic||[]);
   lesProgram(prog,fn);lesBoards(l,"demo");
   lesEl.querySelector("[data-again]").onclick=()=>{const t=++les.token;lesAnimate(l,"demo",prog,fn,t)};
   lesEl.querySelector("[data-next]").onclick=()=>lesTry();
@@ -76,7 +76,7 @@ function lesTry(){
     <div class="les-say"><p>${t.ask}</p><p class="les-sub">Kies een blok. Dan zet Bliep het op het vraagteken.</p></div>${lesStage(l,"practice")}
     <div class="les-choices">${t.choices.map((c,k)=>`<button class="les-choice" data-c="${k}" aria-label="Kies ${typeof c==="string"?(LABEL[c]||c):"dit blok"}">${choiceHTML(c)}</button>`).join("")}</div>
     <div class="les-btns"><button class="sbtn" data-back>← Kijk nog eens</button><button class="sbtn go" data-done hidden>${last?(les.replay?"Klaar!":"Naar de missie!"):"Volgend blok →"}</button></div></div>`;
-  const fn=fromSpec(t.fn||[]);
+  const fn=fromSpec(t.magic||[]);
   lesProgram(fromSpec(t.spec),fn);lesBoards(l,"practice");
   lesEl.querySelector(".les-q").textContent="Welk blok past op het vraagteken?";
   lesEl.querySelector("[data-back]").onclick=()=>lesLook();
