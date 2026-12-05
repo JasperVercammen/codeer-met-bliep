@@ -7,7 +7,7 @@ import { addPilot, setActivePilot } from "../../src/core/pilots.ts";
 import { typesOf } from "../../src/universes/coding/features.ts";
 import { LESSONS, pendingLessons } from "../../src/universes/coding/lessons.ts";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
-import { lessonText } from "../../src/universes/coding/lessonText/index.ts";
+import { lessonText } from "../../src/universes/coding/lessons/text/index.ts";
 import { missionWalkthrough, planetNudge } from "../../src/universes/coding/levels/text/index.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;

@@ -29,7 +29,7 @@ src/universes/coding engine, program, editing, levels, progress, features, lesso
 - `program.ts` is the program tree, built from mission specs; it also counts changes for bug hunts.
 - `editing.ts` edits a workspace (main program plus magic block). It is pure and takes the workspace as an argument.
 - `levels/` holds the missions as data: one file per planet, generators for random boards, and daily missions seeded by date. Their names, hints, walkthroughs and tips live per language in `levels/text/` (`nl.ts`, `en.ts`), keyed by mission id ([ADR 0003](docs/adr/0003-levels-as-data-verified-by-tests.md), [0004](docs/adr/0004-daily-missions-seeded-by-date.md)).
-- `progress.ts` (stars, unlocking, streaks), `features.ts` (which blocks a mission uses or introduces), `lessons.ts` (the lesson for each new block; its texts per language in `lessonText/`), `defs.ts` (block icons and colours), `text.ts` (block, condition and colour names in the current language).
+- `progress.ts` (stars, unlocking, streaks), `features.ts` (which blocks a mission uses or introduces), `lessons.ts` (the lesson for each new block; its texts per language in `lessons/text/`), `defs.ts` (block icons and colours), `text.ts` (block, condition and colour names in the current language).
 
 **`src/app/`**: the React UI.
 

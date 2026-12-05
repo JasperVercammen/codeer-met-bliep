@@ -388,4 +388,8 @@ export const nl = {
     "Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.",
   "examples.spiral":
     "Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!",
+  "board.label": "Speelbord",
+  "gate.and": "EN",
+  "gate.or": "OF",
+  "starMap.planetLabel": "Planeet {planet} · {name}",
 } as const;

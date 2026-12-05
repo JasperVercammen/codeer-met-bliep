@@ -13,7 +13,7 @@ import {
   lessonTrace,
   markLessonsSeen,
 } from "../../universes/coding/lessons.ts";
-import { lessonText } from "../../universes/coding/lessonText/index.ts";
+import { lessonText } from "../../universes/coding/lessons/text/index.ts";
 import { fromSpec } from "../../universes/coding/program.ts";
 import { myRobot } from "../../core/pilots.ts";
 import { beep } from "../../core/sound.ts";
@@ -235,7 +235,7 @@ function LessonBoard({
           </span>
         );
       })}
-      {count > 1 && <em className="les-bl">Bord {index + 1}</em>}
+      {count > 1 && <em className="les-bl">{t("mission.board", { number: index + 1 })}</em>}
     </div>
   );
 }

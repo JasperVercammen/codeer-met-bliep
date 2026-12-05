@@ -1,5 +1,5 @@
-import { currentSettings } from "../../../core/settings.ts";
-import type { Lesson } from "../lessons.ts";
+import { currentSettings } from "../../../../core/settings.ts";
+import type { Lesson } from "../../lessons.ts";
 import { en } from "./en.ts";
 import { nl, type LessonTexts } from "./nl.ts";
 

@@ -385,4 +385,8 @@ export const en: Dictionary = {
     "This example uses a magic block that draws a small square. Press Start! Then change the numbers.",
   "examples.spiral":
     "This example draws a spiral with the counter: every side gets one step longer. Press Start!",
+  "board.label": "Game board",
+  "gate.and": "AND",
+  "gate.or": "OR",
+  "starMap.planetLabel": "Planet {planet} · {name}",
 };

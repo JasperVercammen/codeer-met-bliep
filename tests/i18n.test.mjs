@@ -68,3 +68,11 @@ test("every mission, planet and daily text exists in every language", async () =
     JSON.stringify(texts, (key, value) => (assert.ok(value !== ""), value));
   }
 });
+
+test("every lesson has its texts in every language", async () => {
+  const { LESSONS } = await import("../src/universes/coding/lessons.ts");
+  const { nl } = await import("../src/universes/coding/lessons/text/nl.ts");
+  const { en } = await import("../src/universes/coding/lessons/text/en.ts");
+  for (const texts of [nl, en])
+    assert.deepEqual(Object.keys(texts).sort(), LESSONS.map(lesson => lesson.id).sort());
+});
