@@ -59,3 +59,8 @@ export function failMessage(failure: Failure): string {
 }
 
 export const outcomeText = (outcome: Outcome) => (outcome === "win" ? "win" : failMessage(outcome));
+
+export const secretCodeMessage = (allOpen: boolean) =>
+  allOpen
+    ? "Geheime code! Alle werelden zijn nu open. Doe de code nog een keer om ze weer op slot te doen."
+    : "Alle werelden zijn weer op slot. Speel ze een voor een vrij!";

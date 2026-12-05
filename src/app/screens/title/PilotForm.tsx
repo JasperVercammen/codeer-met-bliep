@@ -3,7 +3,7 @@ import type { Pilot } from "../../../core/types.ts";
 import { ROBOTS } from "../../../core/pilots.ts";
 import { beep } from "../../../core/sound.ts";
 import { Robot } from "../../components/Robot.tsx";
-import { shake } from "./feedback.ts";
+import { shake } from "../../components/feedback.ts";
 
 const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 

@@ -8,7 +8,7 @@ import { isUnlocked, planets, readLastMission, totalStars } from "../../../unive
 import { planetStyle } from "../../components/Icons.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
 import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
-import { click } from "../title/feedback.ts";
+import { click } from "../../components/feedback.ts";
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const TOAST_MS = 1800;
@@ -150,6 +150,11 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
     return () => {
       alive = false;
       clearTimeout(flyTimer);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointercancel", endDrag);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("wheel", onWheel);
       removeEventListener("keydown", onKey);
     };
   };

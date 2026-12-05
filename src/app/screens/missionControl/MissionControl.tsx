@@ -15,7 +15,13 @@ import {
 } from "../../../universes/coding/progress.ts";
 import { homeIcon } from "../../art.js";
 import { AskAnalytics } from "../../extras/AskAnalytics.tsx";
-import { looksLikeIos, promptInstall, standalone, useCanInstall } from "../../extras/install.ts";
+import {
+  isIosTouchDevice,
+  promptInstall,
+  standalone,
+  useCanInstall,
+  useInstalled,
+} from "../../extras/install.ts";
 import { useLogoTaps } from "../../extras/secret.ts";
 import { Html } from "../../components/Html.tsx";
 import { PenIcon } from "../../components/Icons.tsx";
@@ -24,7 +30,7 @@ import { SpaceScene } from "../../components/SpaceScene.tsx";
 import { Starfield } from "../../components/Starfield.tsx";
 import { Stars } from "../../components/Stars.tsx";
 import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
-import { click } from "../title/feedback.ts";
+import { click } from "../../components/feedback.ts";
 
 interface Props {
   onStarMap: (focus: number) => void;
@@ -48,9 +54,10 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   const done = planet.missions.filter(index => missionStars(progress, index) > 0).length;
   const days = streak(progress);
   const [asking, setAsking] = useState<null | "kid" | "parent">(null);
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const canInstall = useCanInstall();
-  const showInstall = !standalone && (canInstall || looksLikeIos());
+  const installed = useInstalled();
+  const showInstall = !standalone && !installed && (canInstall || isIosTouchDevice());
   const analyticsButton = useRef<HTMLButtonElement>(null);
   const onLogoTap = useLogoTaps();
 
@@ -61,8 +68,12 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   }, []);
 
   useEffect(() => {
+    if (installed) setToast("Bliep staat nu op je beginscherm. Je kunt hem ook zonder internet spelen!");
+  }, [installed]);
+
+  useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(false), 4000);
+    const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -72,8 +83,10 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
         <Starfield fill="#0b1030" />
         <div className="m-grid">
           <header className="m-head">
-            <div className="m-brand" onClick={onLogoTap}>
-              <Robot robot={robotOf(pilot)} />
+            <div className="m-brand">
+              <span onClick={onLogoTap}>
+                <Robot robot={robotOf(pilot)} />
+              </span>
               <b>{pilot && pilot.name ? `Hoi ${pilot.name}!` : "Bliep"}</b>
             </div>
             <div className="m-rank panel">
@@ -191,7 +204,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 className="m-install panel"
                 onClick={() => {
                   if (canInstall) promptInstall();
-                  else setToast(true);
+                  else setToast("Tik in Safari op Deel en kies Zet op beginscherm.");
                 }}
               >
                 <Html html={homeIcon} />
@@ -204,14 +217,13 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
           </div>
         </div>
       </div>
-      {toast && <div className="m-toast panel">Tik in Safari op Deel en kies Zet op beginscherm.</div>}
+      {toast && <div className="m-toast panel">{toast}</div>}
       {asking && (
         <AskAnalytics
           parent={asking === "parent"}
           onDone={() => {
-            const parent = asking === "parent";
             setAsking(null);
-            if (parent) setTimeout(() => analyticsButton.current?.focus());
+            if (asking === "parent") setTimeout(() => analyticsButton.current?.focus());
           }}
         />
       )}

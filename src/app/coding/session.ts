@@ -19,6 +19,7 @@ import {
 } from "../../universes/coding/editing.ts";
 import { sensesOf } from "../../universes/coding/features.ts";
 import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
+import { DRAWING_EXAMPLES } from "../../universes/coding/examples.ts";
 import { MISSIONS, NUDGES } from "../../universes/coding/levels/index.ts";
 import { changesFor, fixPar, fixScore, fromSpec, nextId, usesMagic } from "../../universes/coding/program.ts";
 import { recordMissionEvent } from "../../core/analytics.ts";
@@ -46,15 +47,17 @@ export interface WinInfo {
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const cycle = <T>(items: T[], value: T) => items[(items.indexOf(value) + 1) % items.length];
 
-let exampleIndex = 0;
+let nextExample = 0;
 
 const workspaces = new Map<number | "draw", Workspace>();
+let fast = false;
 
 function workspaceFor(index: number | null): Workspace {
   const key = index === null ? "draw" : index;
   let workspace = workspaces.get(key);
-  if (!workspace) {
-    const mission = index === null ? null : MISSIONS[index];
+  const mission = index === null ? null : MISSIONS[index];
+  const emptied = !!workspace && !!mission?.start && !workspace.program.length && !workspace.magic.length;
+  if (!workspace || emptied) {
     workspace = {
       program: fromSpec((mission && mission.start) || []),
       magic: fromSpec((mission && mission.startMagic) || []),
@@ -70,7 +73,9 @@ export class MissionSession {
   workspace: Workspace;
   target: Target = null;
   running = false;
-  fast = false;
+  layout = 0;
+  nudges = 0;
+  failedRuns = 0;
   boards: Board[] = [];
   boardIndex = 0;
   status: BoardStatus[] = [];
@@ -144,7 +149,12 @@ export class MissionSession {
     this.changed();
   }
 
+  get fast() {
+    return fast;
+  }
+
   resetBoard() {
+    this.layout++;
     resetWorld({
       mode: this.mode,
       mission: this.mission,
@@ -172,6 +182,7 @@ export class MissionSession {
 
   private lookFirst() {
     if (!this.probe || this.mode !== "level") return false;
+    this.nudges++;
     this.say("Eerst speuren! Druk op Start en kijk waar Bliep misloopt. Daarna mag je repareren.", "bad");
     beep(260, 0.08, "triangle", 0.04);
     return true;
@@ -300,6 +311,7 @@ export class MissionSession {
   }
 
   replace(program: Program, magic: Program) {
+    if (this.running) return;
     this.workspace.program.splice(0, Infinity, ...program);
     this.workspace.magic.splice(0, Infinity, ...magic);
     this.target = null;
@@ -338,62 +350,14 @@ export class MissionSession {
 
   example() {
     if (this.running) return;
-    const loop = (type: BlockType, times: number, source: "num" | "var" = "num"): ProgramNode => ({
-      id: nextId(),
-      type: "loop",
-      times,
-      source,
-      body: [{ id: nextId(), type }],
-    });
-    const node = (type: BlockType, extra: Partial<ProgramNode> = {}): ProgramNode => ({
-      id: nextId(),
-      type,
-      ...extra,
-    });
-    exampleIndex = (exampleIndex + 1) % 2;
-    if (exampleIndex === 0) {
-      this.replace(
-        [
-          node("setvar", { value: 1 }),
-          {
-            ...loop("right", 5),
-            body: [
-              node("color", { color: 0 }),
-              loop("right", 3, "var"),
-              loop("down", 3, "var"),
-              node("incvar"),
-              node("color", { color: 2 }),
-              loop("left", 3, "var"),
-              loop("up", 3, "var"),
-              node("incvar"),
-            ],
-          },
-        ],
-        [],
-      );
-      this.say(
-        "Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!",
-      );
-      return;
-    }
-    this.replace(
-      [
-        node("color", { color: 0 }),
-        node("func"),
-        node("up"),
-        node("left"),
-        node("color", { color: 2 }),
-        { ...loop("right", 2), body: [node("func"), node("right"), node("right"), node("right")] },
-      ],
-      [loop("up", 2), loop("right", 2), loop("down", 2), loop("left", 2)],
-    );
-    this.say(
-      "Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.",
-    );
+    const example = DRAWING_EXAMPLES[nextExample];
+    nextExample = (nextExample + 1) % DRAWING_EXAMPLES.length;
+    this.replace(fromSpec(example.program), fromSpec(example.magic));
+    this.say(example.intro);
   }
 
   toggleFast() {
-    this.fast = !this.fast;
+    fast = !fast;
     this.changed();
   }
 
@@ -407,6 +371,7 @@ export class MissionSession {
   stop() {
     this.runId++;
     this.running = false;
+    this.current = [];
     this.changed();
   }
 
@@ -426,7 +391,6 @@ export class MissionSession {
       this.current = [value.step.node.id, ...value.step.chain];
       if (value.result && !value.result.ok) this.lastBump = value.step.node.id;
       this.changed();
-      const fast = this.fast;
       await sleep(
         !value.result ? (fast ? 80 : 200) : value.result.turn ? (fast ? 120 : 300) : fast ? 170 : 420,
       );
@@ -482,6 +446,7 @@ export class MissionSession {
                 message +
                 " Nu jij: verander alleen wat fout is."
               : message + " Nog niet helemaal gerepareerd.";
+          else if (++this.failedRuns === 2) message += " Tip: " + NUDGES[mission.planet];
         }
         this.say(message, "bad");
         return;

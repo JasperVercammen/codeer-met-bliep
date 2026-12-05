@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { analyticsAnswered, analyticsEnabled, setAnalytics } from "../../core/analytics.ts";
 import { Robot } from "../components/Robot.tsx";
 import { ROBOTS } from "../../core/pilots.ts";
-import { click, shake } from "../screens/title/feedback.ts";
+import { click, shake } from "../components/feedback.ts";
 
 interface Props {
   parent: boolean;
@@ -11,7 +11,9 @@ interface Props {
 
 export function AskAnalytics({ parent, onDone }: Props) {
   const [grown, setGrown] = useState(parent);
-  const [sum] = useState(() => [12 + Math.floor(Math.random() * 8), 3 + Math.floor(Math.random() * 7)]);
+  const [[a, b]] = useState(
+    () => [12 + Math.floor(Math.random() * 8), 3 + Math.floor(Math.random() * 7)] as const,
+  );
   const yes = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -52,7 +54,7 @@ export function AskAnalytics({ parent, onDone }: Props) {
             onSubmit={event => {
               event.preventDefault();
               const field = input.current!;
-              if (Number(field.value) === sum[0] * sum[1]) {
+              if (Number(field.value) === a * b) {
                 click();
                 done(true);
                 return;
@@ -76,7 +78,7 @@ export function AskAnalytics({ parent, onDone }: Props) {
             </p>
             <label className="ask-gate">
               <span>
-                Ben je een grote mens? Hoeveel is {sum[0]} × {sum[1]}?
+                Ben je een grote mens? Hoeveel is {a} × {b}?
               </span>
               <input ref={input} inputMode="numeric" maxLength={3} autoComplete="off" />
             </label>

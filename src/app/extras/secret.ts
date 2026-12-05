@@ -1,3 +1,4 @@
+import { LESSONS_OPEN_CLASS } from "../coding/Lessons.tsx";
 import { useEffect, useRef } from "react";
 import { toggleAllOpen } from "../../core/settings.ts";
 import { beep } from "../../core/sound.ts";
@@ -29,9 +30,9 @@ export function useTypedSecret() {
   useEffect(() => {
     let typed = "";
     const key = (event: KeyboardEvent) => {
-      if (document.body.classList.contains("les-open")) return;
+      if (document.body.classList.contains(LESSONS_OPEN_CLASS)) return;
       const target = event.target as HTMLElement | null;
-      if (event.key.length !== 1 || (target && target.closest && target.closest("input"))) return;
+      if (event.key.length !== 1 || target?.closest?.("input")) return;
       typed = (typed + event.key.toLowerCase()).slice(-SECRET_WORD.length);
       if (typed !== SECRET_WORD) return;
       typed = "";
