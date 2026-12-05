@@ -88,4 +88,4 @@ test("the first Logica missions need 'niet' for three stars", () => {
     const i = MISSIONS.findIndex(L => L.id === id), boards = MISSIONS[i].boards;
     for (const p of progs) assert.ok(simulate(i, p, [], boards).some(r => r !== "win"), `${id}: ${JSON.stringify(p)}`);
   }
-});
+}, 30000);

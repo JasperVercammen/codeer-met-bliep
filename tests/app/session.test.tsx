@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import "../storage.mjs";
 import { MissionSession } from "../../src/app/coding/session.ts";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
+import { runToEnd } from "./missions.ts";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -12,12 +13,6 @@ const fresh = (index: number) => {
   session.clear();
   return session;
 };
-
-async function runToEnd(session: MissionSession) {
-  const done = session.run();
-  await vi.runAllTimersAsync();
-  await done;
-}
 
 test("blocks go into the selected repeat block", () => {
   const session = fresh(missionIndex("11"));

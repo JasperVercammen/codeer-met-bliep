@@ -30,6 +30,7 @@ export function fromSpec(spec: Spec): Program {
     const id = nextId();
     if (typeof item === "string") return { id, type: item as BlockType };
     if ("setvar" in item) return { id, type: "setvar", value: item.setvar };
+    if ("color" in item) return { id, type: "color", color: item.color };
     if ("loop" in item) {
       const counted = typeof item.loop === "number";
       return {
