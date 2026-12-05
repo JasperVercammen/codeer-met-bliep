@@ -1,4 +1,5 @@
-export const planet2=[
+import type { Mission } from "../types.ts";
+export const planet2:Mission[]=[
   {id:"6",w:2,name:"Herhaal-blok",best:2,sol:[{loop:7,body:["right"]}],loop:true,hint:"Nieuw: het oranje herhaal-blok! Zet er één pijl in en kies hoe vaak. Lukt het met maar 2 blokken?",
    howto:"Een herhaal-blok van 7 keer, met één pijl rechts erin.",map:["R......B"]},
   {id:"toren",w:2,name:"Hoge toren",best:2,loop:true,sol:[{loop:6,body:["down"]}],

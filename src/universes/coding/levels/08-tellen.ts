@@ -1,6 +1,7 @@
-import { starCol, starRow } from "./generators.js";
+import type { Mission } from "../types.ts";
+import { starCol, starRow } from "./generators.ts";
 
-export const planet8=[
+export const planet8:Mission[]=[
   {id:"c1",w:8,name:"Zolang het kan",best:4,sol:[{w:"right",body:["right"]},{w:"down",body:["down"]}],whileB:true,
    hint:"Nieuw: ‘zolang … vrij is’. Bliep herhaalt de blokken erin zolang de weg vrij is. Daarna gaat hij verder met het volgende blok.",
    tip:"Klik op de pijl in het groene blok om een richting te kiezen.",

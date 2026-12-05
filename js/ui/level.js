@@ -1,7 +1,7 @@
-import { resetWorld } from "../engine.js";
-import { lessonsAbout } from "../lessons.js";
-import { DIFF } from "../levels/daily.js";
-import { changesFor, fixBest } from "../program.js";
+import { resetWorld } from "../../src/universes/coding/engine.ts";
+import { lessonsAbout } from "../../src/universes/coding/lessons.ts";
+import { DIFF } from "../../src/universes/coding/levels/daily.ts";
+import { changesFor, fixBest } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, fns, level, programs } from "../state.js";
 import { edited, loadStart, renderPalette, renderProgram } from "./blocks.js";

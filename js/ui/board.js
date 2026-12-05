@@ -1,6 +1,6 @@
-import { COLORS, KEYCOL, keySVG } from "../defs.js";
-import { gateOpen, swapTo, view, world } from "../engine.js";
-import { myRobot } from "../players.js";
+import { COLORS, KEYCOL, keySVG } from "../../src/universes/coding/defs.ts";
+import { gateOpen, swapTo, view, world } from "../../src/universes/coding/engine.ts";
+import { myRobot } from "../../src/core/players.ts";
 import { S, cur, curFn, level, rel } from "../state.js";
 import { $ } from "../util.js";
 

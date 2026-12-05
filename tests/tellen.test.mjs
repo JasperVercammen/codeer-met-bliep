@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import "./storage.mjs";
-import { asked, counting, setCounting, tel, telMissie } from "../js/tellen.js";
+import { asked, counting, setCounting, tel, telMissie } from "../src/core/tellen.ts";
 
 const sent = [];
 globalThis.goatcounter = { count: e => sent.push(e) };

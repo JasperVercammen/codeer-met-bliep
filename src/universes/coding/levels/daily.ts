@@ -1,5 +1,6 @@
-import { DIRS, DIR_ORDER, LABEL, condText, countSpec } from "../defs.js";
-import { dropBoards, flipV, mazeBoards, randomBoards, rockRows, starCol, starRow, transpose } from "./generators.js";
+import type { Difficulty, Mission, Spec } from "../types.ts";
+import { DIRS, DIR_ORDER, LABEL, condText, countSpec } from "../defs.ts";
+import { dropBoards, flipV, mazeBoards, randomBoards, rockRows, starCol, starRow, transpose } from "./generators.ts";
 
 export function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
@@ -19,9 +20,9 @@ function describe(spec){
     return "";
   }).join(", ");
 }
-export const howtoOf=(spec,fn)=>{const s=(fn&&fn.length?`toverblok: ${describe(fn)}. Programma: `:"")+describe(spec);return s.charAt(0).toUpperCase()+s.slice(1)+"."};
+export const howtoOf=(spec:Spec,fn?:Spec)=>{const s=(fn&&fn.length?`toverblok: ${describe(fn)}. Programma: `:"")+describe(spec);return s.charAt(0).toUpperCase()+s.slice(1)+"."};
 function simSpec(spec,face){
-  const st={x:0,y:0,d:DIR_ORDER.indexOf(face),v:0,cells:[[0,0]],corners:[],last:null,ok:true,seen:new Set(["0,0"])};
+  const st={x:0,y:0,d:DIR_ORDER.indexOf(face),v:0,cells:[[0,0]],corners:[] as number[],last:null as string|null,ok:true,seen:new Set(["0,0"])};
   const move=dn=>{
     if(st.last&&st.last!==dn)st.corners.push(st.cells.length-1);
     st.last=dn;const[dx,dy]=DIRS[dn];st.x+=dx;st.y+=dy;
@@ -54,7 +55,7 @@ const seg=(d,len)=>len>=3?[{loop:len,body:[d]}]:Array(len).fill(d);
 function genEasy(r){
   const ri=n=>Math.floor(r()*n),pick=a=>a[ri(a.length)];
   for(let t=0;t<300;t++){
-    let prev=null;const spec=[];
+    let prev:string|null=null;const spec:Spec=[];
     for(let i=0,n=2+ri(3);i<n;i++){const d=prev?pick(perp(prev)):pick(DIR_ORDER);spec.push(...seg(d,2+ri(4)));prev=d}
     const st=simSpec(spec,"right");if(!st.ok)continue;
     const map=pathBoard(r,st,.2);if(!map)continue;
@@ -124,9 +125,9 @@ function genHard(r){
   return{spec:[{w:"down",body:["down"]},{loop:"stars",body:["right","right"]},"down"],maps:ks.map(starCol),flags:{whileB:true,loop:true,src:["stars"]},
     hint:"Tel de sterren onderweg. Daarna moet Bliep twee keer zoveel stappen naar rechts."};
 }
-const DAILY_NAMES={e:["Ochtendrondje","Zonnig pad","Sprintje","Wandeling","Opwarmertje"],m:["Trappenhuis","Kronkelpad","Ritme","Dansje","Patroonjacht"],h:["Breinbreker","Denknoot","Superbord","Kopzorg","Meesterbrein"]};
-export const DIFF={e:"Makkelijk",m:"Gemiddeld",h:"Moeilijk"};
-export const dailyFor=day=>[["e",genEasy],["m",genMedium],["h",genHard]].map(([d,gen])=>{
+const DAILY_NAMES:Record<Difficulty,string[]>={e:["Ochtendrondje","Zonnig pad","Sprintje","Wandeling","Opwarmertje"],m:["Trappenhuis","Kronkelpad","Ritme","Dansje","Patroonjacht"],h:["Breinbreker","Denknoot","Superbord","Kopzorg","Meesterbrein"]};
+export const DIFF:Record<Difficulty,string>={e:"Makkelijk",m:"Gemiddeld",h:"Moeilijk"};
+export const dailyFor=(day:string):Mission[]=>([["e",genEasy],["m",genMedium],["h",genHard]] as [Difficulty,(r:()=>number)=>any][]).map(([d,gen])=>{
   const r=mulberry32(hashStr("bliep-"+day+"-"+d)),g=gen(r),names=DAILY_NAMES[d];
   return Object.assign({id:`daily-${day}-${d}`,daily:d,w:"dag",name:names[Math.floor(r()*names.length)],best:countSpec(g.spec),
     hint:`Uitdaging van vandaag (${DIFF[d].toLowerCase()}): ${g.hint}`,howto:howtoOf(g.spec),sol:g.spec,maps:g.maps},g.flags);

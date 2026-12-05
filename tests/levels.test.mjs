@@ -1,9 +1,9 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { countSpec } from "../js/defs.js";
-import { simulate } from "../js/engine.js";
-import { dailyFor } from "../js/levels/daily.js";
-import { FIRST_DAILY, LEVELS, WORLDS } from "../js/levels/index.js";
+import { countSpec } from "../src/universes/coding/defs.ts";
+import { simulate } from "../src/universes/coding/engine.ts";
+import { dailyFor } from "../src/universes/coding/levels/daily.ts";
+import { FIRST_DAILY, LEVELS, WORLDS } from "../src/universes/coding/levels/index.ts";
 
 const all = LEVELS.map((L, i) => ({ L, i }));
 const levels = all.filter(({ L }) => !L.daily);

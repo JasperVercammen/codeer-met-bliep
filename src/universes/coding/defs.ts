@@ -1,13 +1,13 @@
 export const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const DIR_ORDER=["up","right","down","left"];
 export const REL_ORDER=["fwd","lhand","rhand"];
-export const LABEL={up:"omhoog",down:"omlaag",left:"links",right:"rechts",loop:"herhaal",color:"kleur",func:"toverblok",
+export const LABEL:Record<string,string>={up:"omhoog",down:"omlaag",left:"links",right:"rechts",loop:"herhaal",color:"kleur",func:"toverblok",
   until:"herhaal tot batterij",if:"als … vrij",fwd:"vooruit",turnL:"draai links",turnR:"draai rechts",lhand:"links van Bliep",rhand:"rechts van Bliep",
   whileB:"zolang … vrij",setvar:"zet teller op",incvar:"teller + 1",decvar:"teller − 1",wait:"wacht"};
 const txtIcon=s=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1.5" y="3.5" width="21" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="currentColor">${s}</text></svg>`;
 const arrow=r=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="transform:rotate(${r}deg)"><path d="M12 3l7.5 8.2h-4.6V21h-5.8v-9.8H4.5z" fill="currentColor"/></svg>`;
 const turn=flip=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"${flip?' style="transform:scaleX(-1)"':""}><path d="M9.5 3.5L3 9l6.5 5.5V11H14a3.5 3.5 0 0 1 3.5 3.5V21H21v-6.5A7 7 0 0 0 14 7.5H9.5z" fill="currentColor"/></svg>`;
-export const ICON={up:arrow(0),right:arrow(90),down:arrow(180),left:arrow(270),fwd:arrow(0),turnL:turn(false),turnR:turn(true),lhand:turn(false),rhand:turn(true),
+export const ICON:Record<string,string>={up:arrow(0),right:arrow(90),down:arrow(180),left:arrow(270),fwd:arrow(0),turnL:turn(false),turnR:turn(true),lhand:turn(false),rhand:turn(true),
   loop:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.6a5.4 5.4 0 1 1-1.6-3.8L13 11h7V4z" fill="currentColor"/></svg>`,
   color:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z" fill="currentColor"/></svg>`,
   func:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 19.1L13.6 9l1.4 1.4L4.9 20.5zM15 2.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1zM19.5 10l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/></svg>`,

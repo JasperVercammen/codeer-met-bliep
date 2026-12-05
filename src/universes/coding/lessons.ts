@@ -1,8 +1,8 @@
-import { LABEL } from "./defs.js";
-import { botAt, headless, simulate, test, world } from "./engine.js";
-import { featuresOf, newFeatures } from "./features.js";
-import { stair } from "./levels/generators.js";
-import { key } from "./players.js";
+import { LABEL } from "./defs.ts";
+import { botAt, headless, simulate, test, world } from "./engine.ts";
+import { featuresOf, newFeatures } from "./features.ts";
+import { stair } from "./levels/generators.ts";
+import { key } from "../../core/players.ts";
 
 export const LESSONS=[
   {id:"herhaal",keys:["b:loop"],title:"Het herhaal-blok",

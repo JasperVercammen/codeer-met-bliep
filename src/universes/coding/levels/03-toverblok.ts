@@ -1,4 +1,5 @@
-export const planet3=[
+import type { Mission } from "../types.ts";
+export const planet3:Mission[]=[
   {id:"11",w:3,name:"Het toverblok",best:6,sol:["func","func","func"],fnSol:["right","right","down"],func:true,
    hint:"Nieuw: het paarse toverblok! Onderaan bouw je je eigen blok met stappen. Elke keer dat je ‘toverblok’ gebruikt, doet Bliep al die stappen.",
    tip:"Klik op het vak ‘Mijn toverblok’ om daar blokken in te zetten. Klik op ‘Mijn programma’ om terug te gaan.",

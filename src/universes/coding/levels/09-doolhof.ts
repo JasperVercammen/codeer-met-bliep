@@ -1,7 +1,8 @@
-import { mulberry32 } from "./daily.js";
-import { ISLANDS, ROOMS, flipH, flipV, mazeBoards, trailMazes } from "./generators.js";
+import type { Mission } from "../types.ts";
+import { mulberry32 } from "./daily.ts";
+import { ISLANDS, ROOMS, flipH, flipV, mazeBoards, trailMazes } from "./generators.ts";
 
-export const planet9=[
+export const planet9:Mission[]=[
   {id:"d6",w:9,name:"Volg de muur",best:4,sol:[{until:[{if:"fwd",then:["fwd"],else:["turnR"]}]}],turn:true,until:true,cond:true,face:"right",
    hint:"Een slimme regel: rij vooruit als het kan, anders draai rechts. Werkt hij op alle borden?",
    tip:"In deze wereld kijkt het als-blok vanuit Bliep: vooruit, links of rechts van Bliep.",

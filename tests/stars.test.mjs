@@ -1,8 +1,8 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { starsFor } from "../js/engine.js";
-import { dailyFor } from "../js/levels/daily.js";
-import { FIRST_DAILY, LEVELS } from "../js/levels/index.js";
+import { starsFor } from "../src/universes/coding/engine.ts";
+import { dailyFor } from "../src/universes/coding/levels/daily.ts";
+import { FIRST_DAILY, LEVELS } from "../src/universes/coding/levels/index.ts";
 
 const at = id => LEVELS.findIndex(L => L.id === id);
 

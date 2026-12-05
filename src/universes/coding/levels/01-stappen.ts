@@ -1,4 +1,5 @@
-export const planet1=[
+import type { Mission } from "../types.ts";
+export const planet1:Mission[]=[
   {id:"0",w:1,name:"Eerste stapjes",best:3,sol:["right","right","right"],hint:"Bliep heeft honger naar stroom! Klik 3 keer op de pijl ‘rechts’ en druk dan op Start.",
    howto:"Drie keer rechts.",map:[".....","R..B.","....."]},
   {id:"1",w:1,name:"Naar beneden",best:3,sol:["down","down","down"],hint:"Nu staat de batterij onder Bliep. Welke pijl heb je nodig?",

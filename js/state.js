@@ -1,6 +1,6 @@
-import { TODAY, ymd } from "./levels/daily.js";
-import { FIRST_DAILY, LEVELS } from "./levels/index.js";
-import { key } from "./players.js";
+import { TODAY, ymd } from "../src/universes/coding/levels/daily.ts";
+import { FIRST_DAILY, LEVELS } from "../src/universes/coding/levels/index.ts";
+import { key } from "../src/core/players.ts";
 
 export const S={};
 export function streak(){

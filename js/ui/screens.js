@@ -3,8 +3,8 @@ import { homeIcon, penIcon, planetCSS, robotSVG, starSVG } from "./art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
-import { asked, counting, setCounting, tel, telMissie } from "../tellen.js";
-import { MAX_PLAYERS, ROBOTS, active, addPlayer, isLoaded, key, myRobot, players, removePlayer, robotOf, setActive, updatePlayer } from "../players.js";
+import { asked, counting, setCounting, tel, telMissie } from "../../src/core/tellen.ts";
+import { MAX_PLAYERS, ROBOTS, active, addPlayer, isLoaded, key, myRobot, players, removePlayer, robotOf, setActive, updatePlayer } from "../../src/core/players.ts";
 
 export const N=G.FIRST_DAILY;
 
