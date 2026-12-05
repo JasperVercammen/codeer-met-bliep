@@ -13,6 +13,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         globPatterns: ["**/*.{html,js,css,svg,png,webmanifest}"],
+        globIgnores: ["**/Prototype-*"],
         navigateFallback: "index.html",
         skipWaiting: true,
         clientsClaim: true,

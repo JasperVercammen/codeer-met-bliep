@@ -1,4 +1,3 @@
-// PROTOTYPE: rekenuniversum. Landing, rekenkaart (10 planeten × 10 missies), instellingen per kind en spelsoorten, schakelbaar via ?proto=&variant=. Weggooicode, verborgen achter ?proto en niet gelinkt.
 import { useEffect, useState } from "react";
 import { activePilot, robotOf } from "../../core/pilots.ts";
 import {

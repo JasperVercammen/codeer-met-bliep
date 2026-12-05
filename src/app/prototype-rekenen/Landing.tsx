@@ -6,6 +6,7 @@ import { Star } from "../components/Stars.tsx";
 import { click } from "../components/feedback.ts";
 import { CODE_LOOK, LOCKED_LOOK, MATH_LOOK, Planet } from "./Planet.tsx";
 import type { Who } from "./Prototype.tsx";
+import { useLater } from "./useLater.ts";
 
 interface Props {
   me: Who;
@@ -16,12 +17,13 @@ interface Props {
 const MATHS = { stars: 14, planet: "Planeet Tien", planetNr: 2 };
 
 function Galaxy({ me, onCoding, onMaths }: Props) {
+  const later = useLater();
   const [flying, setFlying] = useState<"code" | "math" | null>(null);
   const fly = (to: "code" | "math") => {
     if (flying) return;
     click();
     setFlying(to);
-    setTimeout(to === "code" ? onCoding : onMaths, 750);
+    later(to === "code" ? onCoding : onMaths, 750);
   };
 
   return (

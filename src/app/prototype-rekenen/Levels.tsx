@@ -5,6 +5,7 @@ import { Starfield } from "../components/Starfield.tsx";
 import { Stars } from "../components/Stars.tsx";
 import { click, shake } from "../components/feedback.ts";
 import type { Who } from "./Prototype.tsx";
+import { useLater } from "./useLater.ts";
 import type { CargoTask, FuelTask, HouseTask, LineTask, Sum } from "./mathModel.ts";
 
 interface Props {
@@ -233,6 +234,7 @@ function FuelStation({
   kicker = "Planeet Tellen · missie 4",
 }: Props & { tasks?: FuelTask[] }) {
   const game = useRun(FUEL.length);
+  const later = useLater();
   const q = FUEL[Math.min(game.step, FUEL.length - 1)];
   const [added, setAdded] = useState(0);
   const [say, setSay] = useState("");
@@ -250,7 +252,7 @@ function FuelStation({
       good();
       setLaunch(true);
       setSay(`Ja! ${q.have} + ${added} = ${q.target}. Opstijgen!`);
-      setTimeout(game.next, 1600);
+      later(game.next, 1600);
     } else {
       bad();
       game.miss();
@@ -322,6 +324,7 @@ function NumberLine({
   kicker = "Planeet Brug · missie 2",
 }: Props & { tasks?: LineTask[] }) {
   const game = useRun(JUMPS.length);
+  const later = useLater();
   const q = JUMPS[Math.min(game.step, JUMPS.length - 1)];
   const answer = q.from + q.by;
   const lo = Math.min(
@@ -351,7 +354,7 @@ function NumberLine({
       bad();
       game.miss();
       setWrong(n);
-      setTimeout(() => setWrong(null), 600);
+      later(() => setWrong(null), 600);
       setSay(
         crosses
           ? `Spring eerst naar ${ten}. Hoeveel moet er dan nog bij?`
@@ -368,7 +371,7 @@ function NumberLine({
         ]
       : [[q.from, answer]];
     path.forEach((step, i) =>
-      setTimeout(() => {
+      later(() => {
         setHops(h => [...h, step]);
         setAt(step[1]);
         setHop(k => k + 1);
@@ -381,7 +384,7 @@ function NumberLine({
         ? `Eerst ${sizes[0]} naar ${ten}, dan nog ${sizes[1]}. Ik ben op ${answer}!`
         : `Ik ben op ${answer}!`,
     );
-    setTimeout(game.next, path.length * 750 + 1000);
+    later(game.next, path.length * 750 + 1000);
   };
 
   const pos = (n: number) => `${((n - lo) / 20) * 100}%`;
@@ -477,6 +480,7 @@ function SplitHouse({
   kicker = "Planeet Tien · missie 4",
 }: Props & { tasks?: HouseTask[] }) {
   const game = useRun(HOUSES.length);
+  const later = useLater();
   const house = HOUSES[Math.min(game.step, HOUSES.length - 1)];
   const [filled, setFilled] = useState<Record<number, number>>({});
   const [active, setActive] = useState(0);
@@ -504,7 +508,7 @@ function SplitHouse({
       setWrongRow(active);
       const known = (house.rows[active][0] ?? house.rows[active][1])!;
       setSay(`${known} en ${n} is ${known + n}. We zoeken ${house.roof}.`);
-      setTimeout(() => setWrongRow(null), 500);
+      later(() => setWrongRow(null), 500);
       return;
     }
     good();
@@ -513,7 +517,7 @@ function SplitHouse({
     const open = house.rows.findIndex((_, i) => nextFilled[i] === undefined);
     if (open === -1) {
       setSay("Het hele station is verlicht!");
-      setTimeout(game.next, 1300);
+      later(game.next, 1300);
     } else {
       setActive(open);
       setSay("Goed zo! Volgende raam.");
@@ -613,6 +617,8 @@ function MeteorRain({
   kicker = "Planeet Bliksem · missie 1",
 }: Props & { make?: () => Sum; seconds?: number; goal?: number }) {
   const timed = seconds !== undefined || goal === undefined;
+  const makeRef = useRef(make);
+  makeRef.current = make;
   const limit = seconds ?? 60;
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [, setFrame] = useState(0);
@@ -657,7 +663,7 @@ function MeteorRain({
 
   const nextSum = () => {
     const w = world.current;
-    w.sum = w.queue.length && Math.random() < 0.5 ? w.queue.shift()! : make();
+    w.sum = w.queue.length && Math.random() < 0.5 ? w.queue.shift()! : makeRef.current();
     w.sinceCorrect = 2;
   };
 
@@ -734,7 +740,7 @@ function MeteorRain({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase]);
+  }, [phase, timed, goal]);
 
   const shoot = (m: Meteor) => {
     const w = world.current;
@@ -903,6 +909,7 @@ function Cargo({
   kicker = "Planeet Tafels · missie 1",
 }: Props & { tasks?: CargoTask[] }) {
   const game = useRun(CARGO.length);
+  const later = useLater();
   const q = CARGO[Math.min(game.step, CARGO.length - 1)];
   const [typed, setTyped] = useState("");
   const [solved, setSolved] = useState(false);
@@ -921,7 +928,7 @@ function Cargo({
       good();
       setSolved(true);
       setSay(q.mode === "tens" ? `Ja! Dat zijn er ${q.answer}.` : `Ja! ${q.text} = ${q.answer}.`);
-      setTimeout(game.next, 1300);
+      later(game.next, 1300);
     } else {
       bad();
       game.miss();
@@ -1036,6 +1043,7 @@ function Oops({
 }: Props & { make?: () => Sum; count?: number }) {
   const [rounds, setRounds] = useState(() => Array.from({ length: count }, () => makeOopsRound(make)));
   const game = useRun(rounds.length);
+  const later = useLater();
   const round = rounds[Math.min(game.step, rounds.length - 1)];
   const [found, setFound] = useState(false);
   const [fixed, setFixed] = useState(false);
@@ -1058,7 +1066,7 @@ function Oops({
       bad();
       game.miss();
       setShaking(i);
-      setTimeout(() => setShaking(null), 350);
+      later(() => setShaking(null), 350);
       setSay("Nee hoor, die klopt! Reken nog eens na.");
     }
   };
@@ -1070,7 +1078,7 @@ function Oops({
       good();
       setFixed(true);
       setSay("Dank je! Nu klopt alles weer.");
-      setTimeout(game.next, 1200);
+      later(game.next, 1200);
     } else {
       bad();
       game.miss();

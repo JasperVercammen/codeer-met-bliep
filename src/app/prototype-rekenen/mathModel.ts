@@ -36,7 +36,6 @@ export function skillAllowed(skill: Skill, c: MathConfig) {
   switch (skill) {
     case "count10":
     case "split10":
-      return true;
     case "addsub10":
       return addsub;
     case "bridge20":
@@ -171,12 +170,16 @@ export function sumFor(skill: Skill, c: MathConfig): Sum {
   switch (skill) {
     case "count10": {
       const t = fuelTask(skill);
-      return { text: `${t.have} + ? = ${t.target}`, answer: t.target - t.have };
+      return plusOrMinus(c)
+        ? { text: `${t.have} + ? = ${t.target}`, answer: t.target - t.have }
+        : { text: `${t.target} − ${t.have} = ?`, answer: t.target - t.have };
     }
     case "split10": {
       const roof = int(4, 10);
       const a = int(0, roof);
-      return { text: `${roof} = ${a} + ?`, answer: roof - a };
+      return plusOrMinus(c)
+        ? { text: `${roof} = ${a} + ?`, answer: roof - a }
+        : { text: `${roof} − ${a} = ?`, answer: roof - a };
     }
     case "tens100": {
       const t = cargoTask(skill, c);
@@ -345,8 +348,7 @@ function learnedBefore(planet: MathPlanet, c: MathConfig): Skill[] {
 }
 
 function withGame(game: Game, skills: Skill[], fallback: Game): { game: Game; skills: Skill[] } {
-  const usable = skills.filter(s => supports(game, s));
-  return usable.length ? { game, skills: usable } : { game: fallback, skills };
+  return skills.every(s => supports(game, s)) ? { game, skills } : { game: fallback, skills };
 }
 
 export function missionsOf(planet: MathPlanet, c: MathConfig): Mission[] {
@@ -394,7 +396,7 @@ export function missionsOf(planet: MathPlanet, c: MathConfig): Mission[] {
   const own = [planet.skill];
   const mixed = [planet.skill, ...before.slice(-1)];
   const wide = [planet.skill, ...before.slice(-2)];
-  const twist = withGame(planet.twist, own, "meteor");
+  const twist = withGame(planet.twist, own, "oops");
   const combine1 = withGame(planet.primary, mixed, "oops");
   const combine2 = withGame(planet.twist, wide, "oops");
   return [
@@ -434,7 +436,7 @@ export function missionsOf(planet: MathPlanet, c: MathConfig): Mission[] {
 }
 
 export const planetOpen = (planet: MathPlanet, c: MathConfig) =>
-  planet.nr === MIX_PLANET || skillAllowed(planet.skill, c);
+  planet.nr === MIX_PLANET ? learnedBefore(planet, c).length > 0 : skillAllowed(planet.skill, c);
 
 export function sumFrom(skills: Skill[], c: MathConfig): Sum {
   return sumFor(pick(skills), c);
