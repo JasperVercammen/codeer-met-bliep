@@ -167,7 +167,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
         <main className="stage">
           <div className="card" ref={boardCard}>
             <div className="board-head">
-              <h2>{mission ? mission.name : "Tekenblad"}</h2>
+              <h2>{mission ? mission.name : t("missionControl.drawingBoard")}</h2>
               <span className="meta">{mission ? missionMeta(t, session) : t("mission.freePlay")}</span>
             </div>
             {mission && session.boards.length > 1 && (

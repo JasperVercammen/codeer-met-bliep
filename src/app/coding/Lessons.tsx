@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Board, Program, ProgramNode, SpecItem } from "../../universes/coding/types.ts";
+import type { BlockType, Board, Program, ProgramNode, SpecItem } from "../../universes/coding/types.ts";
 import { DIR_ORDER, ICON } from "../../universes/coding/defs.ts";
 import { blockLabel, clauseText, condText, joinText } from "../../universes/coding/text.ts";
 import { t } from "../../core/i18n/index.ts";
@@ -149,7 +149,7 @@ const choiceLabel = (choice: SpecItem) =>
     ? t("lessons.thisBlock")
     : choice === "and" || choice === "or"
       ? joinText(t, choice)
-      : blockLabel(t, choice);
+      : blockLabel(t, choice as BlockType);
 
 function Choice({ choice }: { choice: SpecItem }) {
   if (choice === "and" || choice === "or") return <span className="les-word">{joinText(t, choice)}</span>;

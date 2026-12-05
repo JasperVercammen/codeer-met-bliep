@@ -1,6 +1,6 @@
-import type { Board, Difficulty, Dir, Mission, MissionFlags, Spec } from "../types.ts";
+import type { BlockType, Board, Difficulty, Dir, Join, Mission, MissionFlags, Spec } from "../types.ts";
 import { DIRS, DIR_ORDER, countSpec } from "../defs.ts";
-import { t } from "../../../core/i18n/index.ts";
+import { t, translate } from "../../../core/i18n/index.ts";
 import { blockLabel, condText } from "../text.ts";
 import {
   dropBoards,
@@ -69,27 +69,34 @@ const perpendicular = (dir: string) => (dir === "up" || dir === "down" ? ["left"
 function describe(spec: Spec): string {
   return spec
     .map(item => {
-      if (typeof item === "string") return blockLabel(t, item);
-      if ("setvar" in item) return `zet teller op ${item.setvar}`;
+      if (typeof item === "string") return blockLabel(t, item as BlockType);
+      if ("setvar" in item) return t("walk.setvar", { value: item.setvar! });
       if ("loop" in item) {
-        const times = item.loop === "var" ? "teller" : item.loop === "stars" ? "★" : item.loop;
-        return `herhaal ${times} keer (${describe(item.body!)})`;
+        const times = item.loop === "var" ? t("walk.counter") : item.loop === "stars" ? "★" : item.loop!;
+        return t("walk.loop", { times, body: describe(item.body!) });
       }
-      if (item.until) return `herhaal tot de batterij (${describe(item.until)})`;
-      if (item.if)
-        return (
-          `als ${condText(t, item.if, item.sense, item.join, item.second)} (${describe(item.then!)})` +
-          (item.else && item.else.length ? `, anders (${describe(item.else)})` : "")
-        );
+      if (item.until) return t("walk.until", { body: describe(item.until) });
+      if (item.if) {
+        const cond = condText(t, item.if, item.sense, item.join as Join | null, item.second);
+        return item.else && item.else.length
+          ? t("walk.ifElse", { cond, body: describe(item.then!), else: describe(item.else) })
+          : t("walk.if", { cond, body: describe(item.then!) });
+      }
       if (item.while)
-        return `zolang ${condText(t, item.while, item.sense, item.join, item.second)} (${describe(item.body!)})`;
+        return t("walk.while", {
+          cond: condText(t, item.while, item.sense, item.join as Join | null, item.second),
+          body: describe(item.body!),
+        });
       return "";
     })
     .join(", ");
 }
 
 export const walkthroughOf = (spec: Spec, magic?: Spec) => {
-  const text = (magic && magic.length ? `toverblok: ${describe(magic)}. Programma: ` : "") + describe(spec);
+  const text =
+    magic && magic.length
+      ? t("walk.magic", { magic: describe(magic), program: describe(spec) })
+      : describe(spec);
   return text.charAt(0).toUpperCase() + text.slice(1) + ".";
 };
 
@@ -376,8 +383,7 @@ export const dailyFor = (day: string): Mission[] =>
       planet: "dag",
       name: names[Math.floor(random() * names.length)],
       par: countSpec(generated.spec),
-      hint: `Uitdaging van vandaag (${t(`difficulty.${difficulty}`).toLowerCase()}): ${generated.hint}`,
-      walkthrough: walkthroughOf(generated.spec),
+      hint: `Uitdaging van vandaag (${translate("nl", `difficulty.${difficulty}`).toLowerCase()}): ${generated.hint}`,
       solution: generated.spec,
       boards: generated.boards,
       ...generated.flags,

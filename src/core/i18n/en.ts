@@ -7,7 +7,7 @@ export const en: Dictionary = {
   "sound.on": "Sound on",
 
   "common.back": "Back",
-  "common.menu": "← Menu",
+  "common.menu": "← Mission control",
   "common.forParents": "For parents",
   "common.grownUpQuestion": "Are you a grown-up? What is {a} × {b}?",
 
@@ -356,4 +356,27 @@ export const en: Dictionary = {
   "lessons.choose": "Choose {block}",
   "lessons.thisBlock": "this block",
   "lessons.lookAgain": "← Watch again",
+  "walk.setvar": "set counter to {value}",
+  "walk.counter": "counter",
+  "walk.loop": "repeat {times} times ({body})",
+  "walk.until": "repeat until the battery ({body})",
+  "walk.if": "if {cond} ({body})",
+  "walk.ifElse": "if {cond} ({body}), else ({else})",
+  "walk.while": "while {cond} ({body})",
+  "walk.magic": "magic block: {magic}. Program: {program}",
+
+  "ask.free": "is {dir} free",
+  "ask.nfree": "is {dir} not free",
+  "ask.star": "is there a star at {dir}",
+  "ask.nstar": "is there no star at {dir}",
+  "ask.zero": "is the counter 0",
+  "ask.nzero": "is the counter not 0",
+  "ask.yes": "Yes!",
+  "ask.no": "No!",
+  "ask.until": "At the battery yet? No, once more!",
+  "ask.stars": {
+    one: "Bliep has {count} star. So {count} time!",
+    other: "Bliep has {count} stars. So {count} times!",
+  },
+  "ask.counter": "The counter is {count}. So {count} times!",
 };

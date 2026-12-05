@@ -49,8 +49,8 @@ const card = (type: string, icon: string, name: string): FeatureCard => ({
 
 export function cardOf(feature: string): FeatureCard {
   const [kind, value] = feature.split(":");
-  if (kind === "b") return card(value, ICON[value], blockLabel(t, value));
-  if (kind === "s") return card("if", ICON.if, t("block.ifOpen") + " " + senseText(t, value));
+  if (kind === "b") return card(value, ICON[value], blockLabel(t, value as BlockType));
+  if (kind === "s") return card("if", ICON.if, t("block.ifOpen") + " " + senseText(t, value as Sense));
   if (kind === "l")
     return card("loop", ICON.loop, t(value === "stars" ? "block.loopStars" : "block.loopCounter"));
   return card("if", ICON.if, t("block.andOr"));
