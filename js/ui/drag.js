@@ -1,5 +1,5 @@
 import { usesMagic } from "../../src/universes/coding/program.ts";
-import { findAny, getList, inMagic } from "../../src/universes/coding/editing.ts";
+import { findAny, getList, inMagic } from "../editing.js";
 import { beep } from "../sound.js";
 import { S } from "../state.js";
 import { addBlock, edited, noSelfFunc } from "./blocks.js";

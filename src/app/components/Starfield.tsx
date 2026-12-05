@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { starfield } from "../canvas/space.js";
 
-export function Starfield({ fill }: { fill?: string }) {
+export function Starfield({ fill, id }: { fill?: string; id?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const element = canvas.current;
@@ -11,5 +11,5 @@ export function Starfield({ fill }: { fill?: string }) {
       handle.stopped = true;
     };
   }, []);
-  return <canvas ref={canvas} className="s-canvas" />;
+  return id ? <canvas ref={canvas} id={id} /> : <canvas ref={canvas} className="s-canvas" />;
 }

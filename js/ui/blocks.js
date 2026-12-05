@@ -2,7 +2,7 @@ import { COLOR_NAMES, COLORS, CONTAINERS, DIR_ORDER, ICON, JOIN_LABEL, LABEL, RE
 import { sensesOf, typesOf } from "../../src/universes/coding/features.ts";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
 import { changesFor, fromSpec } from "../../src/universes/coding/program.ts";
-import { findAny, getList, inMagic, makeNode, total } from "../../src/universes/coding/editing.ts";
+import { findAny, getList, inMagic, makeNode, total } from "../editing.js";
 import { beep } from "../sound.js";
 import { S, cur, curFn, fns, hasFn, level, noElse, programs } from "../state.js";
 import { renderBoards, say } from "./level.js";
