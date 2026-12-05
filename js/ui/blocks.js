@@ -1,15 +1,16 @@
 import { CNAMES, COLORS, CONTAINERS, DIR_ORDER, ICON, LABEL, REL_ORDER, SENSE, isVar } from "../../src/universes/coding/defs.ts";
-import { resetWorld } from "../../src/universes/coding/engine.ts";
 import { sensesOf, typesOf } from "../../src/universes/coding/features.ts";
 import { LEVELS } from "../../src/universes/coding/levels/index.ts";
-import { changesFor, findAny, fromSpec, getList, inFn, makeNode, total } from "../../src/universes/coding/program.ts";
+import { changesFor, fromSpec } from "../../src/universes/coding/program.ts";
+import { findAny, getList, inFn, makeNode, total } from "../../src/universes/coding/editing.ts";
 import { beep } from "../sound.js";
 import { S, cur, curFn, fns, hasFn, level, noElse, programs } from "../state.js";
 import { renderBoards, say } from "./level.js";
+import { resetBoard } from "./board.js";
 import { $ } from "../util.js";
 
 function validTarget(){if(S.target!==null&&S.target!=="fn"&&!findAny(parseInt(S.target,10)))S.target=null}
-export function edited(){S.runId++;S.crashId=null;if(!S.running){S.status=[];renderBoards();resetWorld()}renderProgram()}
+export function edited(){S.runId++;S.crashId=null;if(!S.running){S.status=[];renderBoards();resetBoard()}renderProgram()}
 function lookFirst(){
   if(!S.probe||S.mode!=="level")return false;
   say("Eerst speuren! Druk op Start en kijk waar Bliep misloopt. Daarna mag je repareren.","bad");

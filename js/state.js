@@ -14,7 +14,7 @@ export let progress={};
 try{progress=JSON.parse(localStorage.getItem(key("bliep-v1"))||"{}")||{}}catch(e){progress={}}
 export const save=()=>{try{localStorage.setItem(key("bliep-v1"),JSON.stringify(progress))}catch(e){}};
 
-S.exampleIdx=0;S.mode="level";S.li=0;S.target=null;S.uid=1;S.running=false;S.runId=0;S.fast=false;S.soundOn=true;S.hintStep=0;
+S.exampleIdx=0;S.mode="level";S.li=0;S.target=null;S.running=false;S.runId=0;S.fast=false;S.soundOn=true;S.hintStep=0;
 try{S.soundOn=localStorage.getItem("bliep-geluid")!=="0"}catch(e){}
 S.maps=[];S.bi=0;S.status=[];S.probe=false;S.crashId=null;S.lastBump=null;
 export const programs={draw:[]},fns={draw:[]};
@@ -22,6 +22,7 @@ LEVELS.forEach((_,i)=>{programs[i]=[];fns[i]=[]});
 const firstRegularOpen=()=>{const i=LEVELS.findIndex(L=>!L.daily&&!progress[L.id]);return i<0?FIRST_DAILY-1:i};
 S.li=firstRegularOpen();
 
+export const runSetup=()=>({mode:S.mode,mission:S.mode==="level"?LEVELS[S.li]:null,board:S.mode==="draw"?null:S.maps[S.bi],program:cur(),fn:curFn()});
 export const cur=()=>S.mode==="draw"?programs.draw:programs[S.li];
 export const curFn=()=>S.mode==="draw"?fns.draw:fns[S.li];
 export const level=()=>LEVELS[S.li];

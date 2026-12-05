@@ -6,6 +6,7 @@ import { botAt, headless, world } from "../src/universes/coding/engine.ts";
 import { dailyFor, mulberry32 } from "../src/universes/coding/levels/daily.ts";
 import { FIRST_DAILY, LEVELS } from "../src/universes/coding/levels/index.ts";
 import { fromSpec } from "../src/universes/coding/program.ts";
+import { outcomeText } from "../js/ui/messages.js";
 
 const FIXTURE = new URL("./golden.json", import.meta.url);
 const GEN_SETS = 3;
@@ -40,7 +41,7 @@ function snap(value) {
 function trace(i, spec, fnSpec, boards, lv) {
   const steps = boards.map(() => []);
   const outcomes = headless(i, fromSpec(spec), fromSpec(fnSpec), boards, lv, (value, b) => steps[b].push(snap(value)));
-  return boards.map((board, b) => ({ board, outcome: outcomes[b], steps: steps[b] }));
+  return boards.map((board, b) => ({ board, outcome: outcomeText(outcomes[b]), steps: steps[b] }));
 }
 
 const boardsOf = L =>

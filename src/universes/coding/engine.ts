@@ -1,12 +1,23 @@
 import type { Board, Mission, Program, ProgramNode, Spec } from "./types.ts";
+
+export interface RunSetup{mode:"level"|"draw";mission:Mission|null;board:Board|null;program:Program;fn:Program}
+export type StepEvent={type:"color"}|{type:"counter",v:number}|{type:"wait"}|{type:"turn",side:"L"|"R"}|{type:"door"}|{type:"button"}|{type:"key"}|{type:"star"}|{type:"move",drawColor:number|null};
+export type Failure=
+  |{reason:"blocked",why:string,gate?:string,col?:string,bot?:number}
+  |{reason:"empty",block?:"while"|"until",twins?:boolean}
+  |{reason:"forever",twins?:boolean}
+  |{reason:"tooManySteps",max:number,twins?:boolean}
+  |{reason:"nothingHappened",draw:boolean}
+  |{reason:"missingStars",left:number,twins?:boolean}
+  |{reason:"notAtGoal",twins?:boolean};
+export type Outcome="win"|Failure;
+export interface StepResult{ok:boolean;turn?:boolean;events:StepEvent[];why?:string;gate?:string;col?:string}
 import { COLORS, DIRS, DIR_ORDER, KEYCOL, MAXSTEPS, countSpec, isVar } from "./defs.ts";
 import { LEVELS } from "./levels/index.ts";
 import { changesFor, fixScore, fromSpec } from "./program.ts";
-import { beep } from "../../../js/sound.js";
-import { S, cur, curFn, fns, level, noElse, programs } from "../../../js/state.js";
 
-export const view={reset(){},hud(){}};
 export let world;
+let setup:RunSetup;
 export function parse(rows:Board){
   const H=rows.length,W=rows[0].length,rocks=new Set<string>(),stars:string[]=[],doors=new Map<string,string>(),keyItems=new Map<string,string>(),gates=new Map<string,string>(),buttons=new Set<string>(),bdoors=new Set<string>(),starts=[[0,0]],goals:number[][]=[];
   rows.forEach((r,y)=>[...r].forEach((c,x)=>{
@@ -18,13 +29,13 @@ export function parse(rows:Board){
   }));
   return{W,H,start:starts[0],goal:goals[0]||null,starts,goals,stars,rocks,doors,keyItems,gates,buttons,bdoors};
 }
-export function resetWorld(){
-  const base=S.mode==="draw"?{W:11,H:11,start:[5,5],goal:null,starts:[[5,5]],goals:[],stars:[],rocks:new Set(),doors:new Map(),keyItems:new Map(),gates:new Map(),buttons:new Set(),bdoors:new Set()}:parse(S.maps[S.bi]);
-  const d=DIR_ORDER.indexOf(S.mode==="level"&&level().face||"right");
+export function resetWorld(run:RunSetup){
+  setup=run;
+  const base=run.mode==="draw"?{W:11,H:11,start:[5,5],goal:null,starts:[[5,5]],goals:[],stars:[],rocks:new Set(),doors:new Map(),keyItems:new Map(),gates:new Map(),buttons:new Set(),bdoors:new Set()}:parse(run.board as Board);
+  const d=DIR_ORDER.indexOf(run.mode==="level"&&run.mission?.face||"right");
   world=Object.assign(base,{x:base.start[0],y:base.start[1],rx:base.start[0],ry:base.start[1],dir:d,face:DIRS[DIR_ORDER[d]],
     got:new Set(),trail:[],color:0,bump:0,bdir:[0,0],jump:0,sad:0,keys:{a:0,c:0},v:0,hasKeys:base.doors.size>0||base.keyItems.size>0||base.gates.size>0,pressed:false,ai:0,bots:null,fill:base.stars.length?0:1});
   if(base.starts.length>1)world.bots=base.starts.map(([x,y])=>({x,y,rx:x,ry:y,dir:d,face:DIRS[DIR_ORDER[d]],bump:0,bdir:[0,0],jump:0,sad:0}));
-  view.reset();
 }
 function resolveDir(dir){
   if(dir==="fwd")return DIR_ORDER[world.dir];
@@ -101,51 +112,45 @@ function* exec(nodes,chain){
     }
     else if(n.type==="if"){
       yield{check:true,n,chain};
-      yield* exec(test(n)?n.body:noElse()?[]:n.els,chain.concat(n.id));
+      yield* exec(test(n)?n.body:setup.mode==="level"&&setup.mission?.noElse?[]:n.els,chain.concat(n.id));
     }
     else if(n.type==="func"){
       if(chain.length>40)return;
-      yield* exec(curFn(),chain.concat(n.id));
+      yield* exec(setup.fn,chain.concat(n.id));
     }
     else yield{n,chain};
   }
 }
-function doStep(n){
-  if(n.type==="color"){world.color=n.c;beep(880,.05,"triangle");return{ok:true}}
+function doStep(n):StepResult{
+  const events:StepEvent[]=[];
+  if(n.type==="color"){world.color=n.c;events.push({type:"color"});return{ok:true,events}}
   if(n.type==="setvar"||n.type==="incvar"||n.type==="decvar"){
-    world.v=n.type==="setvar"?n.v:n.type==="incvar"?world.v+1:Math.max(0,world.v-1);beep(700+world.v*40,.06,"triangle");view.hud();return{ok:true,turn:true};
+    world.v=n.type==="setvar"?n.v:n.type==="incvar"?world.v+1:Math.max(0,world.v-1);events.push({type:"counter",v:world.v});return{ok:true,turn:true,events};
   }
-  if(n.type==="wait"){beep(300,.05,"triangle",.03);return{ok:true,turn:true}}
+  if(n.type==="wait"){events.push({type:"wait"});return{ok:true,turn:true,events}}
   if(n.type==="turnL"||n.type==="turnR"){
     world.dir=(world.dir+(n.type==="turnL"?3:1))%4;world.face=DIRS[DIR_ORDER[world.dir]];
-    beep(n.type==="turnL"?520:600,.05,"triangle",.035);return{ok:true,turn:true};
+    events.push({type:"turn",side:n.type==="turnL"?"L":"R"});return{ok:true,turn:true,events};
   }
   const dname=n.type==="fwd"?DIR_ORDER[world.dir]:n.type;
   const[dx,dy]=DIRS[dname];world.face=[dx,dy];
   const nx=world.x+dx,ny=world.y+dy;
   const blocked=blockAt(nx,ny);
-  if(blocked){world.bump=1;world.bdir=[dx,dy];world.sad=1;return{ok:false,...blocked}}
+  if(blocked){world.bump=1;world.bdir=[dx,dy];world.sad=1;return{ok:false,events,...blocked}}
   const k=nx+","+ny,door=world.doors.get(k);
   if(door){
-    world.keys[door]--;world.doors.delete(k);beep(330,.08,"square",.04);beep(660,.12,"square",.04,.08);
+    world.keys[door]--;world.doors.delete(k);events.push({type:"door"});
   }
-  if(S.mode==="draw")world.trail.push({x1:world.x,y1:world.y,x2:nx,y2:ny,c:COLORS[world.color]});
+  if(setup.mode==="draw")world.trail.push({x1:world.x,y1:world.y,x2:nx,y2:ny,c:COLORS[world.color]});
   world.rx=world.x;world.ry=world.y;world.x=nx;world.y=ny;
-  if(world.buttons.has(k)&&!world.pressed){world.pressed=true;beep(523,.08,"square",.04);beep(784,.12,"square",.04,.08)}
-  if(world.keyItems.has(k)){world.keys[world.keyItems.get(k)]++;world.keyItems.delete(k);beep(1175,.08,"square",.04);beep(1568,.12,"square",.04,.08)}
-  else if(world.stars.includes(k)&&!world.got.has(k)){world.got.add(k);beep(988,.07,"square",.04);beep(1319,.1,"square",.04,.07)}
-  else if(!door)beep(S.mode==="draw"?300+world.color*60:392,.04,"triangle",.035);
-  view.hud();
-  return{ok:true};
+  if(world.buttons.has(k)&&!world.pressed){world.pressed=true;events.push({type:"button"})}
+  if(world.keyItems.has(k)){world.keys[world.keyItems.get(k)]++;world.keyItems.delete(k);events.push({type:"key"})}
+  else if(world.stars.includes(k)&&!world.got.has(k)){world.got.add(k);events.push({type:"star"})}
+  else if(!door)events.push({type:"move",drawColor:setup.mode==="draw"?world.color:null});
+  return{ok:true,events};
 }
-function failMsg(r){
-  if(r.why==="deur")return`De ${KEYCOL[r.col].name} deur zit op slot. Pak eerst een ${KEYCOL[r.col].name} sleutel!`;
-  if(r.why==="poort")return r.gate==="en"?"De EN-poort gaat pas open als Bliep de gele én de blauwe sleutel heeft.":"De OF-poort gaat open met een gele of een blauwe sleutel. Bliep heeft er nog geen.";
-  return{bliep:"Bonk! De twee Blieps botsen tegen elkaar. Kan er eentje even wachten?",knopdeur:"Deze deur gaat pas open als een Bliep over de knop is gereden.",
-    rots:"Bonk! Bliep botst tegen een rots.",rand:"Oeps! Daar is de rand van het bord. Bliep kan daar niet verder."}[r.why];
-}
-function* playTwins(){
-  const gens=world.bots.map((_,i)=>{swapTo(i);return exec(cur(),[])}),alive=gens.map(()=>true);
+function* playTwins():Generator<any,Outcome>{
+  const gens=world.bots.map((_,i)=>{swapTo(i);return exec(setup.program,[])}),alive=gens.map(()=>true);
   let moves=0,steps=0;
   while(alive.some(Boolean)){
     for(let i=0;i<gens.length;i++){
@@ -154,42 +159,42 @@ function* playTwins(){
       for(;;){
         const{value:st,done}=gens[i].next();
         if(done){alive[i]=false;break}
-        if(st.empty)return{msg:"Een blok in je programma is nog leeg. Klik erin en kies een blok."};
-        if(st.forever||++steps>MAXSTEPS*4)return{msg:"De Blieps blijven maar doorgaan. Wacht er een voor altijd? Kijk nog eens naar je regel."};
+        if(st.empty)return{reason:"empty",twins:true};
+        if(st.forever||++steps>MAXSTEPS*4)return{reason:"forever",twins:true};
         if(st.check){yield{st};continue}
         moves++;
         const r=doStep(st.n);
         yield{st,r};
-        if(!r.ok){beep(140,.25,"sawtooth",.05);return{msg:`Bliep ${i+1}: `+failMsg(r)}}
+        if(!r.ok)return{reason:"blocked",why:r.why as string,gate:r.gate,col:r.col,bot:i};
         if(isWin())return"win";
         break;
       }
     }
-    if(moves>=MAXSTEPS*2)return{msg:"Dat zijn heel veel stappen! De Blieps stoppen."};
+    if(moves>=MAXSTEPS*2)return{reason:"tooManySteps",max:MAXSTEPS*2,twins:true};
   }
-  world.sad=1;beep(200,.2,"triangle");
+  world.sad=1;
   const left=world.stars.length-world.got.size;
-  return{msg:left?`De Blieps hebben nog niet alle sterren. Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`:"Nog niet allebei bij hun eigen batterij. Bliep 1 hoort bij de groene, Bliep 2 bij de blauwe."};
+  return left?{reason:"missingStars",left,twins:true}:{reason:"notAtGoal",twins:true};
 }
-export function* play(){
+export function* play():Generator<any,Outcome>{
   if(world.bots)return yield* playTwins();
   let moves=0,steps=0;
-  for(const st of exec(cur(),[])){
-    if(st.empty)return{msg:st.empty==="while"?"Je ‘zolang’-blok is nog leeg. Klik erin en kies een blok.":"Je ‘herhaal tot’-blok is nog leeg. Klik erin en kies een blok."};
-    if(st.forever||++steps>MAXSTEPS*2)return{msg:"Bliep blijft maar doorgaan en komt nooit bij de batterij. Kijk nog eens naar je herhaal-blok."};
+  for(const st of exec(setup.program,[])){
+    if(st.empty)return{reason:"empty",block:st.empty};
+    if(st.forever||++steps>MAXSTEPS*2)return{reason:"forever"};
     if(st.check){yield{st};continue}
     moves++;
     const r=doStep(st.n);
     yield{st,r};
-    if(!r.ok){beep(140,.25,"sawtooth",.05);return{msg:failMsg(r)}}
-    if(moves>=MAXSTEPS)return{msg:"Dat zijn heel veel stappen! Bliep stopt na "+MAXSTEPS+" stappen."};
-    if(S.mode==="level"&&isWin())return"win";
+    if(!r.ok)return{reason:"blocked",why:r.why as string,gate:r.gate,col:r.col};
+    if(moves>=MAXSTEPS)return{reason:"tooManySteps",max:MAXSTEPS};
+    if(setup.mode==="level"&&isWin())return"win";
   }
-  if(S.mode==="draw")return moves?"win":{msg:"Er gebeurde niets. Is een blok nog leeg?"};
-  if(!moves)return{msg:"Er gebeurde niets. Is je toverblok of herhaal-blok nog leeg?"};
+  if(setup.mode==="draw")return moves?"win":{reason:"nothingHappened",draw:true};
+  if(!moves)return{reason:"nothingHappened",draw:false};
   const left=world.stars.length-world.got.size;
-  world.sad=1;beep(200,.2,"triangle");
-  return{msg:left?`Bliep heeft nog niet alle sterren. Er ${left===1?"ontbreekt nog 1 ster":"ontbreken nog "+left+" sterren"}.`:"Bliep is nog niet bij de batterij. Nog even proberen!"};
+  world.sad=1;
+  return left?{reason:"missingStars",left}:{reason:"notAtGoal"};
 }
 export function simulate(i:number,spec:Spec,fnSpec:Spec=[],boards:Board[]|null=null,lv:Mission|null=null){return headless(i,fromSpec(spec),fromSpec(fnSpec),boards,lv)}
 export function looseLoop(i:number,prog:Program,fn:Program,boards:Board[]|null,lv:Mission|null=null){
@@ -203,16 +208,14 @@ export function starsFor(i:number,spec:Spec,fnSpec:Spec=[],boards:Board[]|null=n
   const L=lv||LEVELS[i],loose=looseLoop(i,prog,fn,boards,lv);
   return L.start?Math.max(1,fixScore(L,changesFor(L,fromSpec(spec),fromSpec(fnSpec)))-(loose?1:0)):scoreFor(L,countSpec(spec)+countSpec(fnSpec),loose);
 }
-export function headless(i:number,prog:Program,fn:Program,boards:Board[]|null=null,lv:Mission|null=null,onStep:((value:any,b:number)=>void)|null=null):string[]{
-  const keep={mode:S.mode,li:S.li,maps:S.maps,bi:S.bi,world,p:programs[i],f:fns[i],snd:S.soundOn,L:LEVELS[i]};
+export function headless(i:number,prog:Program,fn:Program,boards:Board[]|null=null,lv:Mission|null=null,onStep:((value:any,b:number)=>void)|null=null):Outcome[]{
+  const keep={world,setup},mission=lv||LEVELS[i],maps=boards||mission.maps||[mission.map as Board];
   try{
-    S.mode="level";S.li=i;if(lv)LEVELS[i]=lv;S.soundOn=false;programs[i]=prog;fns[i]=fn;
-    S.maps=boards||LEVELS[i].maps||[LEVELS[i].map];
-    return S.maps.map((_,b)=>{
-      S.bi=b;resetWorld();const g=play();
+    return maps.map((board,b)=>{
+      resetWorld({mode:"level",mission,board,program:prog,fn});const g=play();
       if(onStep)onStep(null,b);
-      for(;;){const{value,done}=g.next();if(done)return value==="win"?"win":value.msg;if(onStep)onStep(value,b)}
+      for(;;){const{value,done}=g.next();if(done)return value;if(onStep)onStep(value,b)}
     });
-  }finally{({mode:S.mode,li:S.li,maps:S.maps,bi:S.bi,world}=keep);LEVELS[i]=keep.L;programs[i]=keep.p;fns[i]=keep.f;S.soundOn=keep.snd;view.reset()}
+  }finally{({world,setup}=keep)}
 }
 export function scoreFor(L:Mission,n:number,loose=false){return Math.max(1,(n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.3))?2:1)-(loose?1:0))}
