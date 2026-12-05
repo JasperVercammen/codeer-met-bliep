@@ -250,15 +250,34 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
   const lesson = lessons[k];
   const last = k === lessons.length - 1;
 
-  useEffect(() => {
-    document.body.classList.add("les-open");
-    return () => document.body.classList.remove("les-open");
-  }, []);
-
+  const root = useRef<HTMLDivElement>(null);
   const close = () => {
     markLessonsSeen(replay ? lessons.filter((_, j) => viewed.current.has(j)) : lessons);
     onClose();
   };
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
+  useEffect(() => {
+    document.body.classList.add("les-open");
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeRef.current();
+      if (event.key !== "Tab" || !root.current) return;
+      const focusable = [
+        ...root.current.querySelectorAll<HTMLButtonElement>("button:not([disabled]):not([hidden])"),
+      ];
+      const at = focusable.indexOf(document.activeElement as HTMLButtonElement);
+      if (focusable.length && (at < 0 || (event.shiftKey ? at === 0 : at === focusable.length - 1))) {
+        event.preventDefault();
+        focusable[event.shiftKey ? focusable.length - 1 : 0].focus();
+      }
+    };
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("keydown", key);
+      document.body.classList.remove("les-open");
+    };
+  }, []);
   const look = (j: number) => {
     viewed.current.add(j);
     setK(j);
@@ -268,6 +287,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
   return (
     <div
       className="les"
+      ref={root}
       onClick={event => {
         if (event.target === event.currentTarget) close();
       }}

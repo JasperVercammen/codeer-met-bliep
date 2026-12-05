@@ -1,4 +1,4 @@
-import type { Board, BlockType, Mission, Program } from "../../universes/coding/types.ts";
+import type { Board, BlockType, Mission, Program, ProgramNode } from "../../universes/coding/types.ts";
 import { CONTAINERS, COLORS, DIR_ORDER, REL_ORDER } from "../../universes/coding/defs.ts";
 import {
   type Outcome,
@@ -20,7 +20,7 @@ import {
 import { sensesOf } from "../../universes/coding/features.ts";
 import { walkthroughOf } from "../../universes/coding/levels/daily.ts";
 import { MISSIONS, NUDGES } from "../../universes/coding/levels/index.ts";
-import { changesFor, fixPar, fixScore, fromSpec, usesMagic } from "../../universes/coding/program.ts";
+import { changesFor, fixPar, fixScore, fromSpec, nextId, usesMagic } from "../../universes/coding/program.ts";
 import { recordMissionEvent } from "../../core/analytics.ts";
 import { createSignal } from "../../core/store.ts";
 import { beep } from "../../core/sound.ts";
@@ -45,6 +45,8 @@ export interface WinInfo {
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const cycle = <T>(items: T[], value: T) => items[(items.indexOf(value) + 1) % items.length];
+
+let exampleIndex = 0;
 
 const workspaces = new Map<number | "draw", Workspace>();
 
@@ -332,6 +334,62 @@ export class MissionSession {
         "hint",
       );
     this.hintStep = Math.min(2, this.hintStep + 1);
+  }
+
+  example() {
+    if (this.running) return;
+    const loop = (type: BlockType, times: number, source: "num" | "var" = "num"): ProgramNode => ({
+      id: nextId(),
+      type: "loop",
+      times,
+      source,
+      body: [{ id: nextId(), type }],
+    });
+    const node = (type: BlockType, extra: Partial<ProgramNode> = {}): ProgramNode => ({
+      id: nextId(),
+      type,
+      ...extra,
+    });
+    exampleIndex = (exampleIndex + 1) % 2;
+    if (exampleIndex === 0) {
+      this.replace(
+        [
+          node("setvar", { value: 1 }),
+          {
+            ...loop("right", 5),
+            body: [
+              node("color", { color: 0 }),
+              loop("right", 3, "var"),
+              loop("down", 3, "var"),
+              node("incvar"),
+              node("color", { color: 2 }),
+              loop("left", 3, "var"),
+              loop("up", 3, "var"),
+              node("incvar"),
+            ],
+          },
+        ],
+        [],
+      );
+      this.say(
+        "Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!",
+      );
+      return;
+    }
+    this.replace(
+      [
+        node("color", { color: 0 }),
+        node("func"),
+        node("up"),
+        node("left"),
+        node("color", { color: 2 }),
+        { ...loop("right", 2), body: [node("func"), node("right"), node("right"), node("right")] },
+      ],
+      [loop("up", 2), loop("right", 2), loop("down", 2), loop("left", 2)],
+    );
+    this.say(
+      "Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.",
+    );
   }
 
   toggleFast() {
