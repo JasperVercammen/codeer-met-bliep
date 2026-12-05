@@ -90,7 +90,7 @@ test("a new block's lesson shows once, with a demo and a practice board", async 
   expect(screen.getByText(lesson.title)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Nu ik! →" }));
   expect(screen.getByText("Jouw beurt!")).toBeTruthy();
-  fireEvent.click(screen.getAllByRole("button", { name: /^Kies/ })[lesson.practice.answer]);
+  fireEvent.click(screen.getAllByRole("button", { name: /^Kies/ })[lesson.practice.correctChoice]);
   await act(() => vi.runAllTimersAsync());
   expect(screen.getByText("Gelukt! Zo werkt het.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Naar de missie!" }));
@@ -114,7 +114,7 @@ test("a wrong practice choice is crossed out", async () => {
   expect(pendingLessons(index).map(item => item.id)).toEqual(["tot"]);
   show(index);
   fireEvent.click(screen.getByRole("button", { name: "Nu ik! →" }));
-  const wrong = lesson.practice.choices.findIndex((_, j) => j !== lesson.practice.answer);
+  const wrong = lesson.practice.choices.findIndex((_, j) => j !== lesson.practice.correctChoice);
   const choice = screen.getAllByRole("button", { name: /^Kies/ })[wrong];
   fireEvent.click(choice);
   await act(() => vi.runAllTimersAsync());

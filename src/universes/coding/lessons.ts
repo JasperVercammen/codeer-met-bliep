@@ -11,13 +11,13 @@ const SEEN_KEY = "bliep-uitleg";
 export interface LessonDemo {
   boards: Board[];
   spec: Spec;
-  fn?: Spec;
+  magic?: Spec;
 }
 
 export interface LessonPractice extends LessonDemo {
   ask: string;
   choices: SpecItem[];
-  answer: number;
+  correctChoice: number;
 }
 
 export interface Lesson {
@@ -48,7 +48,7 @@ export const LESSONS: Lesson[] = [
         { loop: 3, body: ["right"] },
         { loop: 4, body: ["right"] },
       ],
-      answer: 2,
+      correctChoice: 2,
     },
   },
   {
@@ -59,14 +59,14 @@ export const LESSONS: Lesson[] = [
       "In het paarse toverblok bouw je zelf een paar stappen.",
       "Zet je het toverblok in je programma? Dan doet Bliep al die stappen.",
     ],
-    demo: { boards: [["R..", "...", "..B"]], fn: ["right", "down"], spec: ["func", "func"] },
+    demo: { boards: [["R..", "...", "..B"]], magic: ["right", "down"], spec: ["func", "func"] },
     practice: {
       ask: "Welk blok hoort op het vraagteken?",
       boards: [["R...", "....", "....", "...B"]],
-      fn: ["right", "down"],
+      magic: ["right", "down"],
       spec: ["func", "?", "func"],
       choices: ["right", "func", "down"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -83,7 +83,7 @@ export const LESSONS: Lesson[] = [
       boards: [stair(2), stair(3)],
       spec: [{ until: ["right", "?"] }],
       choices: ["up", "down", "right"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -104,7 +104,7 @@ export const LESSONS: Lesson[] = [
       ],
       spec: [{ until: [{ if: "right", then: ["right"], else: ["?"] }] }],
       choices: ["up", "down", "left"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -125,7 +125,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R.", "#.", "..", ".B"]],
       spec: [{ until: [{ if: "down", sense: "nfree", then: ["?"], else: [] }, "down"] }],
       choices: ["left", "right", "up"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -170,7 +170,7 @@ export const LESSONS: Lesson[] = [
         },
       ],
       choices: ["or", "and"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -191,7 +191,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R*.", ".**", "..B"]],
       spec: [{ until: [{ if: "right", sense: "star", then: ["right"], else: ["?"] }] }],
       choices: ["up", "left", "down"],
-      answer: 2,
+      correctChoice: 2,
     },
   },
   {
@@ -210,7 +210,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R..", "..B"]],
       spec: ["fwd", "fwd", "?", "fwd"],
       choices: ["turnL", "fwd", "turnR"],
-      answer: 2,
+      correctChoice: 2,
     },
   },
   {
@@ -236,7 +236,7 @@ export const LESSONS: Lesson[] = [
       ],
       spec: [{ while: "down", body: ["down"] }, "?"],
       choices: ["right", { while: "right", body: ["right"] }, { loop: 2, body: ["right"] }],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -264,7 +264,7 @@ export const LESSONS: Lesson[] = [
       ],
       spec: [{ while: "right", body: ["right"] }, "?"],
       choices: [{ loop: 1, body: ["down"] }, { loop: "stars", body: ["down"] }, "down"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
   {
@@ -286,7 +286,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R.*...", ".....*", ".....B"]],
       spec: ["?", { loop: 2, body: [{ loop: "var", body: ["right"] }, "down", "incvar"] }],
       choices: [{ setvar: 0 }, { setvar: 1 }, { setvar: 2 }],
-      answer: 2,
+      correctChoice: 2,
     },
   },
   {
@@ -308,7 +308,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R....", "..B.."]],
       spec: [{ setvar: 2 }, { while: "right", sense: "nzero", body: ["right", "?"] }, "down"],
       choices: ["incvar", "right", "decvar"],
-      answer: 2,
+      correctChoice: 2,
     },
   },
   {
@@ -329,7 +329,7 @@ export const LESSONS: Lesson[] = [
       boards: [["R..K.B", "######", "r.D..b"]],
       spec: [{ until: [{ if: "right", then: ["right"], else: ["?"] }] }],
       choices: ["up", "wait", "down"],
-      answer: 1,
+      correctChoice: 1,
     },
   },
 ];
@@ -369,8 +369,8 @@ export function markLessonsSeen(lessons: Lesson[]) {
 const lessonMission = (lesson: Lesson, boards: Board[]) => ({ ...(lesson.flags || {}), boards }) as Mission;
 
 export function lessonResults(lesson: Lesson, part: LessonPart, spec?: Spec) {
-  const { boards, fn } = lesson[part];
-  return simulate(0, spec || lesson[part].spec, fn || [], boards, lessonMission(lesson, boards));
+  const { boards, magic } = lesson[part];
+  return simulate(0, spec || lesson[part].spec, magic || [], boards, lessonMission(lesson, boards));
 }
 
 const QUESTION: Record<Sense, (dir: string) => string> = {

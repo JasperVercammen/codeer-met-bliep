@@ -2,7 +2,7 @@ import { useState } from "react";
 import { recordEvent, recordMissionEvent } from "../core/analytics.ts";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
-import { readProgress, saveProgress, writeLastMission } from "../universes/coding/progress.ts";
+import { readProgress, recordStars, writeLastMission } from "../universes/coding/progress.ts";
 import { FinishScreen } from "./coding/FinishScreen.tsx";
 import { MissionScreen } from "./coding/MissionScreen.tsx";
 import type { WinInfo } from "./coding/session.ts";
@@ -44,10 +44,7 @@ export function App() {
   };
 
   const finishMission = (info: WinInfo) => {
-    const id = pilotId();
-    const progress = readProgress(id);
-    const previous = progress[info.mission.id] || 0;
-    saveProgress(id, { ...progress, [info.mission.id]: Math.max(previous, info.score) });
+    const previous = recordStars(pilotId(), info.mission.id, info.score);
     recordMissionEvent(info.mission, info.index, `gelukt-${info.score}ster`);
     setScreen({ name: "finish", info: { ...info, previous } });
   };

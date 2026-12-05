@@ -99,6 +99,36 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
     };
   }, [session]);
 
+  const boardCard = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const button = runButton.current;
+    if (!session.nudges || !button) return;
+    button.classList.remove("shake");
+    void button.offsetWidth;
+    button.classList.add("shake");
+    const done = () => button.classList.remove("shake");
+    button.addEventListener("animationend", done, { once: true });
+    return () => button.removeEventListener("animationend", done);
+  }, [session.nudges]);
+
+  useEffect(() => {
+    if (session.crashId === null || !matchMedia("(min-width:861px)").matches) return;
+    document.querySelector(".crash")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [session.crashId]);
+
+  const start = () => {
+    const card = boardCard.current;
+    if (!session.running && card) {
+      const canvas = card.querySelector("canvas") ?? card;
+      const rect = canvas.getBoundingClientRect();
+      const controls = runButton.current?.closest(".controls")?.getBoundingClientRect().height ?? 0;
+      if (rect.top < 0 || rect.bottom > innerHeight - controls)
+        scrollTo({ top: card.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
+    }
+    session.run();
+  };
+
   const mission = session.mission;
   const types = mission ? typesOf(mission) : DRAW_TYPES;
   const open = session.senseOptions.length > 1;
@@ -134,7 +164,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
         </header>
 
         <main className="stage">
-          <div className="card">
+          <div className="card" ref={boardCard}>
             <div className="board-head">
               <h2>{mission ? mission.name : "Tekenblad"}</h2>
               <span className="meta">{mission ? missionMeta(session) : "Vrij spelen"}</span>
@@ -161,7 +191,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
               </div>
             )}
             <Hud session={session} />
-            <BoardCanvas session={session} resetKey={`${session.boardIndex}-${session.boards.length}`} />
+            <BoardCanvas session={session} resetKey={`${session.boardIndex}-${session.layout}`} />
             <div className="bubble">
               <BliepHead size={44} />
               <p className={"say" + (session.mood ? " " + session.mood : "")} aria-live="polite">
@@ -261,7 +291,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   }
                   id="run"
                   ref={runButton}
-                  onClick={() => session.run()}
+                  onClick={start}
                 >
                   <PlayIcon />
                   <StopIcon />

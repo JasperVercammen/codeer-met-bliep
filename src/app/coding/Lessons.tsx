@@ -475,7 +475,7 @@ function Programs({
 
 function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const program = useMemo(() => fromSpec(lesson.demo.spec), [lesson]);
-  const magic = useMemo(() => fromSpec(lesson.demo.fn || []), [lesson]);
+  const magic = useMemo(() => fromSpec(lesson.demo.magic || []), [lesson]);
   const stage = useStage(lesson, "demo");
   const next = useRef<HTMLButtonElement>(null);
 
@@ -509,7 +509,7 @@ function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         <Programs
           program={program}
           magic={magic}
-          hasMagic={!!lesson.demo.fn}
+          hasMagic={!!lesson.demo.magic}
           running={stage.running}
           fresh={null}
         />
@@ -539,7 +539,7 @@ function Try({
   onDone: () => void;
 }) {
   const practice = lesson.practice;
-  const magic = useMemo(() => fromSpec(practice.fn || []), [practice]);
+  const magic = useMemo(() => fromSpec(practice.magic || []), [practice]);
   const blank = useMemo(() => fromSpec(practice.spec), [practice]);
   const [program, setProgram] = useState(blank);
   const [fresh, setFresh] = useState<number | null>(null);
@@ -600,7 +600,7 @@ function Try({
         <Programs
           program={program}
           magic={magic}
-          hasMagic={!!practice.fn}
+          hasMagic={!!practice.magic}
           running={stage.running}
           fresh={fresh}
         />
