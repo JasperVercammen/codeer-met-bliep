@@ -14,7 +14,7 @@ ADRs 0002–0009 were written afterwards, in December 2026, to record choices th
 | [0006](0006-opt-in-anonymous-counting.md) | Opt-in anonymous counting via GoatCounter | Accepted |
 | [0007](0007-levels-as-data-verified-by-tests.md) | Levels as data, every level verified by tests | Accepted |
 | [0008](0008-daily-missions-seeded-by-date.md) | Daily missions generated from the date | Accepted |
-| [0009](0009-dutch-first.md) | Dutch first, child-friendly language | Accepted (amended by 0011 if accepted) |
+| [0009](0009-dutch-first.md) | Dutch first, child-friendly language | Accepted (amended by 0010 and 0011 if accepted) |
 | [0010](0010-react-vite-typescript-for-the-ui.md) | React, Vite and TypeScript for the UI | Proposed |
 | [0011](0011-internationalisation-with-own-dictionaries.md) | Internationalisation with our own dictionaries | Proposed |
 | [0012](0012-maths-universe-focused-on-practice.md) | A maths universe focused on practice | Proposed |

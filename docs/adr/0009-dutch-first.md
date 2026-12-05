@@ -1,6 +1,6 @@
 # 0009. Dutch first, child-friendly language
 
-- Status: Accepted. Amended by [0011](0011-internationalisation-with-own-dictionaries.md) if that is accepted.
+- Status: Accepted. Amended by [0010](0010-react-vite-typescript-for-the-ui.md) (English code identifiers) and [0011](0011-internationalisation-with-own-dictionaries.md) (more languages) if those are accepted.
 - Date: 2026-12-04 (recorded afterwards)
 
 ## Context
