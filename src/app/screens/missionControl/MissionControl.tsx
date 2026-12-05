@@ -27,6 +27,7 @@ import { Html } from "../../components/Html.tsx";
 import { PenIcon } from "../../components/Icons.tsx";
 import { Robot } from "../../components/Robot.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
+import { SoundButton } from "../../components/SoundButton.tsx";
 import { Starfield } from "../../components/Starfield.tsx";
 import { Stars } from "../../components/Stars.tsx";
 import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
@@ -94,6 +95,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
               <b>{rank.name}</b>
               <span>★ {stars}</span>
             </div>
+            <SoundButton />
           </header>
           <button
             className="m-main panel hazard"

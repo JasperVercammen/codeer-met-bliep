@@ -9,9 +9,19 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 test("mission control shows the active pilot's route, rank and daily missions", async () => {
-  localStorage.setItem("bliep-piloten", JSON.stringify({ active: "pb", list: [{ id: "p0", name: "Lotte", robot: 0 }, { id: "pb", name: "Mats", robot: 1 }] }));
+  localStorage.setItem(
+    "bliep-piloten",
+    JSON.stringify({
+      active: "pb",
+      list: [
+        { id: "p0", name: "Lotte", robot: 0 },
+        { id: "pb", name: "Mats", robot: 1 },
+      ],
+    }),
+  );
   vi.resetModules();
-  const { MISSIONS, DAILY_MISSIONS, FIRST_DAILY } = await import("../../src/universes/coding/levels/index.ts");
+  const { MISSIONS, DAILY_MISSIONS, FIRST_DAILY } =
+    await import("../../src/universes/coding/levels/index.ts");
   const progress = Object.fromEntries(MISSIONS.slice(0, 12).map(m => [m.id, 3]));
   progress[DAILY_MISSIONS[0].id] = 2;
   localStorage.setItem("bliep-v1~pb", JSON.stringify(progress));
@@ -19,7 +29,14 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   const onMission = vi.fn();
   const onStarMap = vi.fn();
   const onDrawingBoard = vi.fn();
-  render(<MissionControl onStarMap={onStarMap} onMission={onMission} onDrawingBoard={onDrawingBoard} onSwitchPilot={vi.fn()} />);
+  render(
+    <MissionControl
+      onStarMap={onStarMap}
+      onMission={onMission}
+      onDrawingBoard={onDrawingBoard}
+      onSwitchPilot={vi.fn()}
+    />,
+  );
 
   expect(screen.getByText("Hoi Mats!")).toBeTruthy();
   expect(screen.getByText("Navigator")).toBeTruthy();
@@ -28,6 +45,7 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   expect(screen.getByText(`13. ${MISSIONS[12].name}`)).toBeTruthy();
   expect(screen.getByText("2 van 10 missies op deze planeet")).toBeTruthy();
   expect(screen.getByText("1 dag op rij")).toBeTruthy();
+  expect(screen.getByRole("banner").querySelector(".sndbtn")).toBeTruthy();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /Gemiddeld/ }));

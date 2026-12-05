@@ -134,3 +134,14 @@ test("the sound button stores the sound setting", async () => {
   expect(localStorage.getItem("bliep-geluid")).toBe("0");
   expect(screen.getByRole("button", { name: "Geluid aan" })).toBeTruthy();
 });
+
+test("the active pilot gets focus with a keyboard but not on a touch screen", async () => {
+  seed([{ id: "p0", name: "Lotte", robot: 0 }]);
+  await renderTitle();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: /Lotte/ }));
+  cleanup();
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: none)" }));
+  await renderTitle();
+  expect(document.activeElement).toBe(document.body);
+  vi.unstubAllGlobals();
+});

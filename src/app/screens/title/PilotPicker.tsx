@@ -25,10 +25,13 @@ export function PilotPicker({
   onToggleEditing,
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const firstFocus = useRef(true);
 
   useEffect(() => {
     const body = root.current;
-    if (!body) return;
+    const first = firstFocus.current;
+    firstFocus.current = false;
+    if (!body || (first && window.matchMedia?.("(hover: none)").matches)) return;
     const target =
       (focusToggle && body.querySelector<HTMLElement>("[data-mode]")) ||
       (focusId && body.querySelector<HTMLElement>(`[data-id="${focusId}"]`)) ||

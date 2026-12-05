@@ -266,6 +266,7 @@ body.playing .mute {
   border: 3px solid var(--edge);
   border-radius: 10px;
   max-width: 100%;
+  height: auto;
 }
 .bubble {
   display: flex;
@@ -1313,11 +1314,10 @@ body:not(.playing) .app {
   grid-column: 1/-1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding-right: 56px;
 }
 .m-brand {
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 10px;

@@ -14,7 +14,6 @@ export function boardPainter(cv, wrap, { mode, relative, robot }) {
     cv.width = world.width * cell * dpr;
     cv.height = world.height * cell * dpr;
     cv.style.width = world.width * cell + "px";
-    cv.style.height = world.height * cell + "px";
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath();

@@ -101,7 +101,7 @@ export function App() {
           }
         />
       )}
-      {screen.name !== "mission" && <SoundButton className="mute" />}
+      {screen.name !== "mission" && screen.name !== "missionControl" && <SoundButton className="mute" />}
     </>
   );
 }
