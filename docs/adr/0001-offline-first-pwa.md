@@ -1,6 +1,6 @@
 # 0001. Offline-first PWA with a hand-written service worker
 
-- Status: Accepted
+- Status: Superseded by [0007](0007-generated-service-worker.md)
 - Date: 2026-12-04 (recorded afterwards; introduced in 802da10)
 
 ## Context

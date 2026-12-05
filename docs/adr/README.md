@@ -6,12 +6,13 @@ ADRs 0001–0004 were written afterwards, in December 2026, to record choices th
 
 | # | Decision | Status |
 |---|---|---|
-| [0001](0001-offline-first-pwa.md) | Offline-first PWA with a hand-written service worker | Accepted |
+| [0001](0001-offline-first-pwa.md) | Offline-first PWA with a hand-written service worker | Superseded by 0007 |
 | [0002](0002-opt-in-anonymous-counting.md) | Opt-in anonymous counting via GoatCounter | Accepted |
 | [0003](0003-levels-as-data-verified-by-tests.md) | Levels as data, every level verified by tests | Accepted |
 | [0004](0004-daily-missions-seeded-by-date.md) | Daily missions generated from the date | Accepted |
 | [0005](0005-react-vite-typescript-for-the-ui.md) | React, Vite and TypeScript for the UI | Proposed |
 | [0006](0006-internationalisation-with-own-dictionaries.md) | Internationalisation with our own dictionaries | Proposed |
+| [0007](0007-generated-service-worker.md) | Offline-first PWA with a generated service worker | Accepted |
 
 ## Template
 
