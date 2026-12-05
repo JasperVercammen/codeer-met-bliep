@@ -52,7 +52,7 @@ export function MathSettings({ me, config, onChange, onDone }: Props) {
         <div className="pr-settings">
           <header className="pr-hhead">
             <span className="pr-ltitle">
-              <span className="kicker">Voor ouders en leerkrachten</span>
+              <span className="kicker">Rekeninstellingen</span>
               <b>Wat kent {me.name} al?</b>
             </span>
             <button className="pr-btn" onClick={onDone}>
