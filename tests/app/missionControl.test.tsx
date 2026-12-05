@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 HTMLCanvasElement.prototype.getContext = () => null;
@@ -28,6 +28,7 @@ test("mission control shows the active pilot's route, rank and daily missions", 
   expect(screen.getByText(`13. ${MISSIONS[12].name}`)).toBeTruthy();
   expect(screen.getByText("2 van 10 missies op deze planeet")).toBeTruthy();
   expect(screen.getByText("1 dag op rij")).toBeTruthy();
+  expect(within(screen.getByRole("banner")).getByRole("button", { name: "Geluid uit" })).toBeTruthy();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /Gemiddeld/ }));

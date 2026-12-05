@@ -21,9 +21,12 @@ export function BoardCanvas({ session, resetKey }: { session: MissionSession; re
       board.draw(time);
       frame = requestAnimationFrame(loop);
     });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => board.size());
+    observer?.observe(wrap.current);
     addEventListener("resize", board.size);
     return () => {
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       removeEventListener("resize", board.size);
     };
   }, [session]);

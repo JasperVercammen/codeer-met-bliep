@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Pilot } from "../../../core/types.ts";
 import { MAX_PILOTS, robotOf } from "../../../core/pilots.ts";
 import { Robot } from "../../components/Robot.tsx";
+import { isTouchScreen } from "../../components/touch.ts";
 
 interface Props {
   pilots: Pilot[];
@@ -25,10 +26,13 @@ export function PilotPicker({
   onToggleEditing,
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const initialMount = useRef(true);
 
   useEffect(() => {
     const body = root.current;
-    if (!body) return;
+    const onInitialMount = initialMount.current;
+    initialMount.current = false;
+    if (!body || (onInitialMount && isTouchScreen())) return;
     const target =
       (focusToggle && body.querySelector<HTMLElement>("[data-mode]")) ||
       (focusId && body.querySelector<HTMLElement>(`[data-id="${focusId}"]`)) ||
