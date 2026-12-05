@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { newBlocks } from "../js/features.js";
 import { LEVELS } from "../js/levels/index.js";

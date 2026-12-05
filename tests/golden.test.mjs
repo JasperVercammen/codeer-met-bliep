@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DIR_ORDER } from "../js/defs.js";
@@ -64,7 +64,7 @@ if (process.env.UPDATE_GOLDEN === "1") writeFileSync(FIXTURE, JSON.stringify(act
 const expected = existsSync(FIXTURE) ? JSON.parse(readFileSync(FIXTURE, "utf8")) : null;
 
 test("golden traces cover the same missions", () => {
-  assert.ok(expected, "tests/golden.json is missing: run UPDATE_GOLDEN=1 node --test tests/golden.test.mjs");
+  assert.ok(expected, "tests/golden.json is missing: run npm run golden");
   assert.deepStrictEqual(Object.keys(actual), Object.keys(expected));
 });
 

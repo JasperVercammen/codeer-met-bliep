@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/icon-192.png" width="112" alt="Bliep de robot">
+  <img src="public/icons/icon-192.png" width="112" alt="Bliep de robot">
 </p>
 
 <h1 align="center">Codeer met Bliep</h1>
@@ -102,25 +102,31 @@ Tik 7 keer snel op het Bliep-logo, of typ <code>bliep</code> op het toetsenbord.
 
 ## Zelf aan de slag
 
-Het spel is gewone HTML, CSS en JavaScript-modules, zonder build-stap of afhankelijkheden. Start een lokale server in deze map (modules werken niet via `file://`):
+Het spel is gewone HTML, CSS en JavaScript-modules, gebouwd met [Vite](https://vite.dev). Je hebt [Node.js](https://nodejs.org) 22.12 of nieuwer nodig. Installeer eenmalig de afhankelijkheden en start dan de ontwikkelserver:
 
 ```bash
-python3 -m http.server 8000
+npm install
 ```
 
-Open daarna http://localhost:8000.
+```bash
+npm run dev
+```
+
+Open daarna http://localhost:5173/codeer-met-bliep/. Wijzigingen zie je meteen.
 
 Controleren of alle missies op te lossen zijn:
 
 ```bash
-node --test
+npm test
 ```
 
 Na een bewuste wijziging in hoe de engine speelt, de golden traces opnieuw vastleggen en de diff van `tests/golden.json` nakijken:
 
 ```bash
-UPDATE_GOLDEN=1 node --test tests/golden.test.mjs
+npm run golden
 ```
+
+De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna `npm run preview`.
 
 | Bestand | Inhoud |
 | --- | --- |
@@ -140,11 +146,12 @@ UPDATE_GOLDEN=1 node --test tests/golden.test.mjs
 | `js/util.js` | Kleine hulpjes: `$` en `sleep` |
 | `js/levels/` | Eén bestand per planeet (`01-stappen.js` … `10-tweeling.js`), `generators.js` voor willekeurige borden, `daily.js` voor de uitdagingen van de dag, `index.js` zet alles op een rij |
 | `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`), en tekeningen zoals de robots (`art.js`) |
-| `sw.js` | Service worker voor offline spelen |
-| `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
-| `icons/` | App-iconen |
+| `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
+| `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
+| `public/icons/` | App-iconen |
+| `tests/` | Tests, uitgevoerd met Vitest |
 | `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
 | `GLOSSARY.md` | Woordenlijst: de speltermen in het Engels, met hun Nederlandse naam (Engels) |
 | `docs/adr/` | Architectuurbeslissingen: wat we kozen en waarom (Engels) |
 
-Elke push naar `main` komt binnen een minuut online via GitHub Pages.
+Elke push naar `main` wordt door een GitHub Action getest, gebouwd en op GitHub Pages gezet (`.github/workflows/deploy.yml`).

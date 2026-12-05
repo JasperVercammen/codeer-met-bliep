@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { starsFor } from "../js/engine.js";
 import { dailyFor } from "../js/levels/daily.js";
