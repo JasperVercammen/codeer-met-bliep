@@ -39,8 +39,10 @@ export function removeItem(key: string) {
 }
 
 export function onStorageChange(key: string, handler: () => void) {
-  if (typeof window === "undefined") return;
-  window.addEventListener("storage", event => {
+  if (typeof window === "undefined") return () => {};
+  const listener = (event: StorageEvent) => {
     if (event.key === key || event.key === null) handler();
-  });
+  };
+  window.addEventListener("storage", listener);
+  return () => window.removeEventListener("storage", listener);
 }
