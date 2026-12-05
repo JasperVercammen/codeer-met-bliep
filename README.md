@@ -138,7 +138,7 @@ node --test
 | `manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `icons/` | App-iconen |
 | `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
-| `docs/glossary.md` | Woordenlijst: de Nederlandse speltermen, in het Engels en waar ze in de code staan |
+| `GLOSSARY.md` | Woordenlijst: de speltermen in het Engels, met hun Nederlandse naam (Engels) |
 | `docs/adr/` | Architectuurbeslissingen: wat we kozen en waarom (Engels) |
 
 Elke push naar `main` komt binnen een minuut online via GitHub Pages.

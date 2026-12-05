@@ -9,7 +9,7 @@ The game was made for Dutch-speaking children, most of them beginning readers.
 
 ## Decision
 
-All player-facing text is Dutch: short sentences, everyday words, Bliep speaking directly to the child. Code identifiers and data keys often use the Dutch game terms too (`tellen`, `piloten`, `speurneus`); the [glossary](../glossary.md) maps them to English. Developer documentation is in English.
+All player-facing text is Dutch: short sentences, everyday words, Bliep speaking directly to the child. Code identifiers and data keys often use the Dutch game terms too (`tellen`, `piloten`, `speurneus`); the [glossary](../../GLOSSARY.md) maps them to English. Developer documentation is in English.
 
 ## Consequences
 
