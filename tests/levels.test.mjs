@@ -1,6 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { countSpec } from "../src/universes/coding/defs.ts";
+import { outcomeText } from "../js/ui/messages.js";
 import { simulate } from "../src/universes/coding/engine.ts";
 import { dailyFor } from "../src/universes/coding/levels/daily.ts";
 import { FIRST_DAILY, LEVELS, WORLDS } from "../src/universes/coding/levels/index.ts";
@@ -41,8 +42,8 @@ test("daily challenges are solvable on many days", () => {
 
 test("twin Blieps explain a locked door", () => {
   const i = LEVELS.findIndex(L => L.id === "tw1");
-  const [msg] = simulate(i, [{ loop: 4, body: ["right"] }], [], [["R.A.B", ".....", "r...b"]]);
-  assert.match(msg, /deur zit op slot/);
+  const [outcome] = simulate(i, [{ loop: 4, body: ["right"] }], [], [["R.A.B", ".....", "r...b"]]);
+  assert.match(outcomeText(outcome), /deur zit op slot/);
 });
 
 test("every mission needs its own solution", () => {

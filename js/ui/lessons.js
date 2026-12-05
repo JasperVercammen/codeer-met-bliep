@@ -8,6 +8,7 @@ import { fromSpec } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, level } from "../state.js";
 import { $, sleep } from "../util.js";
+import { failMessage } from "./messages.js";
 
 export const bliepSVG=()=>robotSVG(ROBOTS[0]);
 const GAP=`<span class="les-gap">?</span>`;
@@ -153,7 +154,7 @@ async function lesAnimate(l,part,prog,fn,tok){
     }
     if(!alive())return false;
     marks();el.classList.remove("cur");
-    if(runs[b].res!=="win"){el.classList.add("fail");q.textContent=runs[b].res;q.className="les-q bad";beep(140,.25,"sawtooth",.05);return false}
+    if(runs[b].res!=="win"){el.classList.add("fail");q.textContent=failMessage(runs[b].res);q.className="les-q bad";beep(140,.25,"sawtooth",.05);return false}
     el.classList.add("ok");
     if(b<runs.length-1)await sleep(500);
   }

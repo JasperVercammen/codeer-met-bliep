@@ -1,11 +1,11 @@
 import { COLORS, KEYCOL, keySVG } from "../../src/universes/coding/defs.ts";
-import { gateOpen, swapTo, view, world } from "../../src/universes/coding/engine.ts";
+import { gateOpen, resetWorld, swapTo, world } from "../../src/universes/coding/engine.ts";
 import { myRobot } from "../../src/core/players.ts";
-import { S, cur, curFn, level, rel } from "../state.js";
+import { S, cur, curFn, level, rel, runSetup } from "../state.js";
 import { $ } from "../util.js";
 
 function usesVar(){const s=JSON.stringify([cur(),curFn()]);return s.includes('"var"')||s.includes("setvar")||s.includes("incvar")}
-function renderHud(){
+export function renderHud(){
   const el=$("#hud");if(!world)return;
   const L=S.mode==="level"?level():null,parts=[];
   if(world.hasKeys){
@@ -173,5 +173,5 @@ function draw(t){
   paint();
 }
 
-view.reset=()=>{sizeBoard();renderHud()};view.hud=renderHud;
+export function resetBoard(){resetWorld(runSetup());sizeBoard();renderHud()}
 export function frame(t){if(document.body.classList.contains("playing"))draw(t);requestAnimationFrame(frame)}

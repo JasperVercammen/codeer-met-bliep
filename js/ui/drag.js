@@ -1,4 +1,5 @@
-import { findAny, getList, hasFunc, inFn } from "../../src/universes/coding/program.ts";
+import { hasFunc } from "../../src/universes/coding/program.ts";
+import { findAny, getList, inFn } from "../../src/universes/coding/editing.ts";
 import { beep } from "../sound.js";
 import { S } from "../state.js";
 import { addBlock, edited, noSelfFunc } from "./blocks.js";

@@ -1,10 +1,13 @@
-import { looseLoop, play, resetWorld, scoreFor, world } from "../../src/universes/coding/engine.ts";
+import { looseLoop, play, scoreFor, world } from "../../src/universes/coding/engine.ts";
 import { howtoOf } from "../../src/universes/coding/levels/daily.ts";
 import { NUDGE } from "../../src/universes/coding/levels/index.ts";
-import { changesFor, fixBest, fixScore, total } from "../../src/universes/coding/program.ts";
-import { beep } from "../sound.js";
+import { changesFor, fixBest, fixScore } from "../../src/universes/coding/program.ts";
+import { total } from "../../src/universes/coding/editing.ts";
+import { beep, failSound, stepSounds } from "../sound.js";
 import { S, cur, curFn, level, progress, save } from "../state.js";
 import { renderProgram } from "./blocks.js";
+import { renderHud, resetBoard } from "./board.js";
+import { failMessage } from "./messages.js";
 import { renderBoards, say } from "./level.js";
 import { $, sleep } from "../util.js";
 import { telMissie } from "../../src/core/tellen.ts";
@@ -24,7 +27,8 @@ async function runBoard(my){
   for(;;){
     if(my!==S.runId)return"abort";
     const{value,done}=g.next();
-    if(done)return value;
+    if(done){if(value!=="win")failSound(value);return value}
+    if(value.r){stepSounds(value.r.events);renderHud()}
     mark(value.st);if(value.r&&!value.r.ok)S.lastBump=value.st;
     await sleep(!value.r?(S.fast?80:200):value.r.turn?(S.fast?120:300):(S.fast?170:420));
   }
@@ -39,7 +43,7 @@ async function run(){
   const n=S.mode==="draw"?1:S.maps.length;
   for(let b=0;b<n;b++){
     if(S.mode==="level"){S.bi=b;renderBoards()}
-    resetWorld();
+    resetBoard();
     say(S.mode==="draw"?"Bliep tekent…":n>1?`Bord ${b+1} van ${n}…`:"Bliep rijdt…");
     await sleep(280);
     if(my!==S.runId)return;
@@ -47,7 +51,7 @@ async function run(){
     if(res==="abort")return;
     if(res!=="win"){
       setRunning(false);
-      let msg=(n>1?`Bord ${b+1}: `:"")+res.msg;
+      let msg=(n>1?`Bord ${b+1}: `:"")+failMessage(res);
       if(S.mode==="level"){
         S.status[b]="fail";renderBoards();
         S.crashId=S.lastBump?S.lastBump.n.id:null;renderProgram();

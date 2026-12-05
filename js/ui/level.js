@@ -1,11 +1,10 @@
-import { resetWorld } from "../../src/universes/coding/engine.ts";
 import { lessonsAbout } from "../../src/universes/coding/lessons.ts";
 import { DIFF } from "../../src/universes/coding/levels/daily.ts";
-import { changesFor, fixBest } from "../../src/universes/coding/program.ts";
+import { changesFor, fixBest, nextId } from "../../src/universes/coding/program.ts";
 import { beep } from "../sound.js";
 import { S, fns, level, programs } from "../state.js";
 import { edited, loadStart, renderPalette, renderProgram } from "./blocks.js";
-import { sizeBoard } from "./board.js";
+import { resetBoard, sizeBoard } from "./board.js";
 import { closeLessons, les, lesEl } from "./lessons.js";
 import { setRunning } from "./run.js";
 import { $ } from "../util.js";
@@ -20,7 +19,7 @@ export function renderBoards(){
     return `<button class="bt${i===S.bi?" cur":""}${s?" "+s:""}" data-b="${i}">Bord ${i+1}${s==="ok"?" ✓":s==="fail"?" ✗":""}</button>`;
   }).join("")+(level().gen?`<span class="note">Bij elke Start nieuwe borden!</span>`:"");
 }
-$("#boards").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b&&!S.running){S.bi=+b.dataset.b;renderBoards();resetWorld()}});
+$("#boards").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b&&!S.running){S.bi=+b.dataset.b;renderBoards();resetBoard()}});
 const DRAGTIP=" Sleep blokken om ze te verplaatsen of ertussen te zetten.";
 export function goLevel(i){
   S.runId++;setRunning(false);S.li=i;S.target=null;S.hintStep=0;S.crashId=null;
@@ -32,7 +31,7 @@ export function goLevel(i){
   $("#lvMeta").innerHTML=(L.start?"Speurneus · ":"")+(L.daily?`Vandaag · ${DIFF[L.daily]}`:`Wereld ${L.w} · level ${i+1}`)+(L.start?` · <b>★★★</b> met ${fixBest(L)} ${fixBest(L)===1?"verandering":"veranderingen"}`:` · <b>★★★</b> met ${L.best} blokken`);
   $("#tip").textContent=(L.tip||(L.loop||L.until||L.cond||L.whileB?"Na een oranje, groen of geel blok gaan nieuwe blokken erin. Klik ergens anders om daar verder te gaan.":"Klik op een blok om het onderaan je programma te zetten."))+DRAGTIP;
   $("#lesOpen").hidden=!lessonsAbout(L).length;
-  renderBoards();renderPalette();resetWorld();renderProgram();say(L.hint);
+  renderBoards();renderPalette();resetBoard();renderProgram();say(L.hint);
 }
 export function setMode(m){
   S.runId++;setRunning(false);S.mode=m;S.target=null;S.probe=false;S.crashId=null;
@@ -40,21 +39,21 @@ export function setMode(m){
   if(m==="level"){goLevel(S.li);return}
   $("#lvTitle").textContent="Tekenblad";$("#lvMeta").textContent="Vrij spelen";
   $("#tip").textContent="Bliep tekent een lijn waar hij rijdt. Met het roze blok kies je een andere kleur. Bouw ook eens een toverblok!"+DRAGTIP;
-  renderBoards();renderPalette();resetWorld();renderProgram();
+  renderBoards();renderPalette();resetBoard();renderProgram();
   say("Hier mag je alles! Laat Bliep een tekening maken. Weet je niet hoe? Druk op Voorbeeld.");
 }
 $("#example").addEventListener("click",()=>{
   if(S.running)return;
-  const L=(t,n)=>({id:S.uid++,type:"loop",n,src:"num",body:[{id:S.uid++,type:t}]});
+  const L=(t,n)=>({id:nextId(),type:"loop",n,src:"num",body:[{id:nextId(),type:t}]});
   S.exampleIdx=(S.exampleIdx+1)%2;
   if(S.exampleIdx===0){
-    const T=t=>({id:S.uid++,type:"loop",n:3,src:"var",body:[{id:S.uid++,type:t}]});
+    const T=t=>({id:nextId(),type:"loop",n:3,src:"var",body:[{id:nextId(),type:t}]});
     fns.draw.length=0;
     programs.draw=[
-      {id:S.uid++,type:"setvar",v:1},
-      {id:S.uid++,type:"loop",n:5,src:"num",body:[
-        {id:S.uid++,type:"color",c:0},T("right"),T("down"),{id:S.uid++,type:"incvar"},
-        {id:S.uid++,type:"color",c:2},T("left"),T("up"),{id:S.uid++,type:"incvar"}
+      {id:nextId(),type:"setvar",v:1},
+      {id:nextId(),type:"loop",n:5,src:"num",body:[
+        {id:nextId(),type:"color",c:0},T("right"),T("down"),{id:nextId(),type:"incvar"},
+        {id:nextId(),type:"color",c:2},T("left"),T("up"),{id:nextId(),type:"incvar"}
       ]}
     ];
     S.target=null;edited();say("Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!");
@@ -63,10 +62,10 @@ $("#example").addEventListener("click",()=>{
   fns.draw.length=0;
   fns.draw.push(L("up",2),L("right",2),L("down",2),L("left",2));
   programs.draw=[
-    {id:S.uid++,type:"color",c:0},{id:S.uid++,type:"func"},
-    {id:S.uid++,type:"up"},{id:S.uid++,type:"left"},
-    {id:S.uid++,type:"color",c:2},
-    {id:S.uid++,type:"loop",n:2,src:"num",body:[{id:S.uid++,type:"func"},{id:S.uid++,type:"right"},{id:S.uid++,type:"right"},{id:S.uid++,type:"right"}]}
+    {id:nextId(),type:"color",c:0},{id:nextId(),type:"func"},
+    {id:nextId(),type:"up"},{id:nextId(),type:"left"},
+    {id:nextId(),type:"color",c:2},
+    {id:nextId(),type:"loop",n:2,src:"num",body:[{id:nextId(),type:"func"},{id:nextId(),type:"right"},{id:nextId(),type:"right"},{id:nextId(),type:"right"}]}
   ];
   S.target=null;edited();say("Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.");
 });
