@@ -3,14 +3,31 @@ import type { BlockType } from "../../universes/coding/types.ts";
 import { ICON, LABEL } from "../../universes/coding/defs.ts";
 import { typesOf } from "../../universes/coding/features.ts";
 import { DIFFICULTY_NAMES } from "../../universes/coding/levels/daily.ts";
+import {
+  type Lesson,
+  lessonsAbout,
+  lessonsIntroducedAt,
+  pendingLessons,
+} from "../../universes/coding/lessons.ts";
 import { fixPar } from "../../universes/coding/program.ts";
 import { Html } from "../components/Html.tsx";
 import { Starfield } from "../components/Starfield.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { BoardCanvas } from "./BoardCanvas.tsx";
+import { useBlockDrag } from "./drag.ts";
 import { Hud } from "./Hud.tsx";
+import { Lessons } from "./Lessons.tsx";
 import { ProgramView } from "./ProgramView.tsx";
-import { BinIcon, BliepHead, PlayIcon, ResetIcon, SpeedIcon, StopIcon, UndoIcon } from "./icons.tsx";
+import {
+  BinIcon,
+  BliepHead,
+  HintIcon,
+  PlayIcon,
+  ResetIcon,
+  SpeedIcon,
+  StopIcon,
+  UndoIcon,
+} from "./icons.tsx";
 import { MissionSession, type WinInfo } from "./session.ts";
 
 const DRAW_TYPES: BlockType[] = ["up", "down", "left", "right", "loop", "color", "func", "setvar", "incvar"];
@@ -63,6 +80,13 @@ function tipOf(session: MissionSession) {
 export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const [session] = useState(() => new MissionSession(index));
   useSyncExternalStore(session.subscribe, session.snapshot);
+  const [lessons, setLessons] = useState<{ list: Lesson[]; start: number; replay: boolean } | null>(() => {
+    const pending = index === null ? [] : pendingLessons(index);
+    return pending.length ? { list: pending, start: 0, replay: false } : null;
+  });
+  const dropline = useRef<HTMLDivElement>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
+  useBlockDrag(session, dropline);
 
   useEffect(() => {
     session.onWin = onWin;
@@ -76,7 +100,6 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   }, [session]);
 
   const boardCard = useRef<HTMLDivElement>(null);
-  const runButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const button = runButton.current;
@@ -114,6 +137,14 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const fix = !!mission && !!mission.start;
   const blocks = session.blocks;
   const changes = session.changes;
+  const missionLessons = mission ? lessonsAbout(mission) : [];
+
+  const replayLessons = () => {
+    if (session.running || !mission) return;
+    const fresh = lessonsIntroducedAt(index as number);
+    const start = fresh.length ? missionLessons.indexOf(fresh[0]) : missionLessons.length - 1;
+    setLessons({ list: missionLessons, start: Math.max(0, start), replay: true });
+  };
 
   return (
     <>
@@ -173,6 +204,11 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
             <div className="card">
               <div className="ph">
                 <h3>Blokken</h3>
+                {missionLessons.length > 0 && (
+                  <button className="pill les-btn" onClick={replayLessons}>
+                    ? Uitleg
+                  </button>
+                )}
               </div>
               <div className={"palette" + (fix && session.probe ? " locked" : "")}>
                 {types.map(type => (
@@ -261,6 +297,10 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   <StopIcon />
                   <span className="lbl">{session.running ? "Stop" : "Start"}</span>
                 </button>
+                <button className="btn" onClick={() => session.hint()}>
+                  <HintIcon />
+                  Hint
+                </button>
                 <button className="btn" aria-label="Stap terug" onClick={() => session.undo()}>
                   <UndoIcon />
                   Terug
@@ -287,6 +327,18 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
           </div>
         </main>
       </div>
+      <div id="dropline" ref={dropline} hidden />
+      {lessons && (
+        <Lessons
+          lessons={lessons.list}
+          start={lessons.start}
+          replay={lessons.replay}
+          onClose={() => {
+            setLessons(null);
+            runButton.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </>
   );
 }

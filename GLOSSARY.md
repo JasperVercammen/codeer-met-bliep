@@ -128,7 +128,7 @@ _Dutch_: —
 _Avoid_: howto
 
 **Nudge**:
-A planet-wide thinking tip, shown as part of the hint.
+A planet-wide thinking tip, shown as part of the hint and after the second failed run.
 _Dutch_: —
 
 **Feature**:

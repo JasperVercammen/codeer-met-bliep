@@ -17,7 +17,7 @@ test.each(everyMission)("mission %s shows its solution and every palette block",
   const { container } = render(
     <MissionScreen index={index} backLabel="← Menu" onBack={vi.fn()} onWin={vi.fn()} />,
   );
-  const blocks = () => container.querySelectorAll(".program div[data-id]").length;
+  const blocks = () => container.querySelectorAll("#progcard .program div[data-id]").length;
   const expectedBlocks = countBlocks(solution) + (mission.func ? countBlocks(magic) : 0);
   expect(blocks()).toBe(expectedBlocks);
   const palette = [...container.querySelectorAll<HTMLButtonElement>(".palette .blk")];
