@@ -45,6 +45,8 @@ At most `best` blocks earns ★★★, a few more ★★, otherwise ★. A herha
 
 `node --test` runs every level's `sol` on all its boards (50 samples for `gen` levels) with the real engine, checks `best` and ★★★ (dailies too), checks that `start` and `bad` fail, and checks 28 days of daily challenges. No two missions share a solution, and no earlier solution on a planet wins a later mission with three stars, checked per set of boards a kid gets. Niet vrij and Zijstapje are checked against every short program without ‘niet’. Every uitleg demo wins, only the right choice solves its practice board, and every block a level introduces has an uitleg.
 
+Golden traces (`tests/golden.test.mjs`) record every step of every mission's `sol`, `start` and `bad` programs, and of 28 days of daily missions, in `tests/golden.json`: position, direction, collected stars, keys, counter, button, failure reason and each board's outcome. `gen` boards come from a random source seeded per mission id. Any change in how the engine plays makes this test fail; after a deliberate change, regenerate the fixture with `UPDATE_GOLDEN=1 node --test tests/golden.test.mjs` and review the diff.
+
 ## 1. Stappen — Order of steps
 
 New: Arrows
