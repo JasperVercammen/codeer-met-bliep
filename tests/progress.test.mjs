@@ -34,9 +34,9 @@ test("the current mission is the one after the last played", () => {
 test("only regular missions count towards the rank", () => {
   const progress = { [id(0)]: 3, [id(1)]: 2, "daily-2026-02-03-e": 3 };
   assert.equal(totalStars(progress), 5);
-  assert.deepEqual(rankOf(5), { index: 0, name: "Ruimtecadet", from: 0, to: 10 });
+  assert.deepEqual(rankOf(5), { index: 0, key: "rank.spaceCadet", from: 0, to: 10 });
   assert.equal(rankPercent(5, rankOf(5)), 50);
-  assert.equal(rankOf(300).name, "Melkweglegende");
+  assert.equal(rankOf(300).key, "rank.milkyWayLegend");
   assert.equal(rankPercent(300, rankOf(300)), 100);
 });
 
@@ -50,15 +50,15 @@ test("the streak counts days in a row with a daily mission", () => {
 test("the week strip starts on Monday", () => {
   const week = thisWeek({ "daily-2026-02-02-e": 1 }, "2026-02-04");
   assert.deepEqual(
-    week.map(d => [d.label, d.played, d.today, d.future]),
+    week.map(d => [d.played, d.today, d.future]),
     [
-      ["m", true, false, false],
-      ["d", false, false, false],
-      ["w", false, true, false],
-      ["d", false, false, true],
-      ["v", false, false, true],
-      ["z", false, false, true],
-      ["z", false, false, true],
+      [true, false, false],
+      [false, false, false],
+      [false, true, false],
+      [false, false, true],
+      [false, false, true],
+      [false, false, true],
+      [false, false, true],
     ],
   );
 });

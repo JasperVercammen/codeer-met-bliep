@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Pilot } from "../../../core/types.ts";
 import { MAX_PILOTS, robotOf } from "../../../core/pilots.ts";
 import { Robot } from "../../components/Robot.tsx";
+import { useT } from "../../hooks.ts";
 import { isTouchScreen } from "../../components/touch.ts";
 
 interface Props {
@@ -25,6 +26,7 @@ export function PilotPicker({
   onAdd,
   onToggleEditing,
 }: Props) {
+  const t = useT();
   const root = useRef<HTMLDivElement>(null);
   const initialMount = useRef(true);
 
@@ -44,7 +46,7 @@ export function PilotPicker({
   return (
     <div ref={root}>
       <p className="kicker" aria-live="polite">
-        {editing ? "Tik op een piloot om aan te passen" : "Wie gaat er vliegen?"}
+        {t(editing ? "pilots.tapToEdit" : "pilots.whoFlies")}
       </p>
       <div className={"t-pilots" + (editing ? " edit" : "")}>
         {pilots.map(pilot => (
@@ -52,7 +54,7 @@ export function PilotPicker({
             <button
               className="t-pick"
               data-id={pilot.id}
-              aria-label={editing ? `${pilot.name} aanpassen` : undefined}
+              aria-label={editing ? t("pilots.editPilot", { name: pilot.name }) : undefined}
               onClick={() => onPick(pilot)}
             >
               <Robot robot={robotOf(pilot)} />
@@ -68,19 +70,19 @@ export function PilotPicker({
         {pilots.length < MAX_PILOTS && (
           <button className="t-pick t-add" onClick={onAdd}>
             <span className="t-plus">+</span>
-            <b>Nieuwe piloot</b>
+            <b>{t("pilots.new")}</b>
           </button>
         )}
       </div>
       {editing ? (
         <div className="t-btns">
           <button className="sbtn go" data-mode onClick={onToggleEditing}>
-            Klaar
+            {t("pilots.done")}
           </button>
         </div>
       ) : (
         <button type="button" className="t-other" data-mode onClick={onToggleEditing}>
-          Piloten aanpassen
+          {t("pilots.edit")}
         </button>
       )}
     </div>

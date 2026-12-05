@@ -3,6 +3,8 @@ import { analyticsAnswered, analyticsEnabled, setAnalytics } from "../../core/an
 import { Robot } from "../components/Robot.tsx";
 import { ROBOTS } from "../../core/pilots.ts";
 import { click, shake } from "../components/feedback.ts";
+import { Rich } from "../components/Rich.tsx";
+import { useT } from "../hooks.ts";
 
 interface Props {
   parent: boolean;
@@ -10,6 +12,7 @@ interface Props {
 }
 
 export function AskAnalytics({ parent, onDone }: Props) {
+  const t = useT();
   const [grown, setGrown] = useState(parent);
   const [[a, b]] = useState(
     () => [12 + Math.floor(Math.random() * 8), 3 + Math.floor(Math.random() * 7)] as const,
@@ -64,26 +67,26 @@ export function AskAnalytics({ parent, onDone }: Props) {
               field.focus();
             }}
           >
-            <p className="kicker">Voor ouders</p>
-            <h2 id="ask-h">Anoniem meetellen</h2>
+            <p className="kicker">{t("common.forParents")}</p>
+            <h2 id="ask-h">{t("analytics.parentTitle")}</h2>
             <p>
-              Bliep stuurt alleen tellingen naar{" "}
-              <a href="https://www.goatcounter.com" target="_blank" rel="noopener">
-                GoatCounter
-              </a>
-              : welke missie of dagmissie geopend, gelukt met hoeveel sterren, hint of oplossing bekeken, en
-              het tekenblad geopend. GoatCounter ziet daarbij, zoals elke website, de browser, de
-              schermgrootte en het land. Geen cookies, geen naam, geen programma&apos;s, geen reclame. Je kunt
-              dit hier altijd weer uitzetten.
+              <Rich
+                k="analytics.parentText"
+                tags={{
+                  link: children => (
+                    <a href="https://www.goatcounter.com" target="_blank" rel="noopener">
+                      {children}
+                    </a>
+                  ),
+                }}
+              />
             </p>
             <label className="ask-gate">
-              <span>
-                Ben je een grote mens? Hoeveel is {a} × {b}?
-              </span>
+              <span>{t("common.grownUpQuestion", { a, b })}</span>
               <input ref={input} inputMode="numeric" maxLength={3} autoComplete="off" />
             </label>
             <div className="ask-btns">
-              <button className="sbtn go">Ja, dat mag</button>
+              <button className="sbtn go">{t("analytics.yes")}</button>
               <button
                 className="sbtn"
                 type="button"
@@ -92,20 +95,17 @@ export function AskAnalytics({ parent, onDone }: Props) {
                   done(false);
                 }}
               >
-                {analyticsEnabled() ? "Nee, zet uit" : "Nee"}
+                {t(analyticsEnabled() ? "analytics.turnOff" : "analytics.no")}
               </button>
             </div>
           </form>
         ) : (
           <div className="ask-say">
-            <p className="kicker">Bliep heeft een vraag</p>
-            <h2 id="ask-h">Mag ik meetellen?</h2>
+            <p className="kicker">{t("analytics.kidKicker")}</p>
+            <h2 id="ask-h">{t("analytics.kidTitle")}</h2>
+            <p>{t("analytics.kidWhy")}</p>
             <p>
-              Ik wil graag weten welke missies lukken en waar piloten vast komen te zitten. Dan kan ik de
-              missies nog leuker maken!
-            </p>
-            <p>
-              Ik tel alleen <b>hoe vaak</b>. Je naam en je programma&apos;s blijven bij jou.
+              <Rich k="analytics.kidOnly" />
             </p>
             <div className="ask-btns">
               <button
@@ -116,7 +116,7 @@ export function AskAnalytics({ parent, onDone }: Props) {
                   setGrown(true);
                 }}
               >
-                Vraag het aan een grote mens
+                {t("analytics.askGrownUp")}
               </button>
               <button
                 className="sbtn"
@@ -125,7 +125,7 @@ export function AskAnalytics({ parent, onDone }: Props) {
                   done(false);
                 }}
               >
-                Nee, liever niet
+                {t("analytics.noThanks")}
               </button>
             </div>
           </div>

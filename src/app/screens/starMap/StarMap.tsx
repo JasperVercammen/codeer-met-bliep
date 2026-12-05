@@ -7,17 +7,18 @@ import type { Progress } from "../../../universes/coding/types.ts";
 import { isUnlocked, planets, readLastMission, totalStars } from "../../../universes/coding/progress.ts";
 import { planetStyle } from "../../components/Icons.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
-import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
+import { useActivePilot, useProgress, useSettings, useT } from "../../hooks.ts";
+import type { Translate } from "../../../core/i18n/index.ts";
 import { click } from "../../components/feedback.ts";
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const TOAST_MS = 1800;
 const FLY_DELAY_MS = 700;
 
-function lockedMessage(progress: Progress, index: number, allOpen: boolean) {
+function lockedMessage(t: Translate, progress: Progress, index: number, allOpen: boolean) {
   let previous = index - 1;
   while (previous > 0 && !isUnlocked(progress, previous, allOpen)) previous--;
-  return `Nog op slot. Speel eerst level ${previous + 1}.`;
+  return t("starMap.locked", { mission: previous + 1 });
 }
 
 interface Props {
@@ -40,6 +41,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
   const pilotId = pilot ? pilot.id : null;
   const progress = useProgress(pilotId);
   const { allOpen } = useSettings();
+  const t = useT();
   const allPlanets = planets();
   const stars = totalStars(progress);
   const rank = rankOf(stars);
@@ -48,8 +50,8 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
   const [hintGone, setHintGone] = useState(false);
   const scene = useRef<SpaceHandle | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const live = useRef({ progress, allOpen, onMission });
-  live.current = { progress, allOpen, onMission };
+  const live = useRef({ progress, allOpen, onMission, t });
+  live.current = { progress, allOpen, onMission, t };
 
   const say = (message: string) => {
     setToast(message);
@@ -115,7 +117,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
       if (!isUnlocked(progress, hit.i, allOpen)) {
         space.shake[hit.i] = performance.now();
         beep(160, 0.15, "sawtooth", 0.04);
-        say(lockedMessage(progress, hit.i, allOpen));
+        say(lockedMessage(live.current.t, progress, hit.i, allOpen));
         return;
       }
       click();
@@ -180,18 +182,18 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
         />
         <div className="k-hud panel hazard">
           <button className="sbtn" onClick={onBack}>
-            ← Menu
+            {t("common.menu")}
           </button>
           <div className="k-title">
             <span className="kicker">
-              {planet !== null ? `Planeet ${planet} van ${allPlanets.length}` : ""}
+              {planet !== null ? t("starMap.planetOf", { planet, total: allPlanets.length }) : ""}
             </span>
             <b>{planet !== null ? PLANET_NAMES[planet as keyof typeof PLANET_NAMES] : ""}</b>
           </div>
           <div className="k-rank">
             <div className="nm">
               <span>
-                {rank.name}
+                {t(rank.key)}
                 {pilot && pilot.name ? ` ${pilot.name}` : ""}
               </span>
               <span>★ {stars}</span>
@@ -201,7 +203,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
             </div>
           </div>
         </div>
-        <nav className="k-worlds" aria-label="Planeten">
+        <nav className="k-worlds" aria-label={t("starMap.planets")}>
           {[...allPlanets].reverse().map(p => (
             <button
               key={p.planet}
@@ -217,7 +219,7 @@ export function StarMap({ start, flyTo, onBack, onMission }: Props) {
         <div className="m-toast k-toast panel" role="status" hidden={toast === null}>
           {toast}
         </div>
-        <p className={"k-hint" + (hintGone ? " gone" : "")}>Veeg om te vliegen · tik op een missie</p>
+        <p className={"k-hint" + (hintGone ? " gone" : "")}>{t("starMap.hint")}</p>
       </div>
     </div>
   );

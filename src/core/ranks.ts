@@ -1,16 +1,18 @@
-const RANKS: [number, string][] = [
-  [0, "Ruimtecadet"],
-  [10, "Piloot"],
-  [30, "Navigator"],
-  [60, "Kapitein"],
-  [110, "Commandant"],
-  [180, "Sterrenadmiraal"],
-  [270, "Melkweglegende"],
+import type { Key } from "./i18n/index.ts";
+
+const RANKS: [number, Key][] = [
+  [0, "rank.spaceCadet"],
+  [10, "rank.pilot"],
+  [30, "rank.navigator"],
+  [60, "rank.captain"],
+  [110, "rank.commander"],
+  [180, "rank.starAdmiral"],
+  [270, "rank.milkyWayLegend"],
 ];
 
 export interface Rank {
   index: number;
-  name: string;
+  key: Key;
   from: number;
   to: number;
 }
@@ -21,7 +23,7 @@ export function rankOf(stars: number): Rank {
     if (stars >= minimum) index = i;
   });
   const next = RANKS[index + 1];
-  return { index, name: RANKS[index][1], from: RANKS[index][0], to: next ? next[0] : RANKS[index][0] };
+  return { index, key: RANKS[index][1], from: RANKS[index][0], to: next ? next[0] : RANKS[index][0] };
 }
 
 export const rankPercent = (stars: number, rank: Rank) =>

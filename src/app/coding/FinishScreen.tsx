@@ -7,6 +7,7 @@ import { FIRST_DAILY, MISSIONS } from "../../universes/coding/levels/index.ts";
 import type { Progress } from "../../universes/coding/types.ts";
 import { totalStars } from "../../universes/coding/progress.ts";
 import { Html } from "../components/Html.tsx";
+import { useT } from "../hooks.ts";
 import { Starfield } from "../components/Starfield.tsx";
 import { Star } from "../components/Stars.tsx";
 import type { WinInfo } from "./session.ts";
@@ -41,6 +42,7 @@ interface Props {
 }
 
 export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Props) {
+  const t = useT();
   const { mission, score } = info;
   const gained = Math.max(0, score - info.previous);
   const total = totalStars(progress);
@@ -49,7 +51,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
   const rankAfter = rankOf(total);
   const next = mission.daily ? null : info.index + 1 < FIRST_DAILY ? info.index + 1 : null;
   const [fresh] = useState(() => (next !== null && !progress[MISSIONS[next].id] ? newBlocks(next) : []));
-  const [rankName, setRankName] = useState(rankBefore.name);
+  const [rankKey, setRankKey] = useState(rankBefore.key);
   const [bar, setBar] = useState({ width: rankPercent(before, rankBefore), animate: true });
   const [newRank, setNewRank] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
@@ -80,7 +82,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
       if (rankAfter.index > rankBefore.index) {
         setBar({ width: 100, animate: true });
         later(1000, () => {
-          setRankName(rankAfter.name);
+          setRankKey(rankAfter.key);
           setBar({ width: 0, animate: false });
           requestAnimationFrame(() => setBar({ width: rankPercent(total, rankAfter), animate: true }));
           setNewRank(true);
@@ -143,7 +145,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
           )}
           <div className="w-rank">
             <div className="nm">
-              <span className="rn">{rankName}</span>
+              <span className="rn">{t(rankKey)}</span>
               <span>
                 ★ {total}
                 {gained > 0 && (
@@ -158,7 +160,7 @@ export function FinishScreen({ info, progress, pilotName, onAgain, onNext }: Pro
               <i style={{ width: `${bar.width}%`, transition: bar.animate ? undefined : "none" }} />
             </div>
             <p className={"w-newrank" + (newRank ? " show" : "")}>
-              Nieuwe rang: <b>{rankAfter.name}</b>
+              Nieuwe rang: <b>{t(rankAfter.key)}</b>
             </p>
           </div>
           {fresh.length > 0 && (

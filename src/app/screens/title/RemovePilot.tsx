@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Pilot } from "../../../core/types.ts";
 import { shake } from "../../components/feedback.ts";
+import { Rich } from "../../components/Rich.tsx";
+import { useT } from "../../hooks.ts";
 
 interface Props {
   pilot: Pilot;
@@ -9,6 +11,7 @@ interface Props {
 }
 
 export function RemovePilot({ pilot, onRemove, onBack }: Props) {
+  const t = useT();
   const [question] = useState(() => ({
     a: 12 + Math.floor(Math.random() * 8),
     b: 3 + Math.floor(Math.random() * 7),
@@ -31,14 +34,12 @@ export function RemovePilot({ pilot, onRemove, onBack }: Props) {
 
   return (
     <form className="t-form t-del" onSubmit={submit}>
-      <p className="kicker">Voor ouders</p>
+      <p className="kicker">{t("common.forParents")}</p>
       <p>
-        Piloot <b>{pilot.name}</b> verwijderen? Alle sterren en missies van {pilot.name} zijn dan weg.
+        <Rich k="removePilot.question" params={{ name: pilot.name }} />
       </p>
       <label className="ask-gate">
-        <span>
-          Ben je een grote mens? Hoeveel is {question.a} × {question.b}?
-        </span>
+        <span>{t("common.grownUpQuestion", question)}</span>
         <input
           ref={input}
           inputMode="numeric"
@@ -50,9 +51,9 @@ export function RemovePilot({ pilot, onRemove, onBack }: Props) {
       </label>
       <div className="t-btns">
         <button type="button" className="sbtn" onClick={onBack}>
-          Terug
+          {t("common.back")}
         </button>
-        <button className="sbtn go">Verwijder</button>
+        <button className="sbtn go">{t("removePilot.confirm")}</button>
       </div>
     </form>
   );

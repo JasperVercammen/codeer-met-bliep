@@ -1,0 +1,53 @@
+import { test } from "vitest";
+import assert from "node:assert/strict";
+import { DICTIONARIES, translate } from "../src/core/i18n/index.ts";
+import { browserLanguage } from "../src/core/i18n/languages.ts";
+
+const placeholders = entry =>
+  [
+    ...new Set((typeof entry === "string" ? entry : entry.one + entry.other).match(/\{\w+\}|<\w+>/g) || []),
+  ].sort();
+
+test("every language has exactly the Dutch keys", () => {
+  const keys = Object.keys(DICTIONARIES.nl).sort();
+  for (const [language, dictionary] of Object.entries(DICTIONARIES))
+    assert.deepEqual(Object.keys(dictionary).sort(), keys, language);
+});
+
+test("every translation keeps the placeholders, tags and plural forms of the Dutch text", () => {
+  for (const [key, entry] of Object.entries(DICTIONARIES.nl))
+    for (const [language, dictionary] of Object.entries(DICTIONARIES)) {
+      assert.equal(typeof dictionary[key], typeof entry, `${language} ${key}`);
+      assert.deepEqual(placeholders(dictionary[key]), placeholders(entry), `${language} ${key}`);
+    }
+});
+
+test("no translation is empty", () => {
+  for (const [language, dictionary] of Object.entries(DICTIONARIES))
+    for (const [key, entry] of Object.entries(dictionary))
+      for (const text of typeof entry === "string" ? [entry] : [entry.one, entry.other])
+        assert.ok(text.trim(), `${language} ${key}`);
+});
+
+test("parameters are filled in and plurals follow the count", () => {
+  assert.equal(translate("nl", "missionControl.streak", { count: 1 }), "1 dag op rij");
+  assert.equal(translate("nl", "missionControl.streak", { count: 4 }), "4 dagen op rij");
+  assert.equal(translate("en", "missionControl.streak", { count: 1 }), "1 day in a row");
+  assert.equal(translate("en", "starMap.planetOf", { planet: 3, total: 10 }), "Planet 3 of 10");
+});
+
+test("the browser language picks the language, with English for anything else", () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "languages");
+  const prefer = languages =>
+    Object.defineProperty(navigator, "languages", { value: languages, configurable: true });
+  try {
+    prefer(["nl-BE", "en"]);
+    assert.equal(browserLanguage(), "nl");
+    prefer(["fr-BE", "en-GB"]);
+    assert.equal(browserLanguage(), "en");
+    prefer(["de-DE"]);
+    assert.equal(browserLanguage(), "en");
+  } finally {
+    Object.defineProperty(navigator, "languages", original);
+  }
+});

@@ -28,6 +28,7 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["tests/**/*.test.{mjs,tsx}"]
+    include: ["tests/**/*.test.{mjs,tsx}"],
+    setupFiles: ["tests/setup.ts"]
   }
 });

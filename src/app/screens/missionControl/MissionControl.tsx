@@ -3,7 +3,6 @@ import { analyticsAnswered, analyticsEnabled } from "../../../core/analytics.ts"
 import { robotOf } from "../../../core/pilots.ts";
 import { rankOf } from "../../../core/ranks.ts";
 import { DAILY_MISSIONS, FIRST_DAILY, MISSIONS } from "../../../universes/coding/levels/index.ts";
-import { DIFFICULTY_NAMES } from "../../../universes/coding/levels/daily.ts";
 import {
   currentMission,
   missionStars,
@@ -30,7 +29,9 @@ import { SpaceScene } from "../../components/SpaceScene.tsx";
 import { SoundButton } from "../../components/SoundButton.tsx";
 import { Starfield } from "../../components/Starfield.tsx";
 import { Stars } from "../../components/Stars.tsx";
-import { useActivePilot, useProgress, useSettings } from "../../hooks.ts";
+import { useActivePilot, useProgress, useSettings, useT } from "../../hooks.ts";
+import { Rich } from "../../components/Rich.tsx";
+import { WEEKDAYS, type Key } from "../../../core/i18n/index.ts";
 import { click } from "../../components/feedback.ts";
 
 interface Props {
@@ -45,6 +46,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   const pilotId = pilot ? pilot.id : null;
   const progress = useProgress(pilotId);
   const { allOpen } = useSettings();
+  const t = useT();
   const lastMission = readLastMission(pilotId);
   const stars = totalStars(progress);
   const rank = rankOf(stars);
@@ -55,7 +57,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   const done = planet.missions.filter(index => missionStars(progress, index) > 0).length;
   const days = streak(progress);
   const [asking, setAsking] = useState<null | "kid" | "parent">(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<Key | null>(null);
   const canInstall = useCanInstall();
   const installed = useInstalled();
   const showInstall = !standalone && !installed && (canInstall || isIosTouchDevice());
@@ -69,7 +71,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   }, []);
 
   useEffect(() => {
-    if (installed) setToast("Bliep staat nu op je beginscherm. Je kunt hem ook zonder internet spelen!");
+    if (installed) setToast("missionControl.installed");
   }, [installed]);
 
   useEffect(() => {
@@ -88,11 +90,11 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
               <span onClick={onLogoTap}>
                 <Robot robot={robotOf(pilot)} />
               </span>
-              <b>{pilot && pilot.name ? `Hoi ${pilot.name}!` : "Bliep"}</b>
+              <b>{pilot && pilot.name ? t("missionControl.hello", { name: pilot.name }) : "Bliep"}</b>
             </div>
             <div className="m-rank panel">
-              <span className="kicker">Rang</span>
-              <b>{rank.name}</b>
+              <span className="kicker">{t("missionControl.rank")}</span>
+              <b>{t(rank.key)}</b>
               <span>★ {stars}</span>
             </div>
             <SoundButton />
@@ -114,11 +116,11 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
             </span>
             <span className="m-text">
               <span className="kicker">
-                Sterrenreis · planeet {mission.planet} van {allPlanets.length}
+                {t("missionControl.journey", { planet: mission.planet, total: allPlanets.length })}
               </span>
               <strong>{planet.name}</strong>
               <span className="m-next">
-                Volgende missie:{" "}
+                {t("missionControl.nextMission")}{" "}
                 <b>
                   {current + 1}. {mission.name}
                 </b>
@@ -127,22 +129,18 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 <i style={{ width: `${Math.round((done / planet.missions.length) * 100)}%` }} />
               </span>
               <span className="m-progtxt mono">
-                {done} van {planet.missions.length} missies op deze planeet
+                {t("missionControl.planetProgress", { done, total: planet.missions.length })}
               </span>
-              <span className="sbtn go">Verder vliegen</span>
+              <span className="sbtn go">{t("missionControl.flyOn")}</span>
             </span>
           </button>
           <div className="m-side">
             <section className="m-daily panel">
               <div className="m-dhead">
-                <h2>Missies van vandaag</h2>
-                {days > 0 && (
-                  <span className="kicker">
-                    {days} {days === 1 ? "dag" : "dagen"} op rij
-                  </span>
-                )}
+                <h2>{t("missionControl.daily")}</h2>
+                {days > 0 && <span className="kicker">{t("missionControl.streak", { count: days })}</span>}
               </div>
-              <p className="m-dsub mono">Elke dag 3 nieuwe missies</p>
+              <p className="m-dsub mono">{t("missionControl.dailySub")}</p>
               {DAILY_MISSIONS.map((daily, j) => {
                 const earned = progress[daily.id] || 0;
                 return (
@@ -154,17 +152,19 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                       onMission(FIRST_DAILY + j);
                     }}
                   >
-                    <span className="m-diff">{DIFFICULTY_NAMES[daily.daily!]}</span>
+                    <span className="m-diff">{t(`difficulty.${daily.daily!}`)}</span>
                     <b>{daily.name}</b>
-                    <span className="m-dst">{earned ? <Stars count={earned} /> : "Start"}</span>
+                    <span className="m-dst">
+                      {earned ? <Stars count={earned} /> : t("missionControl.start")}
+                    </span>
                   </button>
                 );
               })}
-              <div className="m-week" aria-label="Deze week">
+              <div className="m-week" aria-label={t("missionControl.thisWeek")}>
                 {thisWeek(progress).map((day, k) => (
                   <span key={k} className={"m-day" + (day.played ? " on" : "") + (day.today ? " today" : "")}>
                     <i>{day.played ? "★" : ""}</i>
-                    {day.label}
+                    {t(`weekday.${WEEKDAYS[k]}`)}
                   </span>
                 ))}
               </div>
@@ -178,8 +178,8 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
             >
               <PenIcon />
               <span>
-                <b>Tekenblad</b>
-                <small>Vrij tekenen met Bliep</small>
+                <b>{t("missionControl.drawingBoard")}</b>
+                <small>{t("missionControl.drawingBoardSub")}</small>
               </span>
             </button>
             <button
@@ -189,7 +189,7 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 onSwitchPilot();
               }}
             >
-              Speelt er iemand anders? · <u>wissel van piloot</u>
+              <Rich k="missionControl.switchPilot" />
             </button>
             <button
               className="m-tel"
@@ -199,27 +199,27 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
                 setAsking("parent");
               }}
             >
-              {analyticsEnabled() ? "Bliep telt mee" : "Bliep telt niet mee"} · <u>aanpassen</u>
+              <Rich k={analyticsEnabled() ? "missionControl.analyticsOn" : "missionControl.analyticsOff"} />
             </button>
             {showInstall && (
               <button
                 className="m-install panel"
                 onClick={() => {
                   if (canInstall) promptInstall();
-                  else setToast("Tik in Safari op Deel en kies Zet op beginscherm.");
+                  else setToast("missionControl.installIos");
                 }}
               >
                 <Html html={homeIcon} />
                 <span>
-                  <b>Zet Bliep op je beginscherm</b>
-                  <small>Dan werkt hij ook zonder internet</small>
+                  <b>{t("missionControl.install")}</b>
+                  <small>{t("missionControl.installSub")}</small>
                 </span>
               </button>
             )}
           </div>
         </div>
       </div>
-      {toast && <div className="m-toast panel">{toast}</div>}
+      {toast && <div className="m-toast panel">{t(toast)}</div>}
       {asking && (
         <AskAnalytics
           parent={asking === "parent"}
