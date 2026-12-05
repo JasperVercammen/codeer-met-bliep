@@ -195,7 +195,7 @@ export function space(cv, data, o = {}) {
   const gates = WS.map(x => {
     const a = x.idx[0],
       p = a > 0 ? P(a - 0.2) : { x: PX[0], y: PY[0], z: START_Z };
-    return { w: x.w, name: x.name, x: p.x, y: p.y - 20, z: p.z, open: data.unlocked(a) };
+    return { w: x.w, name: x.name, label: x.label, x: p.x, y: p.y - 20, z: p.z, open: data.unlocked(a) };
   });
   const stars = [...Array(500)].map(() => ({
     x: (Math.random() * 2 - 1) * 3200,
@@ -498,7 +498,7 @@ export function space(cv, data, o = {}) {
           draw: () => {
             const R = 230 * q.k,
               fs = clamp(R * 0.11, 10, 22),
-              txt = `PLANEET ${g.w} · ${g.name.toUpperCase()}`,
+              txt = g.label.toUpperCase(),
               top = q.y + R + R * 0.12;
             ctx.font = `700 ${fs}px ui-monospace,"SF Mono",Menlo,monospace`;
             const hw = (ctx.measureText(txt).width + fs * 1.8) / 2,
@@ -610,7 +610,7 @@ export function space(cv, data, o = {}) {
           if (S.labels && R > 14 && q.dz < 1800 && open) {
             ctx.font = `700 ${clamp(R * 0.32, 10, 16)}px Nunito,system-ui`;
             ctx.fillStyle = `rgba(255,255,255,${a * 0.85})`;
-            ctx.fillText(data.missions[i].name, x, y - R * 1.3);
+            ctx.fillText(data.missionName(i), x, y - R * 1.3);
           }
           ctx.globalAlpha = 1;
           S.hits.push({ i, x, y, r: Math.max(R * 1.3, 22), dz: q.dz });

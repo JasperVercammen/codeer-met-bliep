@@ -7,6 +7,7 @@ import { COLORS } from "../../src/universes/coding/defs.ts";
 import { countBlocks } from "../../src/universes/coding/editing.ts";
 import { world } from "../../src/universes/coding/engine.ts";
 import { DRAWING_EXAMPLES } from "../../src/universes/coding/examples.ts";
+import { t } from "../../src/core/i18n/index.ts";
 import { fromSpec } from "../../src/universes/coding/program.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;
@@ -20,7 +21,7 @@ test("every drawing example draws coloured lines", async () => {
   const session = new MissionSession(null);
   for (const example of DRAWING_EXAMPLES) {
     session.example();
-    expect(session.message).toBe(example.intro);
+    expect(session.message).toBe(t(example.intro));
     const done = session.run();
     await vi.runAllTimersAsync();
     await done;

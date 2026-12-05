@@ -337,7 +337,7 @@ export class MissionSession {
     const example = DRAWING_EXAMPLES[nextExample];
     nextExample = (nextExample + 1) % DRAWING_EXAMPLES.length;
     this.replace(fromSpec(example.program), fromSpec(example.magic));
-    this.say(example.intro);
+    this.say(t(example.intro));
   }
 
   toggleFast() {

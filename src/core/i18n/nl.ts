@@ -383,4 +383,13 @@ export const nl = {
   },
   "ask.counter": "De teller is {count}. Dus {count} keer!",
   "daily.hint": "Uitdaging van vandaag ({difficulty}): {hint}",
+  "app.title": "Codeer met Bliep",
+  "examples.square":
+    "Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.",
+  "examples.spiral":
+    "Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!",
+  "board.label": "Speelbord",
+  "gate.and": "EN",
+  "gate.or": "OF",
+  "starMap.planetLabel": "Planeet {planet} · {name}",
 } as const;

@@ -380,4 +380,13 @@ export const en: Dictionary = {
   },
   "ask.counter": "The counter is {count}. So {count} times!",
   "daily.hint": "Today’s mission ({difficulty}): {hint}",
+  "app.title": "Code with Bliep",
+  "examples.square":
+    "This example uses a magic block that draws a small square. Press Start! Then change the numbers.",
+  "examples.spiral":
+    "This example draws a spiral with the counter: every side gets one step longer. Press Start!",
+  "board.label": "Game board",
+  "gate.and": "AND",
+  "gate.or": "OR",
+  "starMap.planetLabel": "Planet {planet} · {name}",
 };

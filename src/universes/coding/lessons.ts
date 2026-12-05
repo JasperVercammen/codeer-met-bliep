@@ -27,7 +27,6 @@ export interface LessonDemo {
 }
 
 export interface LessonPractice extends LessonDemo {
-  ask: string;
   choices: SpecItem[];
   correctChoice: number;
 }
@@ -36,8 +35,6 @@ export interface Lesson {
   id: string;
   features: string[];
   flags?: MissionFlags;
-  title: string;
-  say: string[];
   demo: LessonDemo;
   practice: LessonPractice;
 }
@@ -48,11 +45,8 @@ export const LESSONS: Lesson[] = [
   {
     id: "herhaal",
     features: ["b:loop"],
-    title: "Het herhaal-blok",
-    say: ["Het oranje blok doet wat erin zit een paar keer.", "Zo heb je veel minder blokken nodig."],
     demo: { boards: [["R....B"]], spec: [{ loop: 5, body: ["right"] }] },
     practice: {
-      ask: "Hoe vaak moet Bliep naar rechts?",
       boards: [["R...B"]],
       spec: ["?"],
       choices: [
@@ -66,14 +60,8 @@ export const LESSONS: Lesson[] = [
   {
     id: "toverblok",
     features: ["b:func"],
-    title: "Het toverblok",
-    say: [
-      "In het paarse toverblok bouw je zelf een paar stappen.",
-      "Zet je het toverblok in je programma? Dan doet Bliep al die stappen.",
-    ],
     demo: { boards: [["R..", "...", "..B"]], magic: ["right", "down"], spec: ["func", "func"] },
     practice: {
-      ask: "Welk blok hoort op het vraagteken?",
       boards: [["R...", "....", "....", "...B"]],
       magic: ["right", "down"],
       spec: ["func", "?", "func"],
@@ -84,14 +72,8 @@ export const LESSONS: Lesson[] = [
   {
     id: "tot",
     features: ["b:until"],
-    title: "Herhaal tot de batterij",
-    say: [
-      "Dit blok herhaalt tot Bliep bij de batterij is.",
-      "Zo werkt één programma op korte én lange borden.",
-    ],
     demo: { boards: [["R..B"], ["R.....B"]], spec: [{ until: ["right"] }] },
     practice: {
-      ask: "Bliep moet de trap af. Welk blok mist er?",
       boards: [stair(2), stair(3)],
       spec: [{ until: ["right", "?"] }],
       choices: ["up", "down", "right"],
@@ -101,15 +83,8 @@ export const LESSONS: Lesson[] = [
   {
     id: "als",
     features: ["b:if"],
-    title: "Als … dan … anders",
-    say: [
-      "Met het gele blok kijkt Bliep eerst om zich heen.",
-      "Is de weg vrij? Dan doet hij de blokken bovenaan.",
-      "Niet vrij? Dan doet hij de blokken bij ‘anders’.",
-    ],
     demo: { boards: [["R.#", "..B"]], spec: [{ until: [{ if: "right", then: ["right"], else: ["down"] }] }] },
     practice: {
-      ask: "Wat moet Bliep doen als rechts niet vrij is?",
       boards: [
         ["R..#", "...B"],
         ["R#..", "...B"],
@@ -122,18 +97,11 @@ export const LESSONS: Lesson[] = [
   {
     id: "niet",
     features: ["s:nfree"],
-    title: "Niet",
-    say: [
-      "‘niet’ draait de vraag om.",
-      "Niet vrij? Dan staat er iets in de weg.",
-      "Klik in het als-blok op ‘vrij is’ om ‘niet’ te kiezen.",
-    ],
     demo: {
       boards: [["R.#.", "...B"]],
       spec: [{ until: [{ if: "right", sense: "nfree", then: ["down"], else: [] }, "right"] }],
     },
     practice: {
-      ask: "Bliep rijdt omlaag. Wat doet hij als omlaag niet vrij is?",
       boards: [["R.", "#.", "..", ".B"]],
       spec: [{ until: [{ if: "down", sense: "nfree", then: ["?"], else: [] }, "down"] }],
       choices: ["left", "right", "up"],
@@ -143,12 +111,6 @@ export const LESSONS: Lesson[] = [
   {
     id: "enof",
     features: ["j:join"],
-    title: "En / of",
-    say: [
-      "Met ‘en’ of ‘of’ stelt Bliep twee vragen tegelijk.",
-      "Bij ‘en’ moeten allebei de antwoorden ja zijn.",
-      "Bij ‘of’ is één ja genoeg.",
-    ],
     demo: {
       boards: [["R..", "##.", "..B"]],
       spec: [
@@ -166,7 +128,6 @@ export const LESSONS: Lesson[] = [
       ],
     },
     practice: {
-      ask: "Kies ‘en’ of ‘of’. Bliep moet de ster pakken!",
       boards: [["R..", "*..", "..B"]],
       spec: [
         {
@@ -188,18 +149,11 @@ export const LESSONS: Lesson[] = [
   {
     id: "ster",
     features: ["s:star", "s:nstar"],
-    title: "Ligt er een ster?",
-    say: [
-      "Bliep kan ook kijken of er een ster naast hem ligt.",
-      "Zo volgt hij een spoor van sterren.",
-      "Klik in het als-blok op ‘vrij is’ en kies ‘een ster ligt’.",
-    ],
     demo: {
       boards: [["R...", ".*..", "..*B"]],
       spec: [{ until: [{ if: "down", sense: "star", then: ["down"], else: ["right"] }] }],
     },
     practice: {
-      ask: "Volg de sterren. Wat doet Bliep als er rechts geen ster ligt?",
       boards: [["R*.", ".**", "..B"]],
       spec: [{ until: [{ if: "right", sense: "star", then: ["right"], else: ["?"] }] }],
       choices: ["up", "left", "down"],
@@ -210,15 +164,8 @@ export const LESSONS: Lesson[] = [
     id: "draai",
     features: ["b:fwd", "b:turnL", "b:turnR"],
     flags: { turn: true, facing: "right" },
-    title: "Vooruit en draaien",
-    say: [
-      "Nu denk je zoals Bliep zelf.",
-      "‘vooruit’ gaat naar waar zijn neus wijst.",
-      "‘draai’ laat hem op zijn plek draaien.",
-    ],
     demo: { boards: [["R.", "..", ".B"]], spec: ["fwd", "turnR", "fwd", "fwd"] },
     practice: {
-      ask: "Welk blok brengt Bliep bij de batterij?",
       boards: [["R..", "..B"]],
       spec: ["fwd", "fwd", "?", "fwd"],
       choices: ["turnL", "fwd", "turnR"],
@@ -228,11 +175,6 @@ export const LESSONS: Lesson[] = [
   {
     id: "zolang",
     features: ["b:whileB"],
-    title: "Zolang",
-    say: [
-      "Het groene blok herhaalt zolang de weg vrij is.",
-      "Is hij niet meer vrij? Dan gaat Bliep verder met het volgende blok.",
-    ],
     demo: {
       boards: [["R..", "...", "..B"]],
       spec: [
@@ -241,7 +183,6 @@ export const LESSONS: Lesson[] = [
       ],
     },
     practice: {
-      ask: "Welk blok werkt op allebei de borden?",
       boards: [
         ["R..", "..B"],
         ["R....", "....B"],
@@ -255,12 +196,6 @@ export const LESSONS: Lesson[] = [
     id: "sterteller",
     features: ["l:stars"],
     flags: { loopSources: ["stars"] },
-    title: "Herhaal ★ keer",
-    say: [
-      "Het herhaal-blok kan ook sterren tellen.",
-      "Kies ★ met de ⇄-knop.",
-      "Dan herhaalt het één keer voor elke ster van Bliep.",
-    ],
     demo: {
       boards: [["R**.", "....", "...B"]],
       spec: [
@@ -269,7 +204,6 @@ export const LESSONS: Lesson[] = [
       ],
     },
     practice: {
-      ask: "Welk blok werkt op allebei de borden?",
       boards: [
         ["R*..", "...B"],
         ["R***", "....", "....", "...B"],
@@ -283,18 +217,11 @@ export const LESSONS: Lesson[] = [
     id: "teller",
     features: ["b:setvar", "b:incvar", "l:var"],
     flags: { counter: true, loopSources: ["var"] },
-    title: "De teller",
-    say: [
-      "De teller onthoudt een getal.",
-      "‘zet teller op’ kiest het getal. ‘teller + 1’ maakt het één groter.",
-      "Een herhaal-blok kan ‘teller’ keer herhalen.",
-    ],
     demo: {
       boards: [["R*..", "...*", "...B"]],
       spec: [{ setvar: 1 }, { loop: 2, body: [{ loop: "var", body: ["right"] }, "down", "incvar"] }],
     },
     practice: {
-      ask: "Met welk getal moet de teller beginnen?",
       boards: [["R.*...", ".....*", ".....B"]],
       spec: ["?", { loop: 2, body: [{ loop: "var", body: ["right"] }, "down", "incvar"] }],
       choices: [{ setvar: 0 }, { setvar: 1 }, { setvar: 2 }],
@@ -305,18 +232,11 @@ export const LESSONS: Lesson[] = [
     id: "aftellen",
     features: ["b:decvar", "s:zero", "s:nzero"],
     flags: { counter: true },
-    title: "Aftellen",
-    say: [
-      "‘teller − 1’ maakt de teller één kleiner.",
-      "Bliep kan ook vragen: is de teller 0?",
-      "Zo telt hij af en stopt hij op tijd.",
-    ],
     demo: {
       boards: [["R...", "...B"]],
       spec: [{ setvar: 3 }, { while: "right", sense: "nzero", body: ["right", "decvar"] }, "down"],
     },
     practice: {
-      ask: "Welk blok laat de teller aftellen?",
       boards: [["R....", "..B.."]],
       spec: [{ setvar: 2 }, { while: "right", sense: "nzero", body: ["right", "?"] }, "down"],
       choices: ["incvar", "right", "decvar"],
@@ -326,18 +246,11 @@ export const LESSONS: Lesson[] = [
   {
     id: "wacht",
     features: ["b:wait"],
-    title: "Wacht",
-    say: [
-      "Twee Blieps doen precies hetzelfde programma.",
-      "De deur gaat pas open als een Bliep over de knop rijdt.",
-      "Met ‘wacht’ blijft een Bliep even staan.",
-    ],
     demo: {
       boards: [["R.K.B", "#####", "rD..b"]],
       spec: [{ until: [{ if: "right", then: ["right"], else: ["wait"] }] }],
     },
     practice: {
-      ask: "Wat doet Bliep 2 voor de dichte deur?",
       boards: [["R..K.B", "######", "r.D..b"]],
       spec: [{ until: [{ if: "right", then: ["right"], else: ["?"] }] }],
       choices: ["up", "wait", "down"],

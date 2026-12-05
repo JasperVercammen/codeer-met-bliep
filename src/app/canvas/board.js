@@ -1,4 +1,5 @@
 import { COLORS, KEY_COLORS } from "../../universes/coding/defs.ts";
+import { t } from "../../core/i18n/index.ts";
 import { activateBot, gateOpen, world } from "../../universes/coding/engine.ts";
 
 export function boardPainter(cv, wrap, { mode, relative, robot }) {
@@ -336,7 +337,7 @@ export function boardPainter(cv, wrap, { mode, relative, robot }) {
       ctx.font = `800 ${Math.round(c * 0.2)}px Nunito,sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(g.toUpperCase(), X + c * 0.5, Y + c * 0.51);
+      ctx.fillText(t(`gate.${g}`), X + c * 0.5, Y + c * 0.51);
       ctx.globalAlpha = 1;
     });
     world.looseKeys.forEach((col, k2) => {

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { space, type SpaceHandle } from "../canvas/space.js";
 import { beep } from "../../core/sound.ts";
+import { t } from "../../core/i18n/index.ts";
+import { missionName } from "../../universes/coding/levels/text/index.ts";
 import { FIRST_DAILY, MISSIONS } from "../../universes/coding/levels/index.ts";
 import type { Progress } from "../../universes/coding/types.ts";
 import { currentMission, isUnlocked, missionStars, planets } from "../../universes/coding/progress.ts";
@@ -39,7 +41,14 @@ export function SpaceScene({ progress, lastMission, allOpen, options, className 
       {
         count: FIRST_DAILY,
         missions: MISSIONS,
-        worlds: () => planets().map(p => ({ w: p.planet, name: p.name, idx: p.missions })),
+        missionName: (index: number) => missionName(MISSIONS[index]),
+        worlds: () =>
+          planets().map(p => ({
+            w: p.planet,
+            name: p.name,
+            label: t("starMap.planetLabel", { planet: p.planet, name: p.name }),
+            idx: p.missions,
+          })),
         unlocked: (index: number) => isUnlocked(live.current.progress, index, live.current.allOpen),
         starsOf: (index: number) => missionStars(live.current.progress, index),
         current: () => currentMission(live.current.progress, live.current.lastMission, live.current.allOpen),
