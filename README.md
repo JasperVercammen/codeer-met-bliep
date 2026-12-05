@@ -116,6 +116,12 @@ Controleren of alle missies op te lossen zijn:
 node --test
 ```
 
+Na een bewuste wijziging in hoe de engine speelt, de golden traces opnieuw vastleggen en de diff van `tests/golden.json` nakijken:
+
+```bash
+UPDATE_GOLDEN=1 node --test tests/golden.test.mjs
+```
+
 | Bestand | Inhoud |
 | --- | --- |
 | `index.html` | De opbouw van de pagina |
