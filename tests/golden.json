@@ -18996,89 +18996,80 @@
   "sol": [
    {
     "board": [
-     "R........",
-     "*........",
-     "*........",
-     "*........",
-     "#.....B..",
-     "........."
-    ],
-    "outcome": "win",
-    "steps": [
-     "start 0,0 right stars 0/3",
-     "check whileB 0,0 right stars 0/3",
-     "down 0,1 right stars 1/3",
-     "check whileB 0,1 right stars 1/3",
-     "down 0,2 right stars 2/3",
-     "check whileB 0,2 right stars 2/3",
-     "down 0,3 right stars 3/3",
-     "check whileB 0,3 right stars 3/3",
-     "check loop 0,3 right stars 3/3",
-     "right 1,3 right stars 3/3",
-     "right 2,3 right stars 3/3",
-     "right 3,3 right stars 3/3",
-     "right 4,3 right stars 3/3",
-     "right 5,3 right stars 3/3",
-     "right 6,3 right stars 3/3",
-     "down 6,4 right stars 3/3"
-    ]
-   },
-   {
-    "board": [
-     "R..........",
-     "*..........",
-     "*..........",
-     "*..........",
-     "*..........",
-     "#.......B..",
-     "..........."
-    ],
-    "outcome": "win",
-    "steps": [
-     "start 0,0 right stars 0/4",
-     "check whileB 0,0 right stars 0/4",
-     "down 0,1 right stars 1/4",
-     "check whileB 0,1 right stars 1/4",
-     "down 0,2 right stars 2/4",
-     "check whileB 0,2 right stars 2/4",
-     "down 0,3 right stars 3/4",
-     "check whileB 0,3 right stars 3/4",
-     "down 0,4 right stars 4/4",
-     "check whileB 0,4 right stars 4/4",
-     "check loop 0,4 right stars 4/4",
-     "right 1,4 right stars 4/4",
-     "right 2,4 right stars 4/4",
-     "right 3,4 right stars 4/4",
-     "right 4,4 right stars 4/4",
-     "right 5,4 right stars 4/4",
-     "right 6,4 right stars 4/4",
-     "right 7,4 right stars 4/4",
-     "right 8,4 right stars 4/4",
-     "down 8,5 right stars 4/4"
-    ]
-   },
-   {
-    "board": [
-     "R......",
-     "*......",
-     "*......",
-     "#...B..",
-     "......."
+     "R**#",
+     "....",
+     "...B",
+     "....",
+     "...."
     ],
     "outcome": "win",
     "steps": [
      "start 0,0 right stars 0/2",
      "check whileB 0,0 right stars 0/2",
-     "down 0,1 right stars 1/2",
-     "check whileB 0,1 right stars 1/2",
-     "down 0,2 right stars 2/2",
-     "check whileB 0,2 right stars 2/2",
-     "check loop 0,2 right stars 2/2",
-     "right 1,2 right stars 2/2",
-     "right 2,2 right stars 2/2",
-     "right 3,2 right stars 2/2",
-     "right 4,2 right stars 2/2",
-     "down 4,3 right stars 2/2"
+     "right 1,0 right stars 1/2",
+     "check whileB 1,0 right stars 1/2",
+     "right 2,0 right stars 2/2",
+     "check whileB 2,0 right stars 2/2",
+     "check loop 2,0 right stars 2/2",
+     "down 2,1 right stars 2/2",
+     "down 2,2 right stars 2/2",
+     "right 3,2 right stars 2/2"
+    ]
+   },
+   {
+    "board": [
+     "R****#",
+     "......",
+     "......",
+     "......",
+     ".....B",
+     "......",
+     "......"
+    ],
+    "outcome": "win",
+    "steps": [
+     "start 0,0 right stars 0/4",
+     "check whileB 0,0 right stars 0/4",
+     "right 1,0 right stars 1/4",
+     "check whileB 1,0 right stars 1/4",
+     "right 2,0 right stars 2/4",
+     "check whileB 2,0 right stars 2/4",
+     "right 3,0 right stars 3/4",
+     "check whileB 3,0 right stars 3/4",
+     "right 4,0 right stars 4/4",
+     "check whileB 4,0 right stars 4/4",
+     "check loop 4,0 right stars 4/4",
+     "down 4,1 right stars 4/4",
+     "down 4,2 right stars 4/4",
+     "down 4,3 right stars 4/4",
+     "down 4,4 right stars 4/4",
+     "right 5,4 right stars 4/4"
+    ]
+   },
+   {
+    "board": [
+     "R***#",
+     ".....",
+     ".....",
+     "....B",
+     ".....",
+     "....."
+    ],
+    "outcome": "win",
+    "steps": [
+     "start 0,0 right stars 0/3",
+     "check whileB 0,0 right stars 0/3",
+     "right 1,0 right stars 1/3",
+     "check whileB 1,0 right stars 1/3",
+     "right 2,0 right stars 2/3",
+     "check whileB 2,0 right stars 2/3",
+     "right 3,0 right stars 3/3",
+     "check whileB 3,0 right stars 3/3",
+     "check loop 3,0 right stars 3/3",
+     "down 3,1 right stars 3/3",
+     "down 3,2 right stars 3/3",
+     "down 3,3 right stars 3/3",
+     "right 4,3 right stars 3/3"
     ]
    }
   ]
@@ -23964,76 +23955,74 @@
   "sol": [
    {
     "board": [
-     "R****#",
-     "......",
-     "......",
-     "......",
-     ".....B",
-     "......",
-     "......"
+     "R......",
+     "*......",
+     "*......",
+     "#...B..",
+     "......."
     ],
     "outcome": "win",
     "steps": [
-     "start 0,0 right stars 0/4",
-     "check whileB 0,0 right stars 0/4",
-     "right 1,0 right stars 1/4",
-     "check whileB 1,0 right stars 1/4",
-     "right 2,0 right stars 2/4",
-     "check whileB 2,0 right stars 2/4",
-     "right 3,0 right stars 3/4",
-     "check whileB 3,0 right stars 3/4",
-     "right 4,0 right stars 4/4",
-     "check whileB 4,0 right stars 4/4",
-     "check loop 4,0 right stars 4/4",
-     "down 4,1 right stars 4/4",
-     "down 4,2 right stars 4/4",
-     "down 4,3 right stars 4/4",
-     "down 4,4 right stars 4/4",
-     "right 5,4 right stars 4/4"
+     "start 0,0 right stars 0/2",
+     "check whileB 0,0 right stars 0/2",
+     "down 0,1 right stars 1/2",
+     "check whileB 0,1 right stars 1/2",
+     "down 0,2 right stars 2/2",
+     "check whileB 0,2 right stars 2/2",
+     "check loop 0,2 right stars 2/2",
+     "right 1,2 right stars 2/2",
+     "right 2,2 right stars 2/2",
+     "right 3,2 right stars 2/2",
+     "right 4,2 right stars 2/2",
+     "down 4,3 right stars 2/2"
     ]
    },
    {
     "board": [
-     "R*#",
-     "..B",
-     "...",
-     "..."
-    ],
-    "outcome": "win",
-    "steps": [
-     "start 0,0 right stars 0/1",
-     "check whileB 0,0 right stars 0/1",
-     "right 1,0 right stars 1/1",
-     "check whileB 1,0 right stars 1/1",
-     "check loop 1,0 right stars 1/1",
-     "down 1,1 right stars 1/1",
-     "right 2,1 right stars 1/1"
-    ]
-   },
-   {
-    "board": [
-     "R***#",
-     ".....",
-     ".....",
-     "....B",
-     ".....",
-     "....."
+     "R........",
+     "*........",
+     "*........",
+     "*........",
+     "#.....B..",
+     "........."
     ],
     "outcome": "win",
     "steps": [
      "start 0,0 right stars 0/3",
      "check whileB 0,0 right stars 0/3",
-     "right 1,0 right stars 1/3",
-     "check whileB 1,0 right stars 1/3",
-     "right 2,0 right stars 2/3",
-     "check whileB 2,0 right stars 2/3",
-     "right 3,0 right stars 3/3",
-     "check whileB 3,0 right stars 3/3",
-     "check loop 3,0 right stars 3/3",
-     "down 3,1 right stars 3/3",
-     "down 3,2 right stars 3/3",
-     "down 3,3 right stars 3/3",
-     "right 4,3 right stars 3/3"
+     "down 0,1 right stars 1/3",
+     "check whileB 0,1 right stars 1/3",
+     "down 0,2 right stars 2/3",
+     "check whileB 0,2 right stars 2/3",
+     "down 0,3 right stars 3/3",
+     "check whileB 0,3 right stars 3/3",
+     "check loop 0,3 right stars 3/3",
+     "right 1,3 right stars 3/3",
+     "right 2,3 right stars 3/3",
+     "right 3,3 right stars 3/3",
+     "right 4,3 right stars 3/3",
+     "right 5,3 right stars 3/3",
+     "right 6,3 right stars 3/3",
+     "down 6,4 right stars 3/3"
+    ]
+   },
+   {
+    "board": [
+     "R....",
+     "*....",
+     "#.B..",
+     "....."
+    ],
+    "outcome": "win",
+    "steps": [
+     "start 0,0 right stars 0/1",
+     "check whileB 0,0 right stars 0/1",
+     "down 0,1 right stars 1/1",
+     "check whileB 0,1 right stars 1/1",
+     "check loop 0,1 right stars 1/1",
+     "right 1,1 right stars 1/1",
+     "right 2,1 right stars 1/1",
+     "down 2,2 right stars 1/1"
     ]
    }
   ]

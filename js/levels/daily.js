@@ -5,6 +5,7 @@ export function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
 export const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 export const TODAY=(()=>{try{const q=new URLSearchParams(location.search).get("dag");if(q&&/^\d{4}-\d\d-\d\d$/.test(q))return q}catch(e){}return ymd(new Date())})();
+function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const OPP={up:"down",down:"up",left:"right",right:"left"};
 const perp=d=>d==="up"||d==="down"?["left","right"]:["up","down"];
 function describe(spec){
@@ -117,7 +118,7 @@ function genHard(r){
       return{spec,maps:[map],flags,hint:"Elk stuk wordt een stapje langer. Laat de teller onthouden hoe lang!"};
     }
   }
-  const ks=[1,2,3,4].sort(()=>r()-.5).slice(0,3);
+  const ks=shuffle(r,[1,2,3,4]).slice(0,3);
   if(r()<.5)return{spec:[{w:"right",body:["right"]},{loop:"stars",body:["down"]},"right"],maps:ks.map(starRow),flags:{whileB:true,loop:true,src:["stars"]},
     hint:"Tel de sterren onderweg. Hoe vaak moet Bliep daarna omlaag?"};
   return{spec:[{w:"down",body:["down"]},{loop:"stars",body:["right","right"]},"down"],maps:ks.map(starCol),flags:{whileB:true,loop:true,src:["stars"]},
