@@ -6,7 +6,7 @@
 
 ## Context
 
-We want an English version, and later perhaps more languages. Today there are roughly 400–500 player-facing strings written straight into the code, because the game was made Dutch-first: in screens, block labels, lessons and every mission's `name`, `hint` and `walkthrough`. Some sentences are assembled in code (daily walkthroughs in `daily.ts`, failure messages in `js/ui/messages.js`, plural forms in `winText`).
+We want an English version, and later perhaps more languages. Today there are roughly 400–500 player-facing strings written straight into the code, because the game was made Dutch-first: in screens, block labels, lessons and every mission's `name`, `hint` and `walkthrough`. Some sentences are assembled in code (daily walkthroughs in `daily.ts`, failure messages in `src/app/coding/messages.ts`, plural forms in `winText`).
 
 ## Decision
 

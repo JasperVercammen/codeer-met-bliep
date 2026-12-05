@@ -102,7 +102,7 @@ Tik 7 keer snel op het Bliep-logo, of typ <code>bliep</code> op het toetsenbord.
 
 ## Zelf aan de slag
 
-Het spel is gewone HTML, CSS en JavaScript-modules, gebouwd met [Vite](https://vite.dev). Je hebt [Node.js](https://nodejs.org) 22.12 of nieuwer nodig. Installeer eenmalig de afhankelijkheden en start dan de ontwikkelserver:
+Het spel is gemaakt met React en TypeScript, gebouwd met [Vite](https://vite.dev). Hoe de delen samenhangen staat in [ARCHITECTURE.md](ARCHITECTURE.md). Je hebt [Node.js](https://nodejs.org) 22.12 of nieuwer nodig. Installeer eenmalig de afhankelijkheden en start dan de ontwikkelserver:
 
 ```bash
 npm install
@@ -130,8 +130,7 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 
 | Bestand | Inhoud |
 | --- | --- |
-| `index.html` | De opbouw van de pagina |
-| `css/game.css` | Alle opmaak |
+| `index.html` | De pagina waarin React het spel start |
 | `src/core/pilots.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
 | `src/core/settings.ts` | Instellingen: geluid (`bliep-geluid`) en de geheime code (`bliep-alles`) |
 | `src/core/ranks.ts` | Rangen: van Ruimtecadet tot Melkweglegende |
@@ -146,18 +145,11 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 | `src/universes/coding/features.ts` | Welke blokken een missie gebruikt en welke nieuw zijn |
 | `src/universes/coding/lessons.ts` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `src/universes/coding/levels/` | Eén bestand per planeet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` voor willekeurige borden, `daily.ts` voor de uitdagingen van de dag, `index.ts` zet alles op een rij |
-| `next/index.html`, `src/app/` | De nieuwe React-versie op `/next/`: titel en piloten (`screens/title/`), missiecentrum (`screens/missionControl/`), sterrenkaart (`screens/starMap/`), het missiescherm en het finishscherm (`coding/`: `session.ts` houdt het programma en het uitvoeren bij, `messages.ts` maakt de foutmeldingen, `sounds.ts` de geluidjes bij de engine-gebeurtenissen, `drag.ts` het slepen van blokken, `Lessons.tsx` de uitleg met kijk- en oefenbord), hooks over de kern (`hooks.ts`), de vraag om mee te tellen, de geheime code en de knop voor het beginscherm (`extras/`), de tekeningen van ruimte, sterren en speelbord (`canvas/`) en tekeningen zoals de robots (`art.js`) |
-| `js/main.js` | Start het spel en de service worker |
-| `js/state.js` | Gedeelde toestand van het scherm (`S`), voortgang en de huidige missie |
-| `js/sound.js` | Geluidjes, ook bij de gebeurtenissen uit de engine |
-| `js/api.js` | `G`: wat de schermen van het spel gebruiken, ook bereikbaar als `window.bliepGame` |
-| `js/editing.js` | `editing.ts` gekoppeld aan de toestand van het oude spel |
-| `js/util.js` | Kleine hulpjes: `$` en `sleep` |
-| `js/ui/` | Wat je ziet: speelbord (`board.js`), blokken en programma (`blocks.js`), slepen (`drag.js`), uitvoeren en hints (`run.js`), foutmeldingen (`messages.js`), levels en modi (`level.js`), uitleg (`lessons.js`), de schermen titel, missiecentrum en sterrenkaart (`screens.js`, `space.js`) |
+| `src/app/` | Wat je ziet, in React: start en service worker (`main.tsx`), de schermen (`App.tsx`, `screens/`, `coding/`) en alle opmaak (`game.css`). Zie [ARCHITECTURE.md](ARCHITECTURE.md) voor wat waar staat. |
 | `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
 | `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `public/icons/` | App-iconen |
-| `tsconfig.json` | TypeScript; `npm run typecheck` controleert de kern |
+| `tsconfig.json` | TypeScript; `npm run typecheck` controleert alle code in `src/` |
 | `tests/` | Tests, uitgevoerd met Vitest |
 | `docs/planeten.md` | Ontwerp van de planeten en missies, de velden van een level en wat de tests controleren (Engels) |
 | `GLOSSARY.md` | Woordenlijst: de speltermen in het Engels, met hun Nederlandse naam (Engels) |

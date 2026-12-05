@@ -322,6 +322,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                 </button>
                 <button
                   className="btn"
+                  id="speed"
                   aria-pressed={session.fast}
                   aria-label={"Snelheid: " + (session.fast ? "snel" : "normaal")}
                   onClick={() => session.toggleFast()}

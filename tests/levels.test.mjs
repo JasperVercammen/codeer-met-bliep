@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { countSpec } from "../src/universes/coding/defs.ts";
-import { outcomeText } from "../js/ui/messages.js";
+import { outcomeText } from "../src/app/coding/messages.ts";
 import { simulate } from "../src/universes/coding/engine.ts";
 import { dailyFor } from "../src/universes/coding/levels/daily.ts";
 import { FIRST_DAILY, MISSIONS, PLANET_NAMES } from "../src/universes/coding/levels/index.ts";
