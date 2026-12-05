@@ -1,7 +1,7 @@
 import { test, beforeEach } from "vitest";
 import assert from "node:assert/strict";
 import "./storage.mjs";
-import { activePilot, addPilot, allPilots, isLoadedPilot, loadPilots, removePilot, setActivePilot, storageKey, updatePilot } from "../src/core/pilots.ts";
+import { activePilot, addPilot, allPilots, isLoadedPilot, loadPilots, pilotsSnapshot, removePilot, setActivePilot, storageKey, updatePilot } from "../src/core/pilots.ts";
 
 const clear = () => { for (let i = localStorage.length - 1; i >= 0; i--) localStorage.removeItem(localStorage.key(i)); };
 beforeEach(() => { clear(); loadPilots(); });
@@ -11,7 +11,7 @@ test("a fresh device has no pilots", () => {
   assert.equal(activePilot(), null);
 });
 
-test("an existing player becomes the first pilot and keeps their progress", () => {
+test("a stored name and progress become the first pilot", () => {
   localStorage.setItem("bliep-naam", "Lotte");
   localStorage.setItem("bliep-v1", '{"0":3}');
   loadPilots();
@@ -82,7 +82,7 @@ test("a broken pilot list is rebuilt from the stored progress", () => {
   assert.deepEqual(allPilots().map(p => p.id), ["p0", b.id]);
 });
 
-test("only seen lessons still count as an existing player", () => {
+test("only seen lessons are enough to create the first pilot", () => {
   localStorage.setItem("bliep-uitleg", '["loop"]');
   loadPilots();
   assert.equal(allPilots().length, 1);
@@ -110,4 +110,24 @@ test("a pilot that cannot be saved is not created", () => {
   localStorage.setItem = () => { throw new Error("vol"); };
   try { assert.equal(addPilot("Mats", 1), null); } finally { localStorage.setItem = set; }
   assert.deepEqual(allPilots(), []);
+});
+
+test("a pilot that cannot be saved is not kept", () => {
+  addPilot("Lotte", 0);
+  const before = pilotsSnapshot();
+  const setItem = localStorage.setItem;
+  localStorage.setItem = () => {
+    throw new Error("full");
+  };
+  assert.equal(addPilot("Mats", 1), null);
+  localStorage.setItem = setItem;
+  assert.deepEqual(allPilots().map(pilot => pilot.name), ["Lotte"]);
+  assert.notEqual(pilotsSnapshot(), before);
+});
+
+test("a pilot can be added without becoming active", () => {
+  const first = addPilot("Lotte", 0);
+  addPilot("Mats", 1, false);
+  assert.equal(activePilot().id, first.id);
+  assert.equal(allPilots().length, 2);
 });

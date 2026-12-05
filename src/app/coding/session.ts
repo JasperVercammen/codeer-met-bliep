@@ -49,12 +49,14 @@ const cycle = <T>(items: T[], value: T) => items[(items.indexOf(value) + 1) % it
 let exampleIndex = 0;
 
 const workspaces = new Map<number | "draw", Workspace>();
+let fast = false;
 
 function workspaceFor(index: number | null): Workspace {
   const key = index === null ? "draw" : index;
   let workspace = workspaces.get(key);
-  if (!workspace) {
-    const mission = index === null ? null : MISSIONS[index];
+  const mission = index === null ? null : MISSIONS[index];
+  const emptied = !!workspace && !!mission?.start && !workspace.program.length && !workspace.magic.length;
+  if (!workspace || emptied) {
     workspace = {
       program: fromSpec((mission && mission.start) || []),
       magic: fromSpec((mission && mission.startMagic) || []),
@@ -70,7 +72,9 @@ export class MissionSession {
   workspace: Workspace;
   target: Target = null;
   running = false;
-  fast = false;
+  layout = 0;
+  nudges = 0;
+  failedRuns = 0;
   boards: Board[] = [];
   boardIndex = 0;
   status: BoardStatus[] = [];
@@ -144,7 +148,12 @@ export class MissionSession {
     this.changed();
   }
 
+  get fast() {
+    return fast;
+  }
+
   resetBoard() {
+    this.layout++;
     resetWorld({
       mode: this.mode,
       mission: this.mission,
@@ -172,6 +181,7 @@ export class MissionSession {
 
   private lookFirst() {
     if (!this.probe || this.mode !== "level") return false;
+    this.nudges++;
     this.say("Eerst speuren! Druk op Start en kijk waar Bliep misloopt. Daarna mag je repareren.", "bad");
     beep(260, 0.08, "triangle", 0.04);
     return true;
@@ -300,6 +310,7 @@ export class MissionSession {
   }
 
   replace(program: Program, magic: Program) {
+    if (this.running) return;
     this.workspace.program.splice(0, Infinity, ...program);
     this.workspace.magic.splice(0, Infinity, ...magic);
     this.target = null;
@@ -393,7 +404,7 @@ export class MissionSession {
   }
 
   toggleFast() {
-    this.fast = !this.fast;
+    fast = !fast;
     this.changed();
   }
 
@@ -407,6 +418,7 @@ export class MissionSession {
   stop() {
     this.runId++;
     this.running = false;
+    this.current = [];
     this.changed();
   }
 
@@ -426,7 +438,6 @@ export class MissionSession {
       this.current = [value.step.node.id, ...value.step.chain];
       if (value.result && !value.result.ok) this.lastBump = value.step.node.id;
       this.changed();
-      const fast = this.fast;
       await sleep(
         !value.result ? (fast ? 80 : 200) : value.result.turn ? (fast ? 120 : 300) : fast ? 170 : 420,
       );
@@ -482,6 +493,7 @@ export class MissionSession {
                 message +
                 " Nu jij: verander alleen wat fout is."
               : message + " Nog niet helemaal gerepareerd.";
+          else if (++this.failedRuns === 2) message += " Tip: " + NUDGES[mission.planet];
         }
         this.say(message, "bad");
         return;

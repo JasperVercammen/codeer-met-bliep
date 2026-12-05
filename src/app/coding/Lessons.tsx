@@ -152,6 +152,8 @@ interface BoardView {
   bumps: number;
 }
 
+const CELL_KINDS: Record<string, string> = { "#": "rock", "*": "star", K: "btn", D: "door" };
+
 function LessonBoard({
   rows,
   index,
@@ -196,18 +198,7 @@ function LessonBoard({
         [...row].map((ch, x) => {
           const key = x + "," + y;
           const goal = world.goals.findIndex(g => g && g[0] === x && g[1] === y);
-          const kind =
-            ch === "#"
-              ? "rock"
-              : ch === "*"
-                ? "star"
-                : ch === "K"
-                  ? "btn"
-                  : ch === "D"
-                    ? "door"
-                    : goal >= 0
-                      ? "goal" + (goal ? " g2" : "")
-                      : "";
+          const kind = CELL_KINDS[ch] ?? (goal >= 0 ? "goal" + (goal ? " g2" : "") : "");
           return (
             <i
               key={key}
@@ -495,7 +486,7 @@ function Programs({
 
 function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const program = useMemo(() => fromSpec(lesson.demo.spec), [lesson]);
-  const magic = useMemo(() => fromSpec(lesson.demo.fn || []), [lesson]);
+  const magic = useMemo(() => fromSpec(lesson.demo.magic || []), [lesson]);
   const stage = useStage(lesson, "demo");
   const next = useRef<HTMLButtonElement>(null);
 
@@ -529,7 +520,7 @@ function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         <Programs
           program={program}
           magic={magic}
-          hasMagic={!!lesson.demo.fn}
+          hasMagic={!!lesson.demo.magic}
           running={stage.running}
           fresh={null}
         />
@@ -559,7 +550,7 @@ function Try({
   onDone: () => void;
 }) {
   const practice = lesson.practice;
-  const magic = useMemo(() => fromSpec(practice.fn || []), [practice]);
+  const magic = useMemo(() => fromSpec(practice.magic || []), [practice]);
   const blank = useMemo(() => fromSpec(practice.spec), [practice]);
   const [program, setProgram] = useState(blank);
   const [fresh, setFresh] = useState<number | null>(null);
@@ -568,6 +559,8 @@ function Try({
   const [right, setRight] = useState<number | null>(null);
   const [sub, setSub] = useState("Kies een blok. Dan zet Bliep het op het vraagteken.");
   const busy = useRef(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
   const stage = useStage(lesson, "practice");
   const done = useRef<HTMLButtonElement>(null);
 
@@ -602,7 +595,7 @@ function Try({
     }
     setWrong(list => new Set(list).add(j));
     setSub("Dat blok werkt niet. Probeer een ander blok!");
-    setTimeout(() => {
+    resetTimer.current = setTimeout(() => {
       if (!busy.current) {
         setProgram(blank);
         setFresh(null);
@@ -620,7 +613,7 @@ function Try({
         <Programs
           program={program}
           magic={magic}
-          hasMagic={!!practice.fn}
+          hasMagic={!!practice.magic}
           running={stage.running}
           fresh={fresh}
         />
