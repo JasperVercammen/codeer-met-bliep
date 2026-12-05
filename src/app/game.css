@@ -1318,9 +1318,14 @@ body:not(.playing) .app {
 }
 .m-brand {
   margin-right: auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.m-brand > span,
+.m-head .sndbtn {
+  flex: none;
 }
 .m-brand svg {
   width: 44px;
@@ -1331,6 +1336,8 @@ body:not(.playing) .app {
   font-weight: 800;
   color: #fff;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .m-rank {
   display: flex;

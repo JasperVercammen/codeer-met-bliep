@@ -9,10 +9,15 @@ export function boardPainter(cv, wrap, { mode, relative, robot }) {
     if (!world) return;
     const wrapW = wrap.clientWidth || 480;
     const maxH = Math.min(window.innerHeight * 0.62, 520);
-    cell = Math.max(24, Math.floor(Math.min(wrapW / world.width, maxH / world.height, 96)));
-    dpr = window.devicePixelRatio || 1;
-    cv.width = world.width * cell * dpr;
-    cv.height = world.height * cell * dpr;
+    const nextCell = Math.max(24, Math.floor(Math.min(wrapW / world.width, maxH / world.height, 96)));
+    const nextDpr = window.devicePixelRatio || 1;
+    const width = Math.floor(world.width * nextCell * nextDpr);
+    const height = Math.floor(world.height * nextCell * nextDpr);
+    if (nextCell === cell && nextDpr === dpr && cv.width === width && cv.height === height) return;
+    cell = nextCell;
+    dpr = nextDpr;
+    cv.width = width;
+    cv.height = height;
     cv.style.width = world.width * cell + "px";
   }
   function rr(x, y, w, h, r) {

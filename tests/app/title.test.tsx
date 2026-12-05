@@ -21,7 +21,10 @@ function seed(list: { id: string; name: string; robot: number }[], active = list
 }
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test("a first pilot is created and launched", async () => {
   const { onLaunch, user } = await renderTitle();
@@ -140,8 +143,7 @@ test("the active pilot gets focus with a keyboard but not on a touch screen", as
   await renderTitle();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: /Lotte/ }));
   cleanup();
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: none)" }));
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
   await renderTitle();
   expect(document.activeElement).toBe(document.body);
-  vi.unstubAllGlobals();
 });
