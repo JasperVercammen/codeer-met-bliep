@@ -530,7 +530,6 @@ export const nl = {
     },
   },
   daily: {
-    hint: "Uitdaging van vandaag ({difficulty}): {hint}",
     names: {
       e: ["Ochtendrondje", "Zonnig pad", "Sprintje", "Wandeling", "Opwarmertje"],
       m: ["Trappenhuis", "Kronkelpad", "Ritme", "Dansje", "Patroonjacht"],
@@ -552,3 +551,4 @@ export const nl = {
 };
 
 export type LevelTexts = typeof nl;
+export type DailyHint = keyof LevelTexts["daily"]["hints"];

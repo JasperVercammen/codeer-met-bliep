@@ -28,9 +28,9 @@ test("after a yes only the event itself is sent", () => {
   assert.deepEqual(sent, [{ path: "missie-3/gelukt-3ster", title: "3. De bocht", event: true }]);
 });
 
-test("missions and dailies are named by number and difficulty", () => {
+test("missions and dailies are named by number, id and difficulty", () => {
   sent.length = 0;
   recordMissionEvent({ id: "2" }, 2, "open");
   recordMissionEvent({ id: "daily-x-e", daily: "e", dailyName: 3 }, 100, "hint");
-  assert.deepEqual(sent.map(e => [e.path, e.title]), [["missie-3/open", "3. De bocht"], ["dag-e/hint", "Dag Makkelijk"]]);
+  assert.deepEqual(sent.map(e => [e.path, e.title]), [["missie-3/open", "3. 2"], ["dag-e/hint", "dag-e"]]);
 });

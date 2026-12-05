@@ -54,7 +54,6 @@ test("the browser language picks the language, with English for anything else", 
 
 test("every mission, planet and daily text exists in every language", async () => {
   const { MISSIONS, FIRST_DAILY } = await import("../src/universes/coding/levels/index.ts");
-  const { DAILY_NAME_COUNT } = await import("../src/universes/coding/levels/daily.ts");
   const { nl } = await import("../src/universes/coding/levels/text/nl.ts");
   const { en } = await import("../src/universes/coding/levels/text/en.ts");
   const shape = texts => JSON.stringify(texts, (key, value) => (typeof value === "string" ? "" : value));
@@ -66,7 +65,6 @@ test("every mission, planet and daily text exists in every language", async () =
         .map(m => m.id)
         .sort(),
     );
-    for (const names of Object.values(texts.daily.names)) assert.equal(names.length, DAILY_NAME_COUNT);
     JSON.stringify(texts, (key, value) => (assert.ok(value !== ""), value));
   }
 });

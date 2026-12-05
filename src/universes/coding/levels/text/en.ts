@@ -29,7 +29,7 @@ export const en: LevelTexts = {
   missions: {
     "0": {
       name: "First steps",
-      hint: "Bliep is hungry for power! Tap the ‘right’ arrow 3 times, then press Start.",
+      hint: "Bliep is hungry for power! Click the ‘right’ arrow 3 times, then press Start.",
       walkthrough: "Right three times.",
     },
     "1": {
@@ -38,7 +38,7 @@ export const en: LevelTexts = {
       walkthrough: "Down three times.",
     },
     "2": {
-      name: "Round the bend",
+      name: "Turning the corner",
       hint: "First go right, then go down. Or the other way round!",
       walkthrough: "Right four times, then down two times.",
     },
@@ -54,7 +54,7 @@ export const en: LevelTexts = {
     },
     "5": {
       name: "The maze",
-      hint: "A real maze! Follow the path with your finger, then tap the arrows.",
+      hint: "A real maze! Follow the path with your finger, then click the arrows.",
       walkthrough: "Right 2, down 2, left 2, down 2, right 4.",
     },
     "6": {
@@ -86,7 +86,7 @@ export const en: LevelTexts = {
       name: "The magic block",
       hint: "New: the purple magic block! At the bottom you build your own block out of steps. Every time you use ‘magic block’, Bliep does all those steps.",
       walkthrough: "Magic block: right, right, down. Program: magic block 3 times.",
-      tip: "Tap the ‘My magic block’ box to put blocks in it. Tap ‘My program’ to go back.",
+      tip: "Click the ‘My magic block’ box to put blocks in it. Click ‘My program’ to go back.",
     },
     "12": {
       name: "Round the rocks",
@@ -113,20 +113,19 @@ export const en: LevelTexts = {
     "16": {
       name: "If … then",
       hint: "New: the yellow if block. Bliep first checks if the way is free. Is right free? Then go right. If not, go down.",
-      walkthrough: "Repeat until battery. Inside: if right is free: right, otherwise: down.",
-      tip: "Tap the arrow in the if block to pick a different direction.",
+      walkthrough: "Repeat until battery. Inside: if right is free: right, else: down.",
+      tip: "Click the arrow in the if block to pick a different direction.",
     },
     "17": {
       name: "Up or down?",
       hint: "At the end of the tunnel, the battery is above or below Bliep. Put an if block inside an if block!",
-      walkthrough:
-        "Repeat until battery. If right is free: right. Otherwise: if up is free: up, otherwise: down.",
+      walkthrough: "Repeat until battery. If right is free: right. Else: if up is free: up, else: down.",
     },
     "18": {
       name: "Surprise board",
       hint: "Boss mission! New rocks every time you press Start. Sometimes Bliep can go over them, sometimes only under. After every rock there’s a star in the middle row.",
       walkthrough:
-        "Repeat until battery. If right is free: right. Otherwise: if up is free: up, right, right, down. Otherwise: down, right, right, up.",
+        "Repeat until battery. If right is free: right. Else: if up is free: up, right, right, down. Else: down, right, right, up.",
     },
     bug1: {
       name: "Wrong arrow",
@@ -200,32 +199,31 @@ export const en: LevelTexts = {
     glij: {
       name: "Slide",
       hint: "Now Bliep mostly wants to slide down. Change your rule!",
-      walkthrough: "Repeat until battery. Inside: if down is free: down, otherwise: right.",
+      walkthrough: "Repeat until battery. Inside: if down is free: down, else: right.",
     },
     bug3: {
       name: "Back to front",
       hint: "Bug hunt! Now Bliep drives to the left. The rule is almost right. Look at what Bliep does when the way is free, and what it does otherwise.",
-      walkthrough: "Repeat until battery. Inside: if left is free: left, otherwise: down.",
+      walkthrough: "Repeat until battery. Inside: if left is free: left, else: down.",
     },
     omhoog: {
       name: "Going up!",
       hint: "Bliep starts at the bottom and the battery is at the top.",
-      walkthrough: "Repeat until battery. Inside: if right is free: right, otherwise: up.",
+      walkthrough: "Repeat until battery. Inside: if right is free: right, else: up.",
     },
     slalom: {
       name: "Slalom",
       hint: "Bliep drives to the right. Is there a rock? First check if down is free. Sometimes there’s a trap up top!",
-      walkthrough:
-        "Repeat until battery. If right is free: right. Otherwise: if down is free: down, otherwise: up.",
+      walkthrough: "Repeat until battery. If right is free: right. Else: if down is free: down, else: up.",
     },
     rotsen: {
       name: "Past the rocks",
       hint: "New rocks every time you press Start. Drive under them: down, right two times, back up. There’s a star behind every rock.",
-      walkthrough: "Repeat until battery. If right is free: right. Otherwise: down, right, right, up.",
+      walkthrough: "Repeat until battery. If right is free: right. Else: down, right, right, up.",
     },
     l1: {
       name: "Not free",
-      hint: "New: ‘not’! In the if block, tap ‘is free’ and it turns into ‘is not free’. Bliep always goes right. Only when it can’t, it goes down first.",
+      hint: "New: ‘not’! In the if block, click ‘is free’ and it turns into ‘is not free’. Bliep always goes right. Only when it can’t, it goes down first.",
       walkthrough: "Repeat until battery: if right is not free: down. Then right.",
       tip: "In this mission the if block has no ‘else’. So Bliep only does something when the rule is true.",
     },
@@ -237,23 +235,23 @@ export const en: LevelTexts = {
     },
     l3: {
       name: "Star trail",
-      hint: "No rocks! Follow the stars. Tap ‘is free’ until it says ‘has a star’.",
-      walkthrough: "Repeat until battery: if down has a star: down, otherwise: right.",
+      hint: "No rocks! Follow the stars. Click ‘is free’ until it says ‘has a star’.",
+      walkthrough: "Repeat until battery: if down has a star: down, else: right.",
     },
     l4: {
       name: "Star or wall",
-      hint: "Bliep goes down when there’s a star. But at the edge it has to go down too! Tap ‘+ and/or’ to check two things.",
-      walkthrough: "Repeat until battery: if down has a star or right is not free: down, otherwise: right.",
+      hint: "Bliep goes down when there’s a star. But at the edge it has to go down too! Click ‘+ and/or’ to check two things.",
+      walkthrough: "Repeat until battery: if down has a star or right is not free: down, else: right.",
     },
     l5: {
       name: "And or or?",
       hint: "Bug hunt! Now Bliep drives to the left. One little word in the rule is wrong. Do both things have to be true, or is one enough?",
-      walkthrough: "Change ‘and’ to ‘or’: if down has a star or left is not free: down, otherwise: left.",
+      walkthrough: "Change ‘and’ to ‘or’: if down has a star or left is not free: down, else: left.",
     },
     l6: {
       name: "Flip it with and",
       hint: "Now Bliep climbs up. Think the other way round: when may Bliep go right? Then two things have to be true.",
-      walkthrough: "Repeat until battery: if up has no star and right is free: right, otherwise: up.",
+      walkthrough: "Repeat until battery: if up has no star and right is free: right, else: up.",
     },
     l7: {
       name: "Dive!",
@@ -263,7 +261,7 @@ export const en: LevelTexts = {
     l8: {
       name: "Rock or star",
       hint: "Bliep slides down. Sometimes there’s a star to the side, sometimes a rock below it. Can one short rule do it all?",
-      walkthrough: "Repeat until battery: if right has a star or down is not free: right, otherwise: down.",
+      walkthrough: "Repeat until battery: if right has a star or down is not free: right, else: down.",
     },
     l9: {
       name: "Above and below",
@@ -275,7 +273,7 @@ export const en: LevelTexts = {
       name: "Logic gate",
       hint: "Boss mission! A new path every time you press Start, sometimes up, sometimes down. Bliep goes down when there’s a star below it or a rock in front of it. It goes up only for a star.",
       walkthrough:
-        "Repeat until battery: if down has a star or right is not free: down. Otherwise: if up has a star: up, otherwise: right.",
+        "Repeat until battery: if down has a star or right is not free: down. Else: if up has a star: up, else: right.",
     },
     d1: {
       name: "Look closely!",
@@ -323,7 +321,7 @@ export const en: LevelTexts = {
       name: "Left or right?",
       hint: "Sometimes Bliep has to turn left, sometimes right. Let it look first!",
       walkthrough:
-        "Repeat until battery. If forward is free: forward. Otherwise: if Bliep’s left is free: turn left, otherwise: turn right.",
+        "Repeat until battery. If forward is free: forward. Else: if Bliep's left is free: turn left, else: turn right.",
     },
     k1: {
       name: "The key",
@@ -376,11 +374,11 @@ export const en: LevelTexts = {
       name: "While you can",
       hint: "New: ‘while … free’. Bliep repeats the blocks inside as long as the way is free. Then it moves on to the next block.",
       walkthrough: "While right is free: right. Then: while down is free: down.",
-      tip: "Tap the arrow in the green block to pick a direction.",
+      tip: "Click the arrow in the green block to pick a direction.",
     },
     c2: {
       name: "Star counter",
-      hint: "New: a repeat block can count too! In the repeat block, tap ⇄ and pick ★. Then it repeats as many times as Bliep has stars.",
+      hint: "New: a repeat block can count too! In the repeat block, click ⇄ and pick ★. Then it repeats as many times as Bliep has stars.",
       walkthrough: "While right is free: right. Repeat ★ times: down. Then right one more time.",
     },
     c5: {
@@ -390,7 +388,7 @@ export const en: LevelTexts = {
     },
     c3: {
       name: "Growing stairs",
-      hint: "New: the counter! ‘set counter to’ gives it a number, ‘counter + 1’ makes it one bigger. A repeat block can repeat ‘counter’ times (tap ⇄).",
+      hint: "New: the counter! ‘set counter to’ gives it a number, ‘counter + 1’ makes it one bigger. A repeat block can repeat ‘counter’ times (click ⇄).",
       walkthrough:
         "Set counter to 1. Repeat 3 times: repeat counter times right, repeat counter times down, counter + 1.",
     },
@@ -423,8 +421,8 @@ export const en: LevelTexts = {
     d6: {
       name: "Follow the wall",
       hint: "A clever rule: drive forward if you can, otherwise turn right. Does it work on every board?",
-      walkthrough: "Repeat until battery. Inside: if forward is free: forward, otherwise: turn right.",
-      tip: "On this planet the if block looks from Bliep’s point of view: forward, Bliep’s left or Bliep’s right.",
+      walkthrough: "Repeat until battery. Inside: if forward is free: forward, else: turn right.",
+      tip: "On this planet the if block looks from Bliep's point of view: forward, Bliep's left or Bliep's right.",
     },
     rechterhand: {
       name: "Right hand",
@@ -434,13 +432,13 @@ export const en: LevelTexts = {
       name: "Left hand",
       hint: "Bliep is next to an island of rocks. With its right hand it goes round and round forever. Try the left hand!",
       walkthrough:
-        "Repeat until battery: if Bliep’s left is free: turn left, forward. Otherwise: if forward is free: forward, otherwise: turn right.",
+        "Repeat until battery: if Bliep's left is free: turn left, forward. Else: if forward is free: forward, else: turn right.",
     },
     doodlopend: {
       name: "Open field",
       hint: "Bliep is in the middle of a big room. Its hand has nothing to hold on to! First drive straight to the wall, turn left, then follow the wall with your right hand.",
       walkthrough:
-        "While forward is free: forward. Turn left. Repeat until battery: if Bliep’s right is free: turn right, forward. Otherwise: if forward is free: forward, otherwise: turn left.",
+        "While forward is free: forward. Turn left. Repeat until battery: if Bliep's right is free: turn right, forward. Else: if forward is free: forward, else: turn left.",
     },
     bug9: {
       name: "Wrong turn",
@@ -450,17 +448,17 @@ export const en: LevelTexts = {
     sterdoolhof: {
       name: "Snail shell",
       hint: "A hallway that keeps curling to the left. A really short rule is enough!",
-      walkthrough: "Repeat until battery: if forward is free: forward, otherwise: turn left.",
+      walkthrough: "Repeat until battery: if forward is free: forward, else: turn left.",
     },
     sleuteldoolhof: {
       name: "Key room",
       hint: "The battery is in a secret room behind a door. Grab the key on the way! A hand on the wall will never get you there. Drive straight on, and at a wall choose: right if you can, otherwise left.",
       walkthrough:
-        "Repeat until battery: if forward is free: forward. Otherwise: if Bliep’s right is free: turn right, otherwise: turn left.",
+        "Repeat until battery: if forward is free: forward. Else: if Bliep's right is free: turn right, else: turn left.",
     },
     kortsteregel: {
       name: "Shortest rule",
-      hint: "Another island, but now on Bliep’s left. Can the right-hand rule be shorter? Turn right first. While forward is not free: turn left. Then forward.",
+      hint: "Another island, but now on Bliep's left. Can the right-hand rule be shorter? Turn right first. While forward is not free: turn left. Then forward.",
       walkthrough: "Repeat until battery: turn right. While forward is not free: turn left. Forward.",
     },
     eigenregel: {
@@ -471,9 +469,9 @@ export const en: LevelTexts = {
     },
     grootdoolhof: {
       name: "The big maze",
-      hint: "Boss mission! Mazes with islands: no hand can help you here. But the stars show the way. Star on Bliep’s right? Turn right. On its left? Turn left. Then forward.",
+      hint: "Boss mission! Mazes with islands: no hand can help you here. But the stars show the way. Star on Bliep's right? Turn right. On its left? Turn left. Then forward.",
       walkthrough:
-        "Repeat until battery: if Bliep’s right has a star: turn right. If Bliep’s left has a star: turn left. Forward.",
+        "Repeat until battery: if Bliep's right has a star: turn right. If Bliep's left has a star: turn left. Forward.",
     },
     tw1: {
       name: "Two Blieps",
@@ -486,7 +484,7 @@ export const en: LevelTexts = {
     tw3: {
       name: "Just one rock",
       hint: "Only one Bliep has a rock. That one drives over the top, the other goes straight on. An if block helps!",
-      walkthrough: "Repeat until battery: if right is free: right. Otherwise: up, right, right, down.",
+      walkthrough: "Repeat until battery: if right is free: right. Else: up, right, right, down.",
     },
     tw4: {
       name: "Wait a sec",
@@ -495,13 +493,12 @@ export const en: LevelTexts = {
     tw5: {
       name: "Waiting gone wrong",
       hint: "Bug hunt! The Blieps drive down now, but they keep on waiting. When does a Bliep really need to wait?",
-      walkthrough: "Repeat until battery: if down is free: down, otherwise: wait.",
+      walkthrough: "Repeat until battery: if down is free: down, else: wait.",
     },
     tw6: {
       name: "No bumping",
       hint: "Bliep 2 drives in front. Is there a rock? Then go down. Can Bliep go nowhere? Then wait a moment!",
-      walkthrough:
-        "Repeat until battery: if right is free: right. Otherwise: if down is free: down, otherwise: wait.",
+      walkthrough: "Repeat until battery: if right is free: right. Else: if down is free: down, else: wait.",
     },
     tw7: {
       name: "A button for a buddy",
@@ -515,7 +512,7 @@ export const en: LevelTexts = {
       name: "Teamwork",
       hint: "Stars under the path, a button and a door. Dive for the stars and wait when you have to. There are lots of good ways.",
       walkthrough:
-        "Repeat until battery: if down has a star: down, up. Then: if right is free: right, otherwise: wait.",
+        "Repeat until battery: if down has a star: down, up. Then: if right is free: right, else: wait.",
     },
     tw10: {
       name: "Milky Way finale",
@@ -523,7 +520,6 @@ export const en: LevelTexts = {
     },
   },
   daily: {
-    hint: "Today’s mission ({difficulty}): {hint}",
     names: {
       e: ["Morning lap", "Sunny path", "Quick dash", "Little stroll", "Warm-up"],
       m: ["Stairwell", "Twisty path", "Rhythm", "Little dance", "Pattern hunt"],

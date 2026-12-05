@@ -7,7 +7,7 @@ import { addPilot, setActivePilot } from "../../src/core/pilots.ts";
 import { typesOf } from "../../src/universes/coding/features.ts";
 import { LESSONS, pendingLessons } from "../../src/universes/coding/lessons.ts";
 import { MISSIONS } from "../../src/universes/coding/levels/index.ts";
-import { missionWalkthrough, nudgeFor } from "../../src/universes/coding/levels/text/index.ts";
+import { missionWalkthrough, planetNudge } from "../../src/universes/coding/levels/text/index.ts";
 
 HTMLCanvasElement.prototype.getContext = () => null;
 const { PointerEvent: realPointerEvent } = window;
@@ -30,7 +30,7 @@ test("hint gives the planet nudge first and the solution second", () => {
   fireEvent.click(screen.getByRole("button", { name: "Hint" }));
   expect(
     screen.getByText(new RegExp(`^Met ${mission.par} blokken krijg je 3 sterren`)).textContent,
-  ).toContain(nudgeFor(mission.planet));
+  ).toContain(planetNudge(mission.planet));
   fireEvent.click(screen.getByRole("button", { name: "Hint" }));
   expect(screen.getByText("Oplossing: " + missionWalkthrough(mission))).toBeTruthy();
 });
@@ -46,7 +46,7 @@ test("the second failed run adds the planet nudge", async () => {
     await done;
     expect(session.mood).toBe("bad");
   }
-  expect(session.message).toContain(nudgeFor(MISSIONS[index].planet));
+  expect(session.message).toContain(planetNudge(MISSIONS[index].planet));
 });
 
 test("a bug hunt hint counts the changes needed", () => {

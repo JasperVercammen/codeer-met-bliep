@@ -1,8 +1,6 @@
-import type { BlockType, Board, Difficulty, Dir, Join, Mission, MissionFlags, Spec } from "../types.ts";
+import type { Board, Difficulty, Dir, Mission, MissionFlags, Spec } from "../types.ts";
 import { DIRS, DIR_ORDER, countSpec } from "../defs.ts";
-import { t } from "../../../core/i18n/index.ts";
-import type { DailyHint } from "./text/index.ts";
-import { blockLabel, condText } from "../text.ts";
+import { nl, type DailyHint } from "./text/nl.ts";
 import {
   dropBoards,
   flipV,
@@ -15,8 +13,6 @@ import {
 } from "./generators.ts";
 
 type Random = () => number;
-
-export const DAILY_NAME_COUNT = 5;
 
 interface Generated {
   spec: Spec;
@@ -68,40 +64,6 @@ function shuffle<T>(random: Random, items: T[]) {
 }
 
 const perpendicular = (dir: string) => (dir === "up" || dir === "down" ? ["left", "right"] : ["up", "down"]);
-
-function describe(spec: Spec): string {
-  return spec
-    .map(item => {
-      if (typeof item === "string") return blockLabel(t, item as BlockType);
-      if ("setvar" in item) return t("walk.setvar", { value: item.setvar! });
-      if ("loop" in item) {
-        const times = item.loop === "var" ? t("walk.counter") : item.loop === "stars" ? "★" : item.loop!;
-        return t("walk.loop", { times, body: describe(item.body!) });
-      }
-      if (item.until) return t("walk.until", { body: describe(item.until) });
-      if (item.if) {
-        const cond = condText(t, item.if, item.sense, item.join as Join | null, item.second);
-        return item.else && item.else.length
-          ? t("walk.ifElse", { cond, body: describe(item.then!), else: describe(item.else) })
-          : t("walk.if", { cond, body: describe(item.then!) });
-      }
-      if (item.while)
-        return t("walk.while", {
-          cond: condText(t, item.while, item.sense, item.join as Join | null, item.second),
-          body: describe(item.body!),
-        });
-      return "";
-    })
-    .join(", ");
-}
-
-export const walkthroughOf = (spec: Spec, magic?: Spec) => {
-  const text =
-    magic && magic.length
-      ? t("walk.magic", { magic: describe(magic), program: describe(spec) })
-      : describe(spec);
-  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
-};
 
 function tracePath(spec: Spec, facing: string) {
   const path = {
@@ -377,7 +339,7 @@ export const dailyFor = (day: string): Mission[] =>
       id: `daily-${day}-${difficulty}`,
       daily: difficulty,
       planet: "dag",
-      dailyName: Math.floor(random() * DAILY_NAME_COUNT),
+      dailyName: Math.floor(random() * nl.daily.names[difficulty].length),
       par: countSpec(generated.spec),
       dailyHint: generated.hint,
       solution: generated.spec,

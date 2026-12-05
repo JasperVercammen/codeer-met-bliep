@@ -1,3 +1,4 @@
+import type { DailyHint } from "./levels/text/nl.ts";
 export type Dir = "up" | "down" | "left" | "right";
 export type SenseDir = Dir | "fwd" | "lhand" | "rhand";
 export type Sense = "free" | "nfree" | "star" | "nstar" | "zero" | "nzero";
@@ -99,7 +100,7 @@ export interface Mission extends MissionFlags {
   generateBoards?: () => Board[];
   daily?: Difficulty;
   dailyName?: number;
-  dailyHint?: string;
+  dailyHint?: DailyHint;
 }
 
 export type Progress = Record<string, number>;

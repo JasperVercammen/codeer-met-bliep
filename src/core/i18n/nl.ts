@@ -382,4 +382,5 @@ export const nl = {
     other: "Bliep heeft {count} sterren. Dus {count} keer!",
   },
   "ask.counter": "De teller is {count}. Dus {count} keer!",
+  "daily.hint": "Uitdaging van vandaag ({difficulty}): {hint}",
 } as const;

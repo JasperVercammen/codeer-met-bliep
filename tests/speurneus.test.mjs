@@ -18,17 +18,7 @@ for (const { L } of repairs) {
 }
 
 test("a loop count counts as one change", () => {
-  assert.equal(
-    changesFor(
-      MISSIONS[at("bug2")],
-      fromSpec([
-        { loop: 4, body: ["right"] },
-        { loop: 2, body: ["down"] },
-      ]),
-      [],
-    ),
-    1,
-  );
+  assert.equal(changesFor(MISSIONS[at("bug2")], fromSpec([{ loop: 4, body: ["right"] }, { loop: 2, body: ["down"] }]), []), 1);
 });
 
 test("changing more than needed loses a star", () => {
@@ -40,6 +30,5 @@ test("rebuilding from scratch earns one star", () => {
 });
 
 for (const { L, i } of repairs) {
-  test(`${L.id} broken program earns no stars`, () =>
-    assert.equal(starsFor(i, L.start, L.startMagic || []), 0));
+  test(`${L.id} broken program earns no stars`, () => assert.equal(starsFor(i, L.start, L.startMagic || []), 0));
 }

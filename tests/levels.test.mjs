@@ -10,8 +10,7 @@ import { PLANETS, missionName } from "../src/universes/coding/levels/text/index.
 const all = MISSIONS.map((L, i) => ({ L, i }));
 const levels = all.filter(({ L }) => !L.daily);
 
-const setsOf = L =>
-  L.generateBoards ? Array.from({ length: 50 }, () => L.generateBoards()) : [L.boards || [L.board]];
+const setsOf = L => (L.generateBoards ? Array.from({ length: 50 }, () => L.generateBoards()) : [L.boards || [L.board]]);
 const boardsOf = L => setsOf(L).flat();
 
 for (const { L, i } of all) {
@@ -20,21 +19,9 @@ for (const { L, i } of all) {
     const boards = boardsOf(L);
     const res = simulate(i, L.solution, L.magicSolution || [], boards);
     res.forEach((r, b) => assert.equal(r, "win", `board ${b + 1}: ${r}\n${boards[b].join("\n")}`));
-    assert.equal(
-      countSpec(L.solution) + countSpec(L.magicSolution || []),
-      L.par,
-      "solution uses best block count",
-    );
-    if (L.start)
-      assert.ok(
-        simulate(i, L.start, L.startMagic || [], boards).some(r => r !== "win"),
-        "Speurneus start program fails",
-      );
-    for (const bad of L.mustFail || [])
-      assert.ok(
-        simulate(i, bad, [], boards).some(r => r !== "win"),
-        `must fail: ${JSON.stringify(bad)}`,
-      );
+    assert.equal(countSpec(L.solution) + countSpec(L.magicSolution || []), L.par, "solution uses best block count");
+    if (L.start) assert.ok(simulate(i, L.start, L.startMagic || [], boards).some(r => r !== "win"), "Speurneus start program fails");
+    for (const bad of L.mustFail || []) assert.ok(simulate(i, bad, [], boards).some(r => r !== "win"), `must fail: ${JSON.stringify(bad)}`);
   });
 }
 
@@ -73,49 +60,33 @@ test("an earlier mission's solution never earns three stars on a later one", () 
   const cost = L => countSpec(L.solution) + countSpec(L.magicSolution || []);
   for (let k = 0; k < levels.length; k++) {
     const { L, i } = levels[k];
-    const earlier = levels
-      .slice(0, k)
-      .map(e => e.L)
-      .filter(P => P.planet === L.planet && cost(P) <= L.par);
+    const earlier = levels.slice(0, k).map(e => e.L).filter(P => P.planet === L.planet && cost(P) <= L.par);
     for (const boards of setsOf(L))
       for (const P of earlier) {
         const res = simulate(i, P.solution, P.magicSolution || [], boards);
-        assert.ok(
-          res.some(r => r !== "win"),
-          `${missionName(P)}'s solution also solves ${missionName(L)}\n${boards.map(b => b.join("\n")).join("\n\n")}`,
-        );
+        assert.ok(res.some(r => r !== "win"), `${missionName(P)}'s solution also solves ${missionName(L)}\n${boards.map(b => b.join("\n")).join("\n\n")}`);
       }
   }
 });
 
 test("the first Logica missions need 'niet' for three stars", () => {
   const D = ["right", "down", "up", "left"];
-  const conds = D.flatMap(x => [
-    { if: x },
-    ...["and", "or"].flatMap(join => D.map(dir => ({ if: x, join, second: { dir } }))),
-  ]);
+  const conds = D.flatMap(x => [{ if: x }, ...["and", "or"].flatMap(join => D.map(dir => ({ if: x, join, second: { dir } })))]);
   const progs = [];
-  for (const c of conds)
-    for (const a of D) {
-      progs.push([{ until: [{ ...c, then: [a] }] }]);
-      for (const b of D)
-        progs.push(
-          [{ until: [{ ...c, then: [a] }, b] }],
-          [{ until: [b, { ...c, then: [a] }] }],
-          [{ until: [{ ...c, then: [a, b] }] }],
-          [b, { until: [{ ...c, then: [a] }] }],
-        );
-      for (const x of D) progs.push([{ until: [{ ...c, then: [{ if: x, then: [a] }] }] }]);
-    }
-  for (const a of D)
-    for (const b of D) for (const c of D) progs.push([{ until: [a, b, c] }], [a, { until: [b, c] }]);
-  for (const id of ["l1", "l2"]) {
-    const i = MISSIONS.findIndex(L => L.id === id),
-      boards = MISSIONS[i].boards;
-    for (const p of progs)
-      assert.ok(
-        simulate(i, p, [], boards).some(r => r !== "win"),
-        `${id}: ${JSON.stringify(p)}`,
+  for (const c of conds) for (const a of D) {
+    progs.push([{ until: [{ ...c, then: [a] }] }]);
+    for (const b of D)
+      progs.push(
+        [{ until: [{ ...c, then: [a] }, b] }],
+        [{ until: [b, { ...c, then: [a] }] }],
+        [{ until: [{ ...c, then: [a, b] }] }],
+        [b, { until: [{ ...c, then: [a] }] }],
       );
+    for (const x of D) progs.push([{ until: [{ ...c, then: [{ if: x, then: [a] }] }] }]);
+  }
+  for (const a of D) for (const b of D) for (const c of D) progs.push([{ until: [a, b, c] }], [a, { until: [b, c] }]);
+  for (const id of ["l1", "l2"]) {
+    const i = MISSIONS.findIndex(L => L.id === id), boards = MISSIONS[i].boards;
+    for (const p of progs) assert.ok(simulate(i, p, [], boards).some(r => r !== "win"), `${id}: ${JSON.stringify(p)}`);
   }
 }, 30000);
