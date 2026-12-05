@@ -3,8 +3,8 @@ import { homeIcon, penIcon, planetCSS, robotSVG, starSVG } from "./art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
-import { asked, counting, setCounting, tel, telMissie } from "../../src/core/tellen.ts";
-import { MAX_PLAYERS, ROBOTS, active, addPlayer, isLoaded, key, myRobot, players, removePlayer, robotOf, setActive, updatePlayer } from "../../src/core/players.ts";
+import { analyticsAnswered, analyticsEnabled, recordEvent, recordMissionEvent, setAnalytics } from "../../src/core/analytics.ts";
+import { MAX_PILOTS, ROBOTS, activePilot, addPilot, allPilots, isLoadedPilot, myRobot, removePilot, robotOf, setActivePilot, storageKey, updatePilot } from "../../src/core/pilots.ts";
 
 export const N=G.FIRST_DAILY;
 
@@ -18,8 +18,8 @@ let screen="title",lastLevel=null;
 export const starsOf=i=>G.progress[G.MISSIONS[i].id]||0;
 const regStars=()=>G.MISSIONS.slice(0,N).reduce((a,L)=>a+(G.progress[L.id]||0),0);
 export const worlds=()=>Object.keys(G.PLANET_NAMES).map(w=>({w:+w,name:G.PLANET_NAMES[w],idx:G.MISSIONS.slice(0,N).map((L,i)=>L.planet===+w?i:-1).filter(i=>i>=0)})).filter(x=>x.idx.length);
-const getLast=()=>{try{const v=localStorage.getItem(key("bliep-laatste"));return v===null?null:+v}catch(e){return null}};
-const setLast=i=>{try{localStorage.setItem(key("bliep-laatste"),i)}catch(e){}};
+const getLast=()=>{try{const v=localStorage.getItem(storageKey("bliep-laatste"));return v===null?null:+v}catch(e){return null}};
+const setLast=i=>{try{localStorage.setItem(storageKey("bliep-laatste"),i)}catch(e){}};
 export const curLevel=()=>{
   let lp=getLast();
   if(!Number.isInteger(lp)||lp<0||lp>=N){lp=0;for(let i=0;i<N;i++)if(starsOf(i)>0)lp=i}
@@ -43,7 +43,7 @@ function winText(info){
   return`Gelukt met ${n} blokken. Het kan ook met ${L.par}.`;
 }
 const nextOf=info=>info.L.daily?null:(info.i+1<N?info.i+1:null);
-const getName=()=>{const p=active();return p?p.name:""};
+const getName=()=>{const p=activePilot();return p?p.name:""};
 function playedDays(){
   const set=new Set(Object.keys(G.progress).filter(k=>k.startsWith("daily-")).map(k=>k.slice(6,16)));
   const t=new Date(G.TODAY+"T12:00:00"),dow=(t.getDay()+6)%7,out=[];
@@ -68,12 +68,12 @@ function play(i){
   back.textContent=G.MISSIONS[i].daily?"← Menu":"← Sterrenkaart";
   if(G.mode!=="level")G.setMode("level");
   G.goLevel(i);scrollTo(0,0);G.teach(i);
-  telMissie(G.MISSIONS[i],i,"open");
+  recordMissionEvent(G.MISSIONS[i],i,"open");
 }
 function drawMode(){
   lastLevel=null;screen="play";root.hidden=true;root.innerHTML="";
   document.body.classList.add("playing");back.textContent="← Menu";
-  G.setMode("draw");scrollTo(0,0);tel("tekenblad","Tekenblad");
+  G.setMode("draw");scrollTo(0,0);recordEvent("tekenblad","Tekenblad");
 }
 back.onclick=()=>{
   if(lastLevel===null||G.MISSIONS[lastLevel].daily)show("menu");
@@ -111,8 +111,8 @@ function title(r){
     if(screen==="title")show("menu");
   };
   const launch=id=>{
-    if(id&&isLoaded(id)){setActive(id);go();return}
-    if(!id||!setActive(id)){const err=r.querySelector(".t-err");err.hidden=false;return}
+    if(id&&isLoadedPilot(id)){setActivePilot(id);go();return}
+    if(!id||!setActivePilot(id)){const err=r.querySelector(".t-err");err.hidden=false;return}
     try{sessionStorage.setItem(LAUNCH,id)}catch(e){}location.reload();
   };
   let escBack=null;
@@ -120,24 +120,24 @@ function title(r){
   const shake=el=>{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400)};
   let editing=false;
   const pick=(focusId,toggled)=>{
-    if(!players().length){editing=false;form(null);return}
-    const act=active();escBack=editing?()=>{editing=false;pick(focusId,true)}:null;
+    if(!allPilots().length){editing=false;form(null);return}
+    const act=activePilot();escBack=editing?()=>{editing=false;pick(focusId,true)}:null;
     body.innerHTML=`<p class="kicker" aria-live="polite">${editing?"Tik op een piloot om aan te passen":"Wie gaat er vliegen?"}</p><div class="t-pilots${editing?" edit":""}">
-      ${players().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}"${editing?` aria-label="${esc(p.name)} aanpassen"`:""}>${robotSVG(robotOf(p))}<b>${esc(p.name)}</b>${editing?`<span class="t-badge" aria-hidden="true">✎</span>`:""}</button></div>`).join("")}
-      ${players().length<MAX_PLAYERS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>
+      ${allPilots().map(p=>`<div class="t-pilot${act&&p.id===act.id?" on":""}"><button class="t-pick" data-id="${p.id}"${editing?` aria-label="${esc(p.name)} aanpassen"`:""}>${robotSVG(robotOf(p))}<b>${esc(p.name)}</b>${editing?`<span class="t-badge" aria-hidden="true">✎</span>`:""}</button></div>`).join("")}
+      ${allPilots().length<MAX_PILOTS?`<button class="t-pick t-add" data-add><span class="t-plus">+</span><b>Nieuwe piloot</b></button>`:""}</div>
       ${editing?`<div class="t-btns"><button class="sbtn go" data-mode>Klaar</button></div>`:`<button type="button" class="t-other" data-mode>Piloten aanpassen</button>`}`;
-    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(!editing){launch(b.dataset.id);return}click();form(players().find(p=>p.id===b.dataset.id))});
+    body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(!editing){launch(b.dataset.id);return}click();form(allPilots().find(p=>p.id===b.dataset.id))});
     const add=body.querySelector("[data-add]");if(add)add.onclick=()=>{click();form(null)};
     body.querySelector("[data-mode]").onclick=()=>{click();editing=!editing;pick(focusId,true)};
     (toggled&&body.querySelector("[data-mode]")||body.querySelector(`[data-id="${focusId}"]`)||body.querySelector(".t-pilot.on .t-pick")||body.querySelector(".t-pick")).focus();
   };
   const form=p=>{
-    let robot=p&&ROBOTS[p.robot]?p.robot:p?0:players().length%ROBOTS.length;escBack=players().length?()=>pick(p&&p.id):null;
+    let robot=p&&ROBOTS[p.robot]?p.robot:p?0:allPilots().length%ROBOTS.length;escBack=allPilots().length?()=>pick(p&&p.id):null;
     body.innerHTML=`<form class="t-form"><label class="kicker" for="t-name" tabindex="-1">${p?"Pas je piloot aan":"Hoe heet jij, piloot?"}</label>
       <div class="t-row"><input id="t-name" maxlength="16" autocomplete="off" placeholder="Jouw naam"></div>
       <p class="kicker t-rlbl" id="t-rlbl">Kies je robot</p>
       <div class="t-robots" role="radiogroup" aria-labelledby="t-rlbl">${ROBOTS.map((b,k)=>`<button type="button" role="radio" data-robot="${k}" aria-label="${b.label}">${robotSVG(b)}</button>`).join("")}</div>
-      <div class="t-btns">${players().length?`<button type="button" class="sbtn" data-cancel>Terug</button>`:""}<button class="sbtn go">${p?"Bewaar":"Lanceer"}</button></div>
+      <div class="t-btns">${allPilots().length?`<button type="button" class="sbtn" data-cancel>Terug</button>`:""}<button class="sbtn go">${p?"Bewaar":"Lanceer"}</button></div>
       ${p?`<button type="button" class="t-other" data-del>Piloot verwijderen</button>`:""}</form>`;
     const inp=body.querySelector("#t-name");inp.value=p?p.name:"";
     const mark=()=>body.querySelectorAll("[data-robot]").forEach(b=>{const on=+b.dataset.robot===robot;b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1});
@@ -145,9 +145,9 @@ function title(r){
     body.querySelector(".t-robots").onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();robot=(robot+d+ROBOTS.length)%ROBOTS.length;mark();body.querySelector(`[data-robot="${robot}"]`).focus()};
     mark();
     body.querySelector("form").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();shake(inp);return}
-      if(p){updatePlayer(p.id,{name:v,robot});click();pick(p.id);return}
-      if(editing){const prev=active(),np=addPlayer(v,robot);if(!np){r.querySelector(".t-err").hidden=false;return}if(prev)setActive(prev.id);click();pick(np.id);return}
-      const np=addPlayer(v,robot);launch(np&&np.id)};
+      if(p){updatePilot(p.id,{name:v,robot});click();pick(p.id);return}
+      if(editing){const prev=activePilot(),np=addPilot(v,robot);if(!np){r.querySelector(".t-err").hidden=false;return}if(prev)setActivePilot(prev.id);click();pick(np.id);return}
+      const np=addPilot(v,robot);launch(np&&np.id)};
     const cancel=body.querySelector("[data-cancel]");if(cancel)cancel.onclick=()=>{click();pick(p&&p.id)};
     const delBtn=body.querySelector("[data-del]");if(delBtn)delBtn.onclick=()=>{click();remove(p)};
     if(inp.value)body.querySelector(".t-form>label").focus();else inp.focus();
@@ -160,13 +160,13 @@ function title(r){
       <div class="t-btns"><button type="button" class="sbtn" data-cancel>Terug</button><button class="sbtn go">Verwijder</button></div></form>`;
     const inp=body.querySelector("input");
     body.querySelector("form").onsubmit=e=>{e.preventDefault();if(+inp.value!==a*b){inp.value="";inp.focus();shake(inp);return}
-      const reload=isLoaded(p.id);removePlayer(p.id);if(reload){location.reload();return}click();players().length?pick():form(null)};
+      const reload=isLoadedPilot(p.id);removePilot(p.id);if(reload){location.reload();return}click();allPilots().length?pick():form(null)};
     body.querySelector("[data-cancel]").onclick=()=>{click();form(p)};
     inp.focus();
   };
   let auto=null;try{auto=sessionStorage.getItem(LAUNCH);sessionStorage.removeItem(LAUNCH)}catch(e){}
-  players().length?pick():form(null);
-  if(auto&&active()&&active().id===auto&&isLoaded(auto))go();
+  allPilots().length?pick():form(null);
+  if(auto&&activePilot()&&activePilot().id===auto&&isLoadedPilot(auto))go();
   logoTaps(r.querySelector(".t-logo svg"));
 }
 
@@ -199,7 +199,7 @@ function menu(r,arg){
       </section>
       <button class="m-draw panel" data-draw>${penIcon}<span><b>Tekenblad</b><small>Vrij tekenen met Bliep</small></span></button>
       <button class="m-tel" data-who>Speelt er iemand anders? · <u>wissel van piloot</u></button>
-      <button class="m-tel" data-tel>${counting()?"Bliep telt mee":"Bliep telt niet mee"} · <u>aanpassen</u></button>
+      <button class="m-tel" data-tel>${analyticsEnabled()?"Bliep telt mee":"Bliep telt niet mee"} · <u>aanpassen</u></button>
       ${install?`<button class="m-install panel" data-install>${homeIcon}<span><b>Zet Bliep op je beginscherm</b><small>Dan werkt hij ook zonder internet</small></span></button>`:""}
     </div>
   </div></div>`;
@@ -217,7 +217,7 @@ function menu(r,arg){
   r.querySelector("[data-tel]").onclick=()=>{click();askCount(r,true)};
   r.querySelector("[data-who]").onclick=()=>{click();show("title")};
   if(arg.tel)r.querySelector("[data-tel]").focus();
-  else if(!asked())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
+  else if(!analyticsAnswered())setTimeout(()=>{if(screen==="menu"&&r.isConnected)askCount(r,false)},900);
   logoTaps(r.querySelector(".m-brand svg"));
 }
 
@@ -226,8 +226,8 @@ function askCount(r,parent){
   const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);
   const scene=r.querySelector(".s-scene"),box=document.createElement("div");
   box.className="ask";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","ask-h");
-  const done=on=>{removeEventListener("keydown",onKey);scene.inert=false;box.remove();if(on!=null)setCounting(on);show("menu",{tel:parent})};
-  const onKey=e=>{if(e.key==="Escape")done(asked()?null:false)};
+  const done=on=>{removeEventListener("keydown",onKey);scene.inert=false;box.remove();if(on!=null)setAnalytics(on);show("menu",{tel:parent})};
+  const onKey=e=>{if(e.key==="Escape")done(analyticsAnswered()?null:false)};
   const kid=()=>{box.innerHTML=`<div class="ask-card panel hazard">${bliepSVG()}<div class="ask-say">
       <p class="kicker">Bliep heeft een vraag</p>
       <h2 id="ask-h">Mag ik meetellen?</h2>
@@ -242,12 +242,12 @@ function askCount(r,parent){
       <h2 id="ask-h">Anoniem meetellen</h2>
       <p>Bliep stuurt alleen tellingen naar <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>: welke missie of dagmissie geopend, gelukt met hoeveel sterren, hint of oplossing bekeken, en het tekenblad geopend. GoatCounter ziet daarbij, zoals elke website, de browser, de schermgrootte en het land. Geen cookies, geen naam, geen programma's, geen reclame. Je kunt dit hier altijd weer uitzetten.</p>
       <label class="ask-gate"><span>Ben je een grote mens? Hoeveel is ${a} × ${b}?</span><input inputmode="numeric" maxlength="3" autocomplete="off"></label>
-      <div class="ask-btns"><button class="sbtn go">Ja, dat mag</button><button class="sbtn" type="button" data-no>${counting()?"Nee, zet uit":"Nee"}</button></div></form></div>`;
+      <div class="ask-btns"><button class="sbtn go">Ja, dat mag</button><button class="sbtn" type="button" data-no>${analyticsEnabled()?"Nee, zet uit":"Nee"}</button></div></form></div>`;
     const inp=box.querySelector("input");
     box.querySelector("form").onsubmit=e=>{e.preventDefault();if(+inp.value===a*b){click();done(true)}else{inp.value="";inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),400);inp.focus()}};
     box.querySelector("[data-no]").onclick=()=>{click();done(false)};
     inp.focus()};
-  box.onclick=e=>{if(e.target===box&&asked())done(null)};
+  box.onclick=e=>{if(e.target===box&&analyticsAnswered())done(null)};
   addEventListener("keydown",onKey);scene.inert=true;
   r.appendChild(box);parent?grown():kid();
 }

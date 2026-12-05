@@ -1,29 +1,68 @@
-import type { Mission } from "./types.ts";
+import type { BlockType, Mission, Sense } from "./types.ts";
 import { ICON, LABEL, SENSE } from "./defs.ts";
 import { MISSIONS } from "./levels/index.ts";
 
-export function typesOf(L:Mission){
-  const t=L.turn?["fwd","turnL","turnR"]:["up","down","left","right"];
-  if(L.loop)t.push("loop");if(L.func)t.push("func");if(L.until)t.push("until");if(L.whileB)t.push("whileB");if(L.cond)t.push("if");
-  if(L.counter)t.push("setvar","incvar");if(L.countDown)t.push("decvar");if(L.wait)t.push("wait");
-  return t;
+export interface FeatureCard {
+  name: string;
+  html: string;
 }
-export function sensesOf(L:Mission){
-  return["free",...(L.logic?["nfree"]:[]),...(L.starSensor?["star"]:[]),...(L.logic&&L.starSensor?["nstar"]:[]),...(L.counterSensors?["zero","nzero"]:[])];
+
+export function typesOf(mission: Mission): BlockType[] {
+  const types: BlockType[] = mission.turn ? ["fwd", "turnL", "turnR"] : ["up", "down", "left", "right"];
+  if (mission.loop) types.push("loop");
+  if (mission.func) types.push("func");
+  if (mission.until) types.push("until");
+  if (mission.whileB) types.push("whileB");
+  if (mission.cond) types.push("if");
+  if (mission.counter) types.push("setvar", "incvar");
+  if (mission.countDown) types.push("decvar");
+  if (mission.wait) types.push("wait");
+  return types;
 }
-export function featuresOf(L:Mission):string[]{
-  return[...typesOf(L).map(t=>"b:"+t),...sensesOf(L).slice(1).map(x=>"s:"+x),...(L.loopSources||[]).map(x=>"l:"+x),...(L.logic?["j:join"]:[])];
+
+export function sensesOf(mission: Mission): Sense[] {
+  const senses: Sense[] = ["free"];
+  if (mission.logic) senses.push("nfree");
+  if (mission.starSensor) senses.push("star");
+  if (mission.logic && mission.starSensor) senses.push("nstar");
+  if (mission.counterSensors) senses.push("zero", "nzero");
+  return senses;
 }
-export function cardOf(f:string){
-  const[k,v]=f.split(":"),blk=(t,icon,txt)=>({name:txt,html:`<span class="blk t-${t}">${icon}${txt}</span>`});
-  if(k==="b")return blk(v,ICON[v],LABEL[v]);
-  if(k==="s")return blk("if",ICON.if,"als … "+SENSE[v]);
-  if(k==="l")return blk("loop",ICON.loop,v==="stars"?"herhaal ★ keer":"herhaal teller keer");
-  return blk("if",ICON.if,"en / of");
+
+export function featuresOf(mission: Mission): string[] {
+  return [
+    ...typesOf(mission).map(type => "b:" + type),
+    ...sensesOf(mission)
+      .slice(1)
+      .map(sense => "s:" + sense),
+    ...(mission.loopSources || []).map(source => "l:" + source),
+    ...(mission.logic ? ["j:join"] : []),
+  ];
 }
-export function newFeatures(i:number){
-  const L=MISSIONS[i];if(!L||L.daily||!i)return[];
-  const seen=new Set(MISSIONS.slice(0,i).filter(x=>!x.daily).flatMap(featuresOf));
-  return featuresOf(L).filter(f=>!seen.has(f));
+
+const card = (type: string, icon: string, name: string): FeatureCard => ({
+  name,
+  html: `<span class="blk t-${type}">${icon}${name}</span>`,
+});
+
+export function cardOf(feature: string): FeatureCard {
+  const [kind, value] = feature.split(":");
+  if (kind === "b") return card(value, ICON[value], LABEL[value]);
+  if (kind === "s") return card("if", ICON.if, "als … " + SENSE[value]);
+  if (kind === "l")
+    return card("loop", ICON.loop, value === "stars" ? "herhaal ★ keer" : "herhaal teller keer");
+  return card("if", ICON.if, "en / of");
 }
-export const newBlocks=(i:number)=>newFeatures(i).map(cardOf);
+
+export function newFeatures(missionIndex: number): string[] {
+  const mission = MISSIONS[missionIndex];
+  if (!mission || mission.daily || !missionIndex) return [];
+  const seen = new Set(
+    MISSIONS.slice(0, missionIndex)
+      .filter(earlier => !earlier.daily)
+      .flatMap(featuresOf),
+  );
+  return featuresOf(mission).filter(feature => !seen.has(feature));
+}
+
+export const newBlocks = (missionIndex: number) => newFeatures(missionIndex).map(cardOf);

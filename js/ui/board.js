@@ -1,6 +1,6 @@
 import { COLORS, KEY_COLORS, keySVG } from "../../src/universes/coding/defs.ts";
 import { gateOpen, resetWorld, activateBot, world } from "../../src/universes/coding/engine.ts";
-import { myRobot } from "../../src/core/players.ts";
+import { myRobot } from "../../src/core/pilots.ts";
 import { S, cur, curFn, level, rel, runSetup } from "../state.js";
 import { $ } from "../util.js";
 

@@ -10,7 +10,7 @@ import { renderHud, resetBoard } from "./board.js";
 import { failMessage } from "./messages.js";
 import { renderBoards, say } from "./level.js";
 import { $, sleep } from "../util.js";
-import { telMissie } from "../../src/core/tellen.ts";
+import { recordMissionEvent } from "../../src/core/analytics.ts";
 
 const elFor=id=>document.querySelector(`.chip[data-id="${id}"],.loop[data-id="${id}"]`);
 function mark(st){
@@ -73,7 +73,7 @@ function win(loose){
   const L=level(),n=total(),fix=L.start?changesFor(L,cur(),curFn()):null,old=progress[L.id]||0;
   const score=L.start?Math.max(1,fixScore(L,fix)-(loose?1:0)):scoreFor(L,n,loose);
   progress[L.id]=Math.max(old,score);save();
-  telMissie(L,S.li,`gelukt-${score}ster`);
+  recordMissionEvent(L,S.li,`gelukt-${score}ster`);
   world.jump=1;
   say(S.maps.length>1?"Joepie! Je programma werkt op alle borden!":world.bots?"Joepie! Allebei de Blieps hebben weer stroom!":"Joepie! Bliep heeft weer stroom!","good");
   const my=S.runId,i=S.li;
@@ -83,7 +83,7 @@ $("#run").addEventListener("click",run);
 $("#hint").addEventListener("click",()=>{
   if(S.mode==="draw"){say("Probeer eens een toverblok dat een vierkantje tekent, en gebruik het een paar keer. Of druk op Voorbeeld.","hint");return}
   const L=level();
-  if(S.hintStep<2)telMissie(L,S.li,S.hintStep===0?"hint":"oplossing");
+  if(S.hintStep<2)recordMissionEvent(L,S.li,S.hintStep===0?"hint":"oplossing");
   if(S.hintStep===0&&L.start){
     say(`Je hoeft maar ${fixPar(L)} ${fixPar(L)===1?"ding":"dingen"} te veranderen. Doe alsof jij Bliep bent en volg het programma blok voor blok. Klik nog een keer op Hint als je de oplossing wilt zien.`,"hint");S.hintStep=1;
   }else if(S.hintStep===0){

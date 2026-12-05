@@ -1,6 +1,6 @@
 import { TODAY, dateKey } from "../src/universes/coding/levels/daily.ts";
 import { FIRST_DAILY, MISSIONS } from "../src/universes/coding/levels/index.ts";
-import { key } from "../src/core/players.ts";
+import { storageKey } from "../src/core/pilots.ts";
 
 export const S={};
 export function streak(){
@@ -11,8 +11,8 @@ export function streak(){
 }
 
 export let progress={};
-try{progress=JSON.parse(localStorage.getItem(key("bliep-v1"))||"{}")||{}}catch(e){progress={}}
-export const save=()=>{try{localStorage.setItem(key("bliep-v1"),JSON.stringify(progress))}catch(e){}};
+try{progress=JSON.parse(localStorage.getItem(storageKey("bliep-v1"))||"{}")||{}}catch(e){progress={}}
+export const save=()=>{try{localStorage.setItem(storageKey("bliep-v1"),JSON.stringify(progress))}catch(e){}};
 
 S.exampleIdx=0;S.mode="level";S.li=0;S.target=null;S.running=false;S.runId=0;S.fast=false;S.soundOn=true;S.hintStep=0;
 try{S.soundOn=localStorage.getItem("bliep-geluid")!=="0"}catch(e){}

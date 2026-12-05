@@ -132,8 +132,8 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 | --- | --- |
 | `index.html` | De opbouw van de pagina |
 | `css/game.css` | Alle opmaak |
-| `src/core/players.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
-| `src/core/tellen.ts` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
+| `src/core/pilots.ts` | Piloten en hun robots (`bliep-piloten` in `localStorage`); elke piloot krijgt eigen sleutels voor voortgang, laatste missie en uitleg |
+| `src/core/analytics.ts` | Anonieme tellingen via GoatCounter, alleen na toestemming (`bliep-tellen` in `localStorage`) |
 | `src/universes/coding/engine.ts` | De wereld en het uitvoeren van programma's: bewegen, sensoren, winnen, sterren tellen. Geeft gebeurtenissen en redencodes terug, speelt zelf geen geluid |
 | `src/universes/coding/program.ts` | Het programma als boom van blokken, en hoeveel veranderingen een Speurneus-oplossing kost |
 | `src/universes/coding/editing.ts` | Het huidige programma bewerken: blokken maken, zoeken, tellen |
