@@ -1,5 +1,7 @@
 import type { BlockType, Mission, Sense } from "./types.ts";
-import { ICON, LABEL, SENSE } from "./defs.ts";
+import { ICON } from "./defs.ts";
+import { t } from "../../core/i18n/index.ts";
+import { blockLabel, senseText } from "./text.ts";
 import { MISSIONS } from "./levels/index.ts";
 
 export interface FeatureCard {
@@ -47,11 +49,11 @@ const card = (type: string, icon: string, name: string): FeatureCard => ({
 
 export function cardOf(feature: string): FeatureCard {
   const [kind, value] = feature.split(":");
-  if (kind === "b") return card(value, ICON[value], LABEL[value]);
-  if (kind === "s") return card("if", ICON.if, "als … " + SENSE[value]);
+  if (kind === "b") return card(value, ICON[value], blockLabel(t, value as BlockType));
+  if (kind === "s") return card("if", ICON.if, t("block.ifOpen") + " " + senseText(t, value as Sense));
   if (kind === "l")
-    return card("loop", ICON.loop, value === "stars" ? "herhaal ★ keer" : "herhaal teller keer");
-  return card("if", ICON.if, "en / of");
+    return card("loop", ICON.loop, t(value === "stars" ? "block.loopStars" : "block.loopCounter"));
+  return card("if", ICON.if, t("block.andOr"));
 }
 
 export function newFeatures(missionIndex: number): string[] {

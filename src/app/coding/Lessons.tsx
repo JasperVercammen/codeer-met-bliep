@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Board, Program, ProgramNode, SpecItem } from "../../universes/coding/types.ts";
-import { DIR_ORDER, ICON, JOIN_LABEL, LABEL, clauseText, condText } from "../../universes/coding/defs.ts";
+import type { BlockType, Board, Program, ProgramNode, SpecItem } from "../../universes/coding/types.ts";
+import { DIR_ORDER, ICON } from "../../universes/coding/defs.ts";
+import { blockLabel, clauseText, condText, joinText } from "../../universes/coding/text.ts";
+import { t } from "../../core/i18n/index.ts";
 import { parseBoard } from "../../universes/coding/engine.ts";
 import { cardOf } from "../../universes/coding/features.ts";
 import {
@@ -30,11 +32,11 @@ function Condition({ node }: { node: ProgramNode }) {
     <span className="les-cond">
       {(node.join as string) === "?" ? (
         <>
-          {clauseText(node.dir!, node.sense!)} <span className="les-gap">?</span>{" "}
-          {clauseText(node.second!.dir, node.second!.sense)}
+          {clauseText(t, node.dir!, node.sense!)} <span className="les-gap">?</span>{" "}
+          {clauseText(t, node.second!.dir, node.second!.sense)}
         </>
       ) : (
-        condText(node.dir!, node.sense!, node.join ?? null, node.second ?? null)
+        condText(t, node.dir!, node.sense!, node.join ?? null, node.second ?? null)
       )}
     </span>
   );
@@ -80,13 +82,15 @@ function LessonNode({
       "",
       <>
         <Html html={ICON.loop} />
-        herhaal{" "}
+        {t("program.repeat")}{" "}
         {node.source === "num" ? (
           <span className="num">{node.times}</span>
         ) : (
-          <span className="badge">{node.source === "stars" ? "★ sterren" : "teller"}</span>
+          <span className="badge">
+            {t(node.source === "stars" ? "program.sourceStars" : "program.sourceCounter")}
+          </span>
         )}{" "}
-        keer
+        {t("program.times")}
       </>,
       body(node.body!),
     );
@@ -95,7 +99,7 @@ function LessonNode({
       " k-while",
       <>
         <Html html={ICON.whileB} />
-        zolang <Condition node={node} />
+        {t("program.while")} <Condition node={node} />
       </>,
       body(node.body!),
     );
@@ -104,7 +108,7 @@ function LessonNode({
       " k-until",
       <>
         <Html html={ICON.until} />
-        herhaal tot de batterij
+        {t("program.untilBattery")}
       </>,
       body(node.body!),
     );
@@ -113,7 +117,7 @@ function LessonNode({
       " k-if",
       <>
         <Html html={ICON.if} />
-        als <Condition node={node} />
+        {t("program.if")} <Condition node={node} />
       </>,
       <>
         {body(node.body!)}
@@ -129,20 +133,26 @@ function LessonNode({
     return (
       <div className={"chip t-setvar" + state} data-id={node.id}>
         <Html html={ICON.setvar} />
-        zet teller op <span className="num">{node.value}</span>
+        {t("block.setvar")} <span className="num">{node.value}</span>
       </div>
     );
   return (
     <div className={`chip t-${node.type}` + state} data-id={node.id}>
       <Html html={ICON[node.type]} />
-      {LABEL[node.type]}
+      {blockLabel(t, node.type)}
     </div>
   );
 }
 
+const choiceLabel = (choice: SpecItem) =>
+  typeof choice !== "string"
+    ? t("lessons.thisBlock")
+    : choice === "and" || choice === "or"
+      ? joinText(t, choice)
+      : blockLabel(t, choice as BlockType);
+
 function Choice({ choice }: { choice: SpecItem }) {
-  if (typeof choice === "string" && choice in JOIN_LABEL)
-    return <span className="les-word">{JOIN_LABEL[choice as keyof typeof JOIN_LABEL]}</span>;
+  if (choice === "and" || choice === "or") return <span className="les-word">{joinText(t, choice)}</span>;
   return <LessonNode node={fromSpec([choice])[0]} running={new Set()} fresh={null} />;
 }
 
@@ -295,7 +305,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
       <div className="les-card panel hazard" role="dialog" aria-modal="true" aria-labelledby="lesTitle">
         <div className="les-top">
           <span className="kicker">
-            {replay ? "Uitleg" : lessons.length > 1 ? "Nieuwe blokken" : "Nieuw blok"}
+            {replay ? t("lessons.explain") : t("lessons.newBlocks", { count: lessons.length })}
           </span>
           {lessons.length > 1 && (
             <div className="les-tabs">
@@ -307,13 +317,13 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
             </div>
           )}
           <button className="sbtn les-skip" onClick={close}>
-            {replay ? "Sluiten" : "Overslaan"} ✕
+            {t(replay ? "lessons.close" : "lessons.skip")} ✕
           </button>
         </div>
-        <h2 id="lesTitle">{step === 1 ? lesson.title : "Jouw beurt!"}</h2>
+        <h2 id="lesTitle">{step === 1 ? lesson.title : t("lessons.yourTurn")}</h2>
         <ol className="les-steps">
-          <li className={step === 1 ? "on" : "done"}>Kijk</li>
-          <li className={step === 2 ? "on" : ""}>Probeer</li>
+          <li className={step === 1 ? "on" : "done"}>{t("lessons.look")}</li>
+          <li className={step === 2 ? "on" : ""}>{t("lessons.try")}</li>
         </ol>
         {step === 1 ? (
           <Look key={lesson.id} lesson={lesson} onNext={() => setStep(2)} />
@@ -321,7 +331,7 @@ export function Lessons({ lessons, start = 0, replay = false, onClose }: Props) 
           <Try
             key={lesson.id}
             lesson={lesson}
-            doneLabel={last ? (replay ? "Klaar!" : "Naar de missie!") : "Volgend blok →"}
+            doneLabel={t(last ? (replay ? "lessons.done" : "lessons.toMission") : "lessons.nextBlock")}
             onBack={() => setStep(1)}
             onDone={() => (last ? close() : look(k + 1))}
           />
@@ -483,9 +493,9 @@ function Programs({
     <div className="les-progs">
       {hasMagic && (
         <>
-          <h3>Toverblok</h3>
+          <h3>{t("lessons.magic")}</h3>
           <div className="program fn les-prog">{list(magic)}</div>
-          <h3>Programma</h3>
+          <h3>{t("lessons.program")}</h3>
         </>
       )}
       <div className="program les-prog">{list(program)}</div>
@@ -500,8 +510,7 @@ function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const next = useRef<HTMLButtonElement>(null);
 
   const show = async () => {
-    if (await stage.animate(program, magic))
-      stage.setQuestion({ text: "Klaar! Druk op ‘Nog eens’ om opnieuw te kijken.", kind: "good" });
+    if (await stage.animate(program, magic)) stage.setQuestion({ text: t("lessons.demoDone"), kind: "good" });
   };
 
   useEffect(() => {
@@ -537,10 +546,10 @@ function Look({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
       </div>
       <div className="les-btns">
         <button className="sbtn" onClick={show}>
-          Nog eens
+          {t("lessons.again")}
         </button>
         <button className="sbtn go" ref={next} onClick={onNext}>
-          Nu ik! →
+          {t("lessons.myTurn")}
         </button>
       </div>
     </>
@@ -566,7 +575,7 @@ function Try({
   const [picked, setPicked] = useState<number | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [right, setRight] = useState<number | null>(null);
-  const [sub, setSub] = useState("Kies een blok. Dan zet Bliep het op het vraagteken.");
+  const [sub, setSub] = useState(() => t("lessons.pick"));
   const busy = useRef(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(resetTimer.current), []);
@@ -574,7 +583,7 @@ function Try({
   const done = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    stage.setQuestion({ text: "Welk blok past op het vraagteken?", kind: "" });
+    stage.setQuestion({ text: t("lessons.whichBlock"), kind: "" });
     return () => stage.stop();
   }, []);
 
@@ -588,7 +597,7 @@ function Try({
     if (busy.current || wrong.has(j) || right !== null) return;
     busy.current = true;
     setPicked(j);
-    setSub("Kijk wat Bliep doet…");
+    setSub(t("lessons.watch"));
     const filled = fromSpec(fillGap(practice.spec, practice.choices[j]));
     setProgram(filled);
     const at = gapAt(practice.spec);
@@ -598,12 +607,12 @@ function Try({
     setPicked(null);
     if (ok) {
       setRight(j);
-      stage.setQuestion({ text: "Gelukt! Zo werkt het.", kind: "good" });
+      stage.setQuestion({ text: t("lessons.works"), kind: "good" });
       [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.12, "square", 0.035, i * 0.09));
       return;
     }
     setWrong(list => new Set(list).add(j));
-    setSub("Dat blok werkt niet. Probeer een ander blok!");
+    setSub(t("lessons.wrong"));
     resetTimer.current = setTimeout(() => {
       if (!busy.current) {
         setProgram(blank);
@@ -639,7 +648,7 @@ function Try({
               (right === j ? " right" : "")
             }
             disabled={wrong.has(j) || right !== null}
-            aria-label={`Kies ${typeof choice === "string" ? LABEL[choice] || choice : "dit blok"}`}
+            aria-label={t("lessons.choose", { block: choiceLabel(choice) })}
             onClick={() => choose(j)}
           >
             <Choice choice={choice} />
@@ -648,7 +657,7 @@ function Try({
       </div>
       <div className="les-btns">
         <button className="sbtn" onClick={onBack}>
-          ← Kijk nog eens
+          {t("lessons.lookAgain")}
         </button>
         <button className="sbtn go" ref={done} hidden={right === null} onClick={onDone}>
           {doneLabel}

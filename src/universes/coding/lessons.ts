@@ -1,6 +1,18 @@
-import type { Board, Mission, MissionFlags, Program, ProgramNode, Sense, Spec, SpecItem } from "./types.ts";
+import type {
+  Board,
+  Join,
+  Mission,
+  MissionFlags,
+  Program,
+  ProgramNode,
+  Sense,
+  SenseDir,
+  Spec,
+  SpecItem,
+} from "./types.ts";
 import type { StepUpdate } from "./engine.ts";
-import { JOIN_LABEL, LABEL } from "./defs.ts";
+import { t } from "../../core/i18n/index.ts";
+import { blockLabel, joinText } from "./text.ts";
 import { botAt, conditionHolds, runHeadless, simulate, world } from "./engine.ts";
 import { featuresOf, newFeatures } from "./features.ts";
 import { stair } from "./levels/generators.ts";
@@ -373,30 +385,22 @@ export function lessonResults(lesson: Lesson, part: LessonPart, spec?: Spec) {
   return simulate(0, spec || lesson[part].spec, magic || [], boards, lessonMission(lesson, boards));
 }
 
-const QUESTION: Record<Sense, (dir: string) => string> = {
-  free: dir => `is ${dir} vrij`,
-  nfree: dir => `is ${dir} niet vrij`,
-  star: dir => `ligt ${dir} een ster`,
-  nstar: dir => `ligt ${dir} geen ster`,
-  zero: () => "is de teller 0",
-  nzero: () => "is de teller niet 0",
-};
+const askText = (node: { dir: SenseDir; sense?: Sense }) =>
+  t(`ask.${node.sense ?? "free"}`, { dir: blockLabel(t, node.dir) });
 
 function questionText(node: ProgramNode) {
-  if (node.type === "until") return "Al bij de batterij? Nee, nog een keer!";
+  if (node.type === "until") return t("ask.until");
   if (node.type === "loop") {
-    if (node.source === "stars") {
-      const stars = world.collected.size;
-      return `Bliep heeft ${stars} ${stars === 1 ? "ster" : "sterren"}. Dus ${stars} keer!`;
-    }
-    return `De teller is ${world.counter}. Dus ${world.counter} keer!`;
+    if (node.source === "stars") return t("ask.stars", { count: world.collected.size });
+    return t("ask.counter", { count: world.counter });
   }
-  const sense = node.sense as Sense;
-  let question = QUESTION[sense](LABEL[node.dir as string]);
-  if (node.join && node.second)
-    question += ` ${JOIN_LABEL[node.join]} ${QUESTION[node.second.sense](LABEL[node.second.dir])}`;
+  let question = askText(node as { dir: SenseDir; sense?: Sense });
+  if (node.join && node.second) question += ` ${joinText(t, node.join as Join)} ${askText(node.second)}`;
   return (
-    question.charAt(0).toUpperCase() + question.slice(1) + "? " + (conditionHolds(node) ? "Ja!" : "Nee!")
+    question.charAt(0).toUpperCase() +
+    question.slice(1) +
+    "? " +
+    t(conditionHolds(node) ? "ask.yes" : "ask.no")
   );
 }
 

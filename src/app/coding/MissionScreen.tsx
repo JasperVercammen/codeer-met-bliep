@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { BlockType } from "../../universes/coding/types.ts";
-import { ICON, LABEL } from "../../universes/coding/defs.ts";
+import { ICON } from "../../universes/coding/defs.ts";
+import { blockLabel } from "../../universes/coding/text.ts";
+import type { Translate } from "../../core/i18n/index.ts";
+import { Rich } from "../components/Rich.tsx";
 import { typesOf } from "../../universes/coding/features.ts";
-import { DIFFICULTY_NAMES } from "../../universes/coding/levels/daily.ts";
 import {
   type Lesson,
   lessonsAbout,
@@ -15,7 +17,7 @@ import { Starfield } from "../components/Starfield.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { BoardCanvas } from "./BoardCanvas.tsx";
 import { useLogoTaps } from "../extras/secret.ts";
-import { useSettings } from "../hooks.ts";
+import { useSettings, useT } from "../hooks.ts";
 import { useBlockDrag } from "./drag.ts";
 import { Hud } from "./Hud.tsx";
 import { Lessons } from "./Lessons.tsx";
@@ -35,7 +37,6 @@ import { secretCodeMessage } from "./messages.ts";
 import { MissionSession, type WinInfo } from "./session.ts";
 
 const DRAW_TYPES: BlockType[] = ["up", "down", "left", "right", "loop", "color", "func", "setvar", "incvar"];
-const DRAG_TIP = " Sleep blokken om ze te verplaatsen of ertussen te zetten.";
 
 interface Props {
   index: number | null;
@@ -44,41 +45,21 @@ interface Props {
   onWin: (info: WinInfo) => void;
 }
 
-function missionMeta(session: MissionSession) {
+function missionMeta(t: Translate, session: MissionSession) {
   const mission = session.mission!;
   const index = session.index as number;
   const place = mission.daily
-    ? `Vandaag · ${DIFFICULTY_NAMES[mission.daily]}`
-    : `Wereld ${mission.planet} · level ${index + 1}`;
-  if (mission.start) {
-    const par = fixPar(mission);
-    return (
-      <>
-        Speurneus · {place} · <b>★★★</b> met {par} {par === 1 ? "verandering" : "veranderingen"}
-      </>
-    );
-  }
-  return (
-    <>
-      {place} · <b>★★★</b> met {mission.par} blokken
-    </>
-  );
+    ? t("mission.today", { difficulty: t(`difficulty.${mission.daily}`) })
+    : t("mission.place", { planet: mission.planet, mission: index + 1 });
+  if (mission.start) return <Rich k="mission.bugHuntMeta" params={{ place, count: fixPar(mission) }} />;
+  return <Rich k="mission.meta" params={{ place, count: mission.par }} />;
 }
 
-function tipOf(session: MissionSession) {
+function tipOf(t: Translate, session: MissionSession) {
   const mission = session.mission;
-  if (!mission)
-    return (
-      "Bliep tekent een lijn waar hij rijdt. Met het roze blok kies je een andere kleur. Bouw ook eens een toverblok!" +
-      DRAG_TIP
-    );
+  if (!mission) return t("mission.drawTip") + " " + t("mission.dragTip");
   const nests = mission.loop || mission.until || mission.cond || mission.whileB;
-  return (
-    (mission.tip ||
-      (nests
-        ? "Na een oranje, groen of geel blok gaan nieuwe blokken erin. Klik ergens anders om daar verder te gaan."
-        : "Klik op een blok om het onderaan je programma te zetten.")) + DRAG_TIP
-  );
+  return (mission.tip || t(nests ? "mission.nestTip" : "mission.clickTip")) + " " + t("mission.dragTip");
 }
 
 export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
@@ -93,6 +74,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   useBlockDrag(session, dropline);
   const onLogoTap = useLogoTaps();
   const { allOpen } = useSettings();
+  const t = useT();
   const wasOpen = useRef(allOpen);
 
   useEffect(() => {
@@ -146,7 +128,11 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const types = mission ? typesOf(mission) : DRAW_TYPES;
   const open = session.senseOptions.length > 1;
   const label = (type: BlockType) =>
-    open && type === "if" ? "als …" : open && type === "whileB" ? "zolang …" : LABEL[type];
+    open && type === "if"
+      ? t("block.ifOpen")
+      : open && type === "whileB"
+        ? t("block.whileOpen")
+        : blockLabel(t, type);
   const fix = !!mission && !!mission.start;
   const blocks = session.blocks;
   const changes = session.changes;
@@ -181,12 +167,12 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
         <main className="stage">
           <div className="card" ref={boardCard}>
             <div className="board-head">
-              <h2>{mission ? mission.name : "Tekenblad"}</h2>
-              <span className="meta">{mission ? missionMeta(session) : "Vrij spelen"}</span>
+              <h2>{mission ? mission.name : t("missionControl.drawingBoard")}</h2>
+              <span className="meta">{mission ? missionMeta(t, session) : t("mission.freePlay")}</span>
             </div>
             {mission && session.boards.length > 1 && (
               <div className="boards">
-                <span className="lbl">Borden:</span>
+                <span className="lbl">{t("mission.boards")}</span>
                 {session.boards.map((_, b) => {
                   const status = session.status[b];
                   return (
@@ -197,12 +183,12 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                       }
                       onClick={() => session.showBoard(b)}
                     >
-                      Bord {b + 1}
+                      {t("mission.board", { number: b + 1 })}
                       {status === "ok" ? " ✓" : status === "fail" ? " ✗" : ""}
                     </button>
                   );
                 })}
-                {mission.generateBoards && <span className="note">Bij elke Start nieuwe borden!</span>}
+                {mission.generateBoards && <span className="note">{t("mission.newBoards")}</span>}
               </div>
             )}
             <Hud session={session} />
@@ -218,10 +204,10 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
           <div className="right">
             <div className="card">
               <div className="ph">
-                <h3>Blokken</h3>
+                <h3>{t("mission.blocks")}</h3>
                 {missionLessons.length > 0 && (
                   <button className="pill les-btn" onClick={replayLessons}>
-                    ? Uitleg
+                    {t("mission.explain")}
                   </button>
                 )}
               </div>
@@ -238,35 +224,27 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   </button>
                 ))}
               </div>
-              <p className="tip">{tipOf(session)}</p>
+              <p className="tip">{tipOf(t, session)}</p>
             </div>
             <div className="card" id="progcard">
               <div className="ph">
-                <h3>Mijn programma</h3>
+                <h3>{t("mission.myProgram")}</h3>
                 <span className="pill">
                   {fix
                     ? changes
-                      ? `🔧 ${changes} veranderd`
-                      : "🔧 nog niets veranderd"
-                    : `${blocks} ${blocks === 1 ? "blok" : "blokken"}`}
+                      ? t("mission.changed", { count: changes })
+                      : t("mission.nothingChanged")
+                    : t("mission.blockCount", { count: blocks })}
                 </span>
               </div>
               {fix && (
                 <p className="case">
                   {session.probe ? (
-                    <>
-                      <b>Speurneus-klus: dit programma is kapot!</b> Niet opnieuw bouwen. Druk eerst op{" "}
-                      <b>Start</b> en kijk waar Bliep misloopt.
-                    </>
+                    <Rich k="mission.caseProbe" />
                   ) : session.crashId !== null ? (
-                    <>
-                      <b>Spoor gevonden!</b> Het blok met de rode rand was aan de beurt toen het misging. Zit
-                      de fout daar, of net ervoor?
-                    </>
+                    <Rich k="mission.caseFound" />
                   ) : (
-                    <>
-                      <b>Repareer het programma.</b> Hoe minder blokken je verandert, hoe meer sterren.
-                    </>
+                    <Rich k="mission.caseFix" />
                   )}
                 </p>
               )}
@@ -275,25 +253,18 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                 list={session.workspace.program}
                 target=""
                 className="program"
-                empty="Nog leeg. Klik of sleep een blok hierheen."
+                empty={t("mission.emptyProgram")}
               />
               {session.hasMagic && (
                 <div className="fnwrap">
-                  <h3>Mijn toverblok</h3>
-                  <p className="tip">
-                    Klik hier en kies blokken. Het paarse blok &lsquo;toverblok&rsquo; doet al deze stappen in
-                    één keer.
-                  </p>
+                  <h3>{t("mission.myMagic")}</h3>
+                  <p className="tip">{t("mission.magicTip")}</p>
                   <ProgramView
                     session={session}
                     list={session.workspace.magic}
                     target="fn"
                     className="program fn"
-                    empty={
-                      session.target === "fn"
-                        ? "Kies nu de blokken voor je toverblok!"
-                        : "Klik hier om je toverblok te bouwen."
-                    }
+                    empty={session.target === "fn" ? t("mission.magicPick") : t("mission.magicBuild")}
                   />
                 </div>
               )}
@@ -310,35 +281,35 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                 >
                   <PlayIcon />
                   <StopIcon />
-                  <span className="lbl">{session.running ? "Stop" : "Start"}</span>
+                  <span className="lbl">{t(session.running ? "mission.stop" : "mission.start")}</span>
                 </button>
                 <button className="btn" onClick={() => session.hint()}>
                   <HintIcon />
-                  Hint
+                  {t("mission.hint")}
                 </button>
-                <button className="btn" aria-label="Stap terug" onClick={() => session.undo()}>
+                <button className="btn" aria-label={t("mission.undoLabel")} onClick={() => session.undo()}>
                   <UndoIcon />
-                  Terug
+                  {t("common.back")}
                 </button>
                 <button
                   className="btn"
                   id="speed"
                   aria-pressed={session.fast}
-                  aria-label={"Snelheid: " + (session.fast ? "snel" : "normaal")}
+                  aria-label={t(session.fast ? "mission.speedFastLabel" : "mission.speedNormalLabel")}
                   onClick={() => session.toggleFast()}
                 >
                   <SpeedIcon />
-                  <span className="lbl">{session.fast ? "Snel" : "Normaal"}</span>
+                  <span className="lbl">{t(session.fast ? "mission.fast" : "mission.normal")}</span>
                 </button>
                 {!mission && (
                   <button className="btn" onClick={() => session.example()}>
                     <PenIcon />
-                    Voorbeeld
+                    {t("mission.example")}
                   </button>
                 )}
                 <button
                   className={"btn" + (fix ? " reset" : "")}
-                  aria-label={fix ? "Kapot programma terugzetten" : "Alles wissen"}
+                  aria-label={t(fix ? "mission.resetBroken" : "mission.clearAll")}
                   onClick={() => session.clear()}
                 >
                   <ResetIcon />
