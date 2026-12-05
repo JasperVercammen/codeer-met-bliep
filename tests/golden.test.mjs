@@ -60,15 +60,16 @@ LEVELS.forEach((L, i) => {
 });
 for (const day of DAYS) for (const L of dailyFor(day)) actual[L.id] = runsOf(L, FIRST_DAILY, L);
 
-if (process.env.UPDATE_GOLDEN) writeFileSync(FIXTURE, JSON.stringify(actual, null, 1) + "\n");
-const expected = existsSync(FIXTURE) ? JSON.parse(readFileSync(FIXTURE, "utf8")) : {};
+if (process.env.UPDATE_GOLDEN === "1") writeFileSync(FIXTURE, JSON.stringify(actual, null, 1) + "\n");
+const expected = existsSync(FIXTURE) ? JSON.parse(readFileSync(FIXTURE, "utf8")) : null;
 
 test("golden traces cover the same missions", () => {
+  assert.ok(expected, "tests/golden.json is missing: run UPDATE_GOLDEN=1 node --test tests/golden.test.mjs");
   assert.deepStrictEqual(Object.keys(actual), Object.keys(expected));
 });
 
 for (const id of Object.keys(actual)) {
   test(`golden trace ${id}`, () => {
-    assert.deepStrictEqual(actual[id], expected[id]);
+    assert.deepStrictEqual(actual[id], expected?.[id]);
   });
 }
