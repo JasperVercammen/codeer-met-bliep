@@ -14,6 +14,8 @@ import { Html } from "../components/Html.tsx";
 import { Starfield } from "../components/Starfield.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { BoardCanvas } from "./BoardCanvas.tsx";
+import { useLogoTaps } from "../extras/secret.ts";
+import { useSettings } from "../hooks.ts";
 import { useBlockDrag } from "./drag.ts";
 import { Hud } from "./Hud.tsx";
 import { Lessons } from "./Lessons.tsx";
@@ -88,6 +90,20 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
   const dropline = useRef<HTMLDivElement>(null);
   const runButton = useRef<HTMLButtonElement>(null);
   useBlockDrag(session, dropline);
+  const onLogoTap = useLogoTaps();
+  const { allOpen } = useSettings();
+  const wasOpen = useRef(allOpen);
+
+  useEffect(() => {
+    if (wasOpen.current === allOpen) return;
+    wasOpen.current = allOpen;
+    if (allOpen)
+      session.say(
+        "Geheime code! Alle werelden zijn nu open. Doe de code nog een keer om ze weer op slot te doen.",
+        "good",
+      );
+    else session.say("Alle werelden zijn weer op slot. Speel ze een voor een vrij!");
+  }, [allOpen]);
 
   useEffect(() => {
     session.onWin = onWin;
@@ -126,7 +142,9 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
             {backLabel}
           </button>
           <div className="brand">
-            <BliepHead size={56} />
+            <span onClick={onLogoTap}>
+              <BliepHead size={56} />
+            </span>
             <h1>
               Bliep<span>.</span>
             </h1>

@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { analyticsAnswered, analyticsEnabled } from "../../../core/analytics.ts";
 import { robotOf } from "../../../core/pilots.ts";
 import { rankOf } from "../../../core/ranks.ts";
 import { DAILY_MISSIONS, FIRST_DAILY, MISSIONS } from "../../../universes/coding/levels/index.ts";
@@ -11,6 +13,11 @@ import {
   thisWeek,
   totalStars,
 } from "../../../universes/coding/progress.ts";
+import { homeIcon } from "../../art.js";
+import { AskAnalytics } from "../../extras/AskAnalytics.tsx";
+import { looksLikeIos, promptInstall, standalone, useCanInstall } from "../../extras/install.ts";
+import { useLogoTaps } from "../../extras/secret.ts";
+import { Html } from "../../components/Html.tsx";
 import { PenIcon } from "../../components/Icons.tsx";
 import { Robot } from "../../components/Robot.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
@@ -40,14 +47,32 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
   const planet = allPlanets.find(p => p.planet === mission.planet)!;
   const done = planet.missions.filter(index => missionStars(progress, index) > 0).length;
   const days = streak(progress);
+  const [asking, setAsking] = useState<null | "kid" | "parent">(null);
+  const [toast, setToast] = useState(false);
+  const canInstall = useCanInstall();
+  const showInstall = !standalone && (canInstall || looksLikeIos());
+  const analyticsButton = useRef<HTMLButtonElement>(null);
+  const onLogoTap = useLogoTaps();
+
+  useEffect(() => {
+    if (analyticsAnswered()) return;
+    const timer = setTimeout(() => setAsking("kid"), 900);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(false), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   return (
     <div id="scr">
-      <div className="s-scene">
+      <div className="s-scene" inert={asking !== null}>
         <Starfield fill="#0b1030" />
         <div className="m-grid">
           <header className="m-head">
-            <div className="m-brand">
+            <div className="m-brand" onClick={onLogoTap}>
               <Robot robot={robotOf(pilot)} />
               <b>{pilot && pilot.name ? `Hoi ${pilot.name}!` : "Bliep"}</b>
             </div>
@@ -151,9 +176,45 @@ export function MissionControl({ onStarMap, onMission, onDrawingBoard, onSwitchP
             >
               Speelt er iemand anders? · <u>wissel van piloot</u>
             </button>
+            <button
+              className="m-tel"
+              ref={analyticsButton}
+              onClick={() => {
+                click();
+                setAsking("parent");
+              }}
+            >
+              {analyticsEnabled() ? "Bliep telt mee" : "Bliep telt niet mee"} · <u>aanpassen</u>
+            </button>
+            {showInstall && (
+              <button
+                className="m-install panel"
+                onClick={() => {
+                  if (canInstall) promptInstall();
+                  else setToast(true);
+                }}
+              >
+                <Html html={homeIcon} />
+                <span>
+                  <b>Zet Bliep op je beginscherm</b>
+                  <small>Dan werkt hij ook zonder internet</small>
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
+      {toast && <div className="m-toast panel">Tik in Safari op Deel en kies Zet op beginscherm.</div>}
+      {asking && (
+        <AskAnalytics
+          parent={asking === "parent"}
+          onDone={() => {
+            const parent = asking === "parent";
+            setAsking(null);
+            if (parent) setTimeout(() => analyticsButton.current?.focus());
+          }}
+        />
+      )}
     </div>
   );
 }
