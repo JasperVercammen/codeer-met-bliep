@@ -52,7 +52,7 @@ If a game cannot show one of the combined skills, the mission falls back to Blie
 
 ## What a child knows (`MathConfig`)
 
-Set by a parent or teacher on "Wat kent {name} al?":
+Set on "Wat kent {name} al?", reachable from the maths map by anyone, with no parent check:
 
 - **Numbers up to** 10, 20 or 100.
 - **Operations**: +, −, ×, :. With only + on, every generated sum is a sum; with only −, a difference.
@@ -67,6 +67,5 @@ The settings screen shows six example sums and which planets are open, both live
 ## Open questions
 
 - Per pilot, or per device? The prototype keeps one config in memory.
-- Should the settings sit behind the parent check that guards analytics?
 - Star rules for timed rounds: currently 15 hits per minute for ★★★ and 8 for ★★, scaled to the round length.
 - Daily missions for maths: three meteor rounds drawn from the config, like the coding daily missions?
