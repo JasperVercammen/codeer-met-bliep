@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { space } from "../canvas/space.js";
+import { space, type SpaceHandle } from "../canvas/space.js";
 import { beep } from "../../core/sound.ts";
 import { FIRST_DAILY, MISSIONS } from "../../universes/coding/levels/index.ts";
 import type { Progress } from "../../universes/coding/types.ts";
@@ -12,6 +12,9 @@ export interface SpaceOptions {
   labels?: boolean;
   back?: number;
   hy?: number;
+  fw?: number;
+  camY?: number;
+  zoomStart?: boolean;
 }
 
 interface Props {
@@ -19,17 +22,20 @@ interface Props {
   lastMission: number | null;
   allOpen: boolean;
   options: SpaceOptions;
+  className?: string;
+  onReady?: (scene: SpaceHandle, canvas: HTMLCanvasElement) => (() => void) | void;
 }
 
-export function SpaceScene({ progress, lastMission, allOpen, options }: Props) {
+export function SpaceScene({ progress, lastMission, allOpen, options, className = "", onReady }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef({ progress, lastMission, allOpen });
   live.current = { progress, lastMission, allOpen };
 
   useEffect(() => {
-    if (!canvas.current || !canvas.current.getContext("2d")) return;
+    const element = canvas.current;
+    if (!element || !element.getContext("2d")) return;
     const scene = space(
-      canvas.current,
+      element,
       {
         count: FIRST_DAILY,
         missions: MISSIONS,
@@ -41,10 +47,12 @@ export function SpaceScene({ progress, lastMission, allOpen, options }: Props) {
       },
       options,
     );
+    const cleanup = onReady && onReady(scene, element);
     return () => {
       scene.stopped = true;
+      if (cleanup) cleanup();
     };
   }, []);
 
-  return <canvas ref={canvas} className="s-canvas" />;
+  return <canvas ref={canvas} className={"s-canvas" + (className ? " " + className : "")} />;
 }
