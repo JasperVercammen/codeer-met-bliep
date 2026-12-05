@@ -17,7 +17,7 @@ export const MAX_PILOTS = 8;
 
 const PILOTS_KEY = "bliep-piloten";
 const FIRST_PILOT = "p0";
-const LEGACY_NAME_KEY = "bliep-naam";
+const FIRST_PILOT_NAME_KEY = "bliep-naam";
 const PER_PILOT_KEYS = ["bliep-v1", "bliep-laatste", "bliep-uitleg"];
 
 function storedKeys(): string[] {
@@ -41,9 +41,9 @@ function readPilots(): PilotList | null {
 
 function rebuildFromProgress(): PilotList {
   const list: Pilot[] = [];
-  const legacyName = readItem(LEGACY_NAME_KEY);
-  if (legacyName || PER_PILOT_KEYS.some(key => readItem(key)))
-    list.push({ id: FIRST_PILOT, name: legacyName || "Piloot", robot: 0 });
+  const firstPilotName = readItem(FIRST_PILOT_NAME_KEY);
+  if (firstPilotName || PER_PILOT_KEYS.some(key => readItem(key)))
+    list.push({ id: FIRST_PILOT, name: firstPilotName || "Piloot", robot: 0 });
   const ids = new Set(
     storedKeys()
       .filter(key => PER_PILOT_KEYS.some(base => key.startsWith(base + "~")))
@@ -105,19 +105,19 @@ export function setActivePilot(pilotId: string) {
   return save();
 }
 
-export function addPilot(name: string, robot: number): Pilot | null {
+export function addPilot(name: string, robot: number, activate = true): Pilot | null {
   refresh();
   const used = new Set(pilots.list.map(pilot => pilot.id));
   let id = FIRST_PILOT;
   let attempt = pilots.list.length;
   while (used.has(id)) id = "p" + Date.now().toString(36) + attempt++;
   const pilot = { id, name, robot };
-  const previous = pilots.active;
+  const before = pilots;
   pilots.list.push(pilot);
-  pilots.active = id;
+  if (activate) pilots.active = id;
   if (save()) return pilot;
-  pilots.list.pop();
-  pilots.active = previous;
+  pilots = { active: before.active, list: before.list.filter(other => other.id !== id) };
+  signal.emit();
   return null;
 }
 
@@ -127,13 +127,13 @@ export function updatePilot(pilotId: string, changes: Partial<Pilot>) {
   if (!pilot) return;
   Object.assign(pilot, changes);
   save();
-  if (pilotId === FIRST_PILOT && changes.name) writeItem(LEGACY_NAME_KEY, changes.name);
+  if (pilotId === FIRST_PILOT && changes.name) writeItem(FIRST_PILOT_NAME_KEY, changes.name);
 }
 
 export function removePilot(pilotId: string) {
   refresh();
   PER_PILOT_KEYS.forEach(base => removeItem(keyFor(base, pilotId)));
-  if (pilotId === FIRST_PILOT) removeItem(LEGACY_NAME_KEY);
+  if (pilotId === FIRST_PILOT) removeItem(FIRST_PILOT_NAME_KEY);
   pilots.list = pilots.list.filter(pilot => pilot.id !== pilotId);
   withValidActive(pilots);
   save();
