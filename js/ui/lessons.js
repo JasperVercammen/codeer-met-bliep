@@ -1,4 +1,4 @@
-import { robotSVG } from "./art.js";
+import { robotSVG } from "../../src/app/art.js";
 import { DIR_ORDER, ICON, JOIN_LABEL, LABEL, clauseText, condText } from "../../src/universes/coding/defs.ts";
 import { parseBoard } from "../../src/universes/coding/engine.ts";
 import { cardOf } from "../../src/universes/coding/features.ts";

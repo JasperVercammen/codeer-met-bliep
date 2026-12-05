@@ -1,5 +1,5 @@
 import { G } from "../api.js";
-import { homeIcon, penIcon, planetCSS, robotSVG, starSVG } from "./art.js";
+import { homeIcon, penIcon, planetCSS, robotSVG, starSVG } from "../../src/app/art.js";
 import { bliepSVG } from "./lessons.js";
 import { space, twinkle } from "./space.js";
 import { $, sleep } from "../util.js";
