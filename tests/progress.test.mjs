@@ -3,7 +3,16 @@ import assert from "node:assert/strict";
 import "./storage.mjs";
 import { rankOf, rankPercent } from "../src/core/ranks.ts";
 import { FIRST_DAILY, MISSIONS } from "../src/universes/coding/levels/index.ts";
-import { currentMission, isUnlocked, planets, streak, thisWeek, totalStars } from "../src/universes/coding/progress.ts";
+import {
+  currentMission,
+  isUnlocked,
+  planets,
+  readProgress,
+  recordStars,
+  streak,
+  thisWeek,
+  totalStars,
+} from "../src/universes/coding/progress.ts";
 
 const id = i => MISSIONS[i].id;
 
@@ -57,4 +66,12 @@ test("the week strip starts on Monday", () => {
 test("every planet has ten missions", () => {
   assert.equal(planets().length, 10);
   planets().forEach(p => assert.equal(p.missions.length, 10, p.name));
+});
+
+test("a mission keeps its best score", () => {
+  assert.equal(recordStars("best", id(0), 2), 0);
+  assert.equal(recordStars("best", id(0), 1), 2);
+  assert.equal(readProgress("best")[id(0)], 2);
+  recordStars("best", id(0), 3);
+  assert.equal(readProgress("best")[id(0)], 3);
 });

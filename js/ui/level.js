@@ -44,16 +44,16 @@ export function setMode(m){
 }
 $("#example").addEventListener("click",()=>{
   if(S.running)return;
-  const L=(t,n)=>({id:nextId(),type:"loop",n,src:"num",body:[{id:nextId(),type:t}]});
+  const L=(t,times)=>({id:nextId(),type:"loop",times,source:"num",body:[{id:nextId(),type:t}]});
   S.exampleIdx=(S.exampleIdx+1)%2;
   if(S.exampleIdx===0){
-    const T=t=>({id:nextId(),type:"loop",n:3,src:"var",body:[{id:nextId(),type:t}]});
+    const T=t=>({id:nextId(),type:"loop",times:3,source:"var",body:[{id:nextId(),type:t}]});
     fns.draw.length=0;
     programs.draw=[
-      {id:nextId(),type:"setvar",v:1},
-      {id:nextId(),type:"loop",n:5,src:"num",body:[
-        {id:nextId(),type:"color",c:0},T("right"),T("down"),{id:nextId(),type:"incvar"},
-        {id:nextId(),type:"color",c:2},T("left"),T("up"),{id:nextId(),type:"incvar"}
+      {id:nextId(),type:"setvar",value:1},
+      {id:nextId(),type:"loop",times:5,source:"num",body:[
+        {id:nextId(),type:"color",color:0},T("right"),T("down"),{id:nextId(),type:"incvar"},
+        {id:nextId(),type:"color",color:2},T("left"),T("up"),{id:nextId(),type:"incvar"}
       ]}
     ];
     S.target=null;edited();say("Dit voorbeeld tekent een spiraal met de teller: elke kant wordt een stapje langer. Druk op Start!");
@@ -62,10 +62,10 @@ $("#example").addEventListener("click",()=>{
   fns.draw.length=0;
   fns.draw.push(L("up",2),L("right",2),L("down",2),L("left",2));
   programs.draw=[
-    {id:nextId(),type:"color",c:0},{id:nextId(),type:"func"},
+    {id:nextId(),type:"color",color:0},{id:nextId(),type:"func"},
     {id:nextId(),type:"up"},{id:nextId(),type:"left"},
-    {id:nextId(),type:"color",c:2},
-    {id:nextId(),type:"loop",n:2,src:"num",body:[{id:nextId(),type:"func"},{id:nextId(),type:"right"},{id:nextId(),type:"right"},{id:nextId(),type:"right"}]}
+    {id:nextId(),type:"color",color:2},
+    {id:nextId(),type:"loop",times:2,source:"num",body:[{id:nextId(),type:"func"},{id:nextId(),type:"right"},{id:nextId(),type:"right"},{id:nextId(),type:"right"}]}
   ];
   S.target=null;edited();say("Dit voorbeeld gebruikt een toverblok dat een vierkantje tekent. Druk op Start! Verander daarna de getallen.");
 });

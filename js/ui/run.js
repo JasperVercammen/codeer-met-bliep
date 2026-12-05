@@ -2,7 +2,7 @@ import { hasLooseRepeat, play, scoreFor, world } from "../../src/universes/codin
 import { walkthroughOf } from "../../src/universes/coding/levels/daily.ts";
 import { NUDGES } from "../../src/universes/coding/levels/index.ts";
 import { changesFor, fixPar, fixScore } from "../../src/universes/coding/program.ts";
-import { total } from "../../src/universes/coding/editing.ts";
+import { total } from "../editing.js";
 import { beep, failSound, stepSounds } from "../sound.js";
 import { S, cur, curFn, level, progress, save } from "../state.js";
 import { renderProgram } from "./blocks.js";

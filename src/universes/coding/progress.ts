@@ -43,6 +43,13 @@ export function saveProgress(pilotId: string | null, progress: Progress) {
   signal.emit();
 }
 
+export function recordStars(pilotId: string | null, missionId: string, stars: number) {
+  const progress = readProgress(pilotId);
+  const previous = progress[missionId] || 0;
+  saveProgress(pilotId, { ...progress, [missionId]: Math.max(previous, stars) });
+  return previous;
+}
+
 export function writeLastMission(pilotId: string | null, index: number) {
   writeItem(storageKey(LAST_MISSION_KEY, pilotId), String(index));
 }
