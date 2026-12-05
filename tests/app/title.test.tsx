@@ -147,3 +147,14 @@ test("the active pilot gets focus with a keyboard but not on a touch screen", as
   await renderTitle();
   expect(document.activeElement).toBe(document.body);
 });
+
+test("the language picker switches the game to English and is remembered", async () => {
+  const { user } = await renderTitle();
+  await user.click(screen.getByRole("button", { name: "English" }));
+  expect(screen.getByText("What's your name, pilot?")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Launch" })).toBeTruthy();
+  expect(localStorage.getItem("bliep-taal")).toBe("en");
+  expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("true");
+  await user.click(screen.getByRole("button", { name: "Nederlands" }));
+  expect(screen.getByText("Hoe heet jij, piloot?")).toBeTruthy();
+});

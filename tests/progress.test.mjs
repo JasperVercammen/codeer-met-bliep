@@ -50,15 +50,15 @@ test("the streak counts days in a row with a daily mission", () => {
 test("the week strip starts on Monday", () => {
   const week = thisWeek({ "daily-2026-02-02-e": 1 }, "2026-02-04");
   assert.deepEqual(
-    week.map(d => [d.label, d.played, d.today, d.future]),
+    week.map(d => [d.played, d.today, d.future]),
     [
-      ["m", true, false, false],
-      ["d", false, false, false],
-      ["w", false, true, false],
-      ["d", false, false, true],
-      ["v", false, false, true],
-      ["z", false, false, true],
-      ["z", false, false, true],
+      [true, false, false],
+      [false, false, false],
+      [false, true, false],
+      [false, false, true],
+      [false, false, true],
+      [false, false, true],
+      [false, false, true],
     ],
   );
 });

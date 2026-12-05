@@ -1,9 +1,10 @@
 import { setSoundOn } from "../../core/settings.ts";
 import { playTone } from "../../core/sound.ts";
-import { useSettings } from "../hooks.ts";
+import { useSettings, useT } from "../hooks.ts";
 
 export function SoundButton({ className = "" }: { className?: string }) {
   const { soundOn } = useSettings();
+  const t = useT();
   const toggle = () => {
     setSoundOn(!soundOn);
     if (!soundOn) playTone(660, 0.08, "sine", 0.05);
@@ -11,7 +12,7 @@ export function SoundButton({ className = "" }: { className?: string }) {
   return (
     <button
       className={"iconbtn sndbtn " + className}
-      aria-label={soundOn ? "Geluid uit" : "Geluid aan"}
+      aria-label={t(soundOn ? "sound.off" : "sound.on")}
       aria-pressed={!soundOn}
       onClick={toggle}
     >

@@ -1256,6 +1256,25 @@ body:not(.playing) .app {
   color: var(--coral);
   font-weight: 800;
 }
+.t-lang {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.t-lang button {
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--ink-soft);
+  font: 700 0.85rem var(--body);
+  cursor: pointer;
+}
+.t-lang button[aria-pressed="true"] {
+  border-color: var(--line);
+  color: var(--text);
+}
 .t-other {
   display: block;
   margin: 14px auto 0;

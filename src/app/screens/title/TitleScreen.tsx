@@ -7,7 +7,9 @@ import { FIRST_DAILY, PLANET_NAMES } from "../../../universes/coding/levels/inde
 import { readLastMission, readProgress } from "../../../universes/coding/progress.ts";
 import { Robot } from "../../components/Robot.tsx";
 import { SpaceScene } from "../../components/SpaceScene.tsx";
-import { usePilots, useSettings } from "../../hooks.ts";
+import { usePilots, useSettings, useT } from "../../hooks.ts";
+import { Rich } from "../../components/Rich.tsx";
+import { LanguagePicker } from "./LanguagePicker.tsx";
 import { PilotForm } from "./PilotForm.tsx";
 import { PilotPicker } from "./PilotPicker.tsx";
 import { RemovePilot } from "./RemovePilot.tsx";
@@ -39,6 +41,7 @@ interface Props {
 export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) {
   const { list: pilots, active } = usePilots();
   const { allOpen } = useSettings();
+  const t = useT();
   const [view, setView] = useState<View>(() => pickView());
   const [editing, setEditing] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -62,7 +65,7 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
         await sleep(COUNT_MS);
       }
       if (cancelled) return;
-      setCount("GO!");
+      setCount(t("title.go"));
       beep(880, 0.25, "square", 0.05);
       for (let i = 0; i < 10; i++) beep(90 + i * 30, 0.12, "sawtooth", 0.03, i * 0.08);
       const start = performance.now();
@@ -162,10 +165,10 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
                 <Robot robot={ROBOTS[0]} />
               </span>
               <h1>
-                Codeer met <span>Bliep</span>
+                <Rich k="title.heading" />
               </h1>
             </div>
-            <p className="t-sub">Programmeer je raket langs {Object.keys(PLANET_NAMES).length} planeten</p>
+            <p className="t-sub">{t("title.subtitle", { count: Object.keys(PLANET_NAMES).length })}</p>
             <div className="t-body" onKeyDown={onKeyDown}>
               {shown.kind === "pick" && (
                 <PilotPicker
@@ -219,8 +222,9 @@ export function TitleScreen({ launching = false, onLaunch, onLaunched }: Props) 
               )}
             </div>
             <p className="t-err" role="alert" hidden={!storageFailed}>
-              Bliep kan op dit toestel niets bewaren. Vraag een grote mens om hulp.
+              {t("title.storageFailed")}
             </p>
+            <LanguagePicker />
           </div>
         </div>
         <div className="t-count">{count && <span>{count}</span>}</div>

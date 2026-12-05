@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Pilot } from "../../../core/types.ts";
-import { ROBOTS } from "../../../core/pilots.ts";
+import { ROBOTS, robotLabel } from "../../../core/pilots.ts";
+import { useT } from "../../hooks.ts";
 import { beep } from "../../../core/sound.ts";
 import { Robot } from "../../components/Robot.tsx";
 import { shake } from "../../components/feedback.ts";
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRemove }: Props) {
+  const t = useT();
   const [name, setName] = useState(pilot ? pilot.name : "");
   const [robot, setRobot] = useState(pilot && ROBOTS[pilot.robot] ? pilot.robot : pilot ? 0 : defaultRobot);
   const input = useRef<HTMLInputElement>(null);
@@ -56,7 +58,7 @@ export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRe
   return (
     <form className="t-form" onSubmit={submit}>
       <label ref={label} className="kicker" htmlFor="t-name" tabIndex={-1}>
-        {pilot ? "Pas je piloot aan" : "Hoe heet jij, piloot?"}
+        {t(pilot ? "pilotForm.editTitle" : "pilotForm.newTitle")}
       </label>
       <div className="t-row">
         <input
@@ -64,13 +66,13 @@ export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRe
           id="t-name"
           maxLength={16}
           autoComplete="off"
-          placeholder="Jouw naam"
+          placeholder={t("pilotForm.namePlaceholder")}
           value={name}
           onChange={event => setName(event.target.value)}
         />
       </div>
       <p className="kicker t-rlbl" id="t-rlbl">
-        Kies je robot
+        {t("pilotForm.chooseRobot")}
       </p>
       <div
         ref={robots}
@@ -85,7 +87,7 @@ export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRe
             type="button"
             role="radio"
             data-robot={index}
-            aria-label={colors.label}
+            aria-label={robotLabel(colors)}
             aria-checked={index === robot}
             tabIndex={index === robot ? 0 : -1}
             onClick={() => choose(index)}
@@ -97,14 +99,14 @@ export function PilotForm({ pilot, defaultRobot, canGoBack, onSave, onBack, onRe
       <div className="t-btns">
         {canGoBack && (
           <button type="button" className="sbtn" onClick={onBack}>
-            Terug
+            {t("common.back")}
           </button>
         )}
-        <button className="sbtn go">{pilot ? "Bewaar" : "Lanceer"}</button>
+        <button className="sbtn go">{t(pilot ? "pilotForm.save" : "pilotForm.launch")}</button>
       </div>
       {pilot && (
         <button type="button" className="t-other" onClick={onRemove}>
-          Piloot verwijderen
+          {t("pilotForm.remove")}
         </button>
       )}
     </form>

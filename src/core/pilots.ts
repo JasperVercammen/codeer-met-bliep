@@ -1,17 +1,20 @@
 import type { Pilot, PilotList } from "./types.ts";
+import { t } from "./i18n/index.ts";
 import { createSignal, onStorageChange, readItem, removeItem, writeItem } from "./store.ts";
 
 export const ROBOTS = [
-  { body: "#f2f5f7", eyes: "#ffc93c", ball: "#ff6b57", extra: "", label: "Witte robot" },
-  { body: "#8fe3b5", eyes: "#7cf3ff", ball: "#ffc93c", extra: "ears", label: "Groene robot" },
-  { body: "#ffd95a", eyes: "#ff8fc8", ball: "#3d7bff", extra: "duo", label: "Gele robot" },
-  { body: "#ff9ccf", eyes: "#ffe27a", ball: "#8b5cf6", extra: "ears", label: "Roze robot" },
-  { body: "#8ec5ff", eyes: "#b6ff5c", ball: "#ff7a1a", extra: "", label: "Blauwe robot" },
-  { body: "#ffad66", eyes: "#7cf3ff", ball: "#2bb673", extra: "duo", label: "Oranje robot" },
-  { body: "#c3adff", eyes: "#ffe27a", ball: "#ff6fb5", extra: "ears", label: "Paarse robot" },
-  { body: "#b8c2cc", eyes: "#ff6b57", ball: "#ffc93c", extra: "duo", label: "Zilveren robot" },
-];
+  { body: "#f2f5f7", eyes: "#ffc93c", ball: "#ff6b57", extra: "", color: "white" },
+  { body: "#8fe3b5", eyes: "#7cf3ff", ball: "#ffc93c", extra: "ears", color: "green" },
+  { body: "#ffd95a", eyes: "#ff8fc8", ball: "#3d7bff", extra: "duo", color: "yellow" },
+  { body: "#ff9ccf", eyes: "#ffe27a", ball: "#8b5cf6", extra: "ears", color: "pink" },
+  { body: "#8ec5ff", eyes: "#b6ff5c", ball: "#ff7a1a", extra: "", color: "blue" },
+  { body: "#ffad66", eyes: "#7cf3ff", ball: "#2bb673", extra: "duo", color: "orange" },
+  { body: "#c3adff", eyes: "#ffe27a", ball: "#ff6fb5", extra: "ears", color: "purple" },
+  { body: "#b8c2cc", eyes: "#ff6b57", ball: "#ffc93c", extra: "duo", color: "silver" },
+] as const;
 export type Robot = (typeof ROBOTS)[number];
+
+export const robotLabel = (robot: Robot) => t(`robot.${robot.color}`);
 
 export const MAX_PILOTS = 8;
 

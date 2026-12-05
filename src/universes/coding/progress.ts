@@ -114,7 +114,6 @@ export function streak(progress: Progress, today = TODAY) {
 }
 
 export interface WeekDay {
-  label: string;
   played: boolean;
   today: boolean;
   future: boolean;
@@ -124,9 +123,9 @@ export function thisWeek(progress: Progress, today = TODAY): WeekDay[] {
   const days = dailyDays(progress);
   const now = new Date(today + "T12:00:00");
   const weekday = (now.getDay() + 6) % 7;
-  return [..."mdwdvzz"].map((label, k) => {
+  return Array.from({ length: 7 }, (_, k) => {
     const day = new Date(now);
     day.setDate(now.getDate() - weekday + k);
-    return { label, played: days.has(dateKey(day)), today: k === weekday, future: k > weekday };
+    return { played: days.has(dateKey(day)), today: k === weekday, future: k > weekday };
   });
 }

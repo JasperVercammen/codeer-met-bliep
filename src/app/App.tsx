@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { recordEvent, recordMissionEvent } from "../core/analytics.ts";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
@@ -11,6 +11,7 @@ import { MissionControl } from "./screens/missionControl/MissionControl.tsx";
 import { StarMap } from "./screens/starMap/StarMap.tsx";
 import { TitleScreen } from "./screens/title/TitleScreen.tsx";
 import { useTypedSecret } from "./extras/secret.ts";
+import { useSettings } from "./hooks.ts";
 
 export type Screen =
   | { name: "title"; launching: boolean }
@@ -27,6 +28,10 @@ const pilotId = () => {
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "title", launching: false });
   useTypedSecret();
+  const { language } = useSettings();
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const playMission = (index: number) => {
     const mission = MISSIONS[index];

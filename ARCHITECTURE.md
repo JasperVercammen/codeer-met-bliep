@@ -9,7 +9,7 @@ index.html ─▶ src/app/main.tsx ─▶ App ─▶ screens ─┬─▶ src/ap
                          ▲
         hooks.ts (useSyncExternalStore)
                          │
-src/core            pilots, settings, store, sound, ranks, analytics
+src/core            pilots, settings, store, sound, ranks, analytics, i18n
 src/universes/coding engine, program, editing, levels, progress, features, lessons, defs
 ```
 
@@ -18,7 +18,8 @@ src/universes/coding engine, program, editing, levels, progress, features, lesso
 **`src/core/`**: things every universe shares. Plain TypeScript modules with no React. They own their state, write it to `localStorage` and tell listeners through a small signal (`store.ts`). They also listen to `storage` events, so two open tabs stay in sync.
 
 - `pilots.ts`: the pilots on this device and which one is playing. Per-pilot keys are `bliep-v1`, `bliep-laatste` and `bliep-uitleg`, with a `~<pilotId>` suffix for every pilot except the first.
-- `settings.ts`: sound (`bliep-geluid`) and all planets open (`bliep-alles`).
+- `settings.ts`: sound (`bliep-geluid`), all planets open (`bliep-alles`) and the language (`bliep-taal`, defaulting to the browser language).
+- `i18n/`: `t(key, params)` with one dictionary per language (`nl.ts`, `en.ts`); entries with `one`/`other` are plurals picked by `Intl.PluralRules`. `nl.ts` defines the keys and `en.ts` must have all of them. See [ADR 0006](docs/adr/0006-internationalisation-with-own-dictionaries.md).
 - `analytics.ts`: opt-in counting via GoatCounter (`bliep-tellen`). See [ADR 0002](docs/adr/0002-opt-in-anonymous-counting.md).
 - `sound.ts`, `ranks.ts`, `store.ts`.
 
@@ -33,7 +34,7 @@ src/universes/coding engine, program, editing, levels, progress, features, lesso
 **`src/app/`**: the React UI.
 
 - `App.tsx` holds the current screen (title → mission control → star map → mission → finish) and saves stars when a mission is won.
-- `hooks.ts` exposes core state to React with `useSyncExternalStore`. There is no state library.
+- `hooks.ts` exposes core state to React with `useSyncExternalStore`. There is no state library. `useT()` returns `t` and re-renders the component when the language changes; `components/Rich.tsx` renders a translation with `<b>`, `<u>` or custom tags.
 - `coding/session.ts` (`MissionSession`) is the state of one open mission or the drawing board: the program, the selected drop target, the run loop, hints and messages. Components subscribe to it with `useSyncExternalStore`. Programs are kept per mission in memory while the page is open.
 - `screens/` holds the title (pilots), mission control and star map screens; `components/` the pieces they share (starfield, robots, sound button, click and shake feedback).
 - `extras/` holds the analytics question, the secret code and the home-screen install.

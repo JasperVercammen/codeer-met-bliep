@@ -1,6 +1,6 @@
 # 0006. Internationalisation with our own dictionaries
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
 - Discussion: [#16](https://github.com/JasperVercammen/codeer-met-bliep/issues/16)
 
