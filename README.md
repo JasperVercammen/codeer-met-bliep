@@ -145,7 +145,7 @@ De gebouwde versie, met service worker, bekijk je met `npm run build` en daarna 
 | `src/universes/coding/features.ts` | Welke blokken een missie gebruikt en welke nieuw zijn |
 | `src/universes/coding/lessons.ts` | De uitleg bij nieuwe blokken: tekst, oefenborden en controle |
 | `src/universes/coding/levels/` | Eén bestand per planeet (`01-stappen.ts` … `10-tweeling.ts`), `generators.ts` voor willekeurige borden, `daily.ts` voor de uitdagingen van de dag, `index.ts` zet alles op een rij |
-| `src/app/` | Wat je ziet, in React: start en service worker (`main.tsx`), de schermen en hoe je ertussen wisselt (`App.tsx`), alle opmaak (`game.css`), titel en piloten (`screens/title/`), missiecentrum (`screens/missionControl/`), sterrenkaart (`screens/starMap/`), het missiescherm en het finishscherm (`coding/`: `session.ts` houdt het programma en het uitvoeren bij, `messages.ts` maakt de foutmeldingen, `sounds.ts` de geluidjes bij de engine-gebeurtenissen, `drag.ts` het slepen van blokken, `Lessons.tsx` de uitleg met kijk- en oefenbord), hooks over de kern (`hooks.ts`), de vraag om mee te tellen, de geheime code en de knop voor het beginscherm (`extras/`), de tekeningen van ruimte, sterren en speelbord (`canvas/`) en tekeningen zoals de robots (`art.js`) |
+| `src/app/` | Wat je ziet, in React: start en service worker (`main.tsx`), de schermen (`App.tsx`, `screens/`, `coding/`) en alle opmaak (`game.css`). Zie [ARCHITECTURE.md](ARCHITECTURE.md) voor wat waar staat. |
 | `vite.config.js` | Bouwen met Vite, de service worker voor offline spelen (gemaakt door `vite-plugin-pwa`) en de tests (Vitest) |
 | `public/manifest.webmanifest` | App-gegevens voor installeren op het beginscherm |
 | `public/icons/` | App-iconen |

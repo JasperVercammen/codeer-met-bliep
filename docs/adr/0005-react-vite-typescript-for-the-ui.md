@@ -14,10 +14,10 @@ The game logic is not fully separate from the UI: `engine.js` and `program.js` r
 
 ### UI
 
-- Rebuild the UI layer (`js/ui/`, `index.html`, `css/`) as React components, built with Vite, in TypeScript.
-- No state library. Pilots, progress and settings stay plain TypeScript modules, exposed to React through small `useSyncExternalStore` hooks. `S` and `G` are not ported.
-- The canvas drawing (star map, board) is wrapped as-is in components that own a canvas ref.
-- Generate the service worker with a Vite PWA plugin; deploy to GitHub Pages with a GitHub Action.
+- The UI is built from React components, with Vite, in TypeScript.
+- No state library. Pilots, progress and settings are plain TypeScript modules, exposed to React through small `useSyncExternalStore` hooks. `S` and `G` are not ported.
+- The canvas drawing (star map, board) lives in components that own a canvas ref.
+- A Vite PWA plugin generates the service worker; a GitHub Action deploys to GitHub Pages.
 
 ### Core
 
@@ -43,18 +43,10 @@ Code is written in English, using the terms in the [glossary](../../GLOSSARY.md)
 - Offline play and installing as an app.
 - The secret code, `?dag=`, the sound setting, drag-and-drop on tablets.
 
-### Steps
-
-1. Vite, TypeScript, Vitest, the PWA plugin and the deploy Action, with the core ported as above and the existing string UI still running on top. Merged and deployed on its own.
-2. Title, pilots, mission control, star map in React.
-3. Mission screen: board, blocks, drag, run, hints, lessons, drawing board.
-4. Remove the old UI, write `ARCHITECTURE.md`, update the README.
-
 ## Consequences
 
 - Components with names and clear inputs are easier to discuss and change, and well-known patterns help both people and AI assistants.
 - The core runs without a browser and without React, so the maths universe can reuse pilots, stars and progress directly.
 - Golden traces make refactoring the engine safe now and later.
-- Step 1 tests the build, offline support, storage and deploy before any React lands.
-- A build step: the game no longer runs by just serving the folder.
+- A build step: serving the folder is not enough to run the game.
 - Dependencies to keep up to date.

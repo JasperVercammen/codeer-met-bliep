@@ -9,7 +9,6 @@ body {
 img {
   max-width: 100%;
 }
-/* Layout: speelbord links als "werkbank", blokken + programma rechts; stapelt op telefoon */
 :root {
   --ink: #1d2b3a;
   --ink-soft: #9aa6b4;
@@ -567,9 +566,6 @@ body.playing .mute {
 .k-while > .loop-body {
   border-color: #9fd9b1;
 }
-.t-while {
-  background: var(--leaf);
-}
 .chip.t-wait,
 .blk.t-wait {
   background: var(--ink-soft);
@@ -878,7 +874,6 @@ body.playing .mute {
     animation: none;
   }
 }
-/* Schermen: titel, missiecentrum, sterrenkaart, winst */
 body:not(.playing) .app {
   display: none;
 }
