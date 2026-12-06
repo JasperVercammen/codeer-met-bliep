@@ -67,6 +67,9 @@ export function rockRows(rand = Math.random) {
       used.add(x - 1);
       used.add(x);
       used.add(x + 1);
+      // A bottom rock under x + 2 would send a plain "try up, else down" loop back up onto the
+      // star, so an earlier mission's solution would also solve this board.
+      used.add(x + 2);
     }
     const freeBot = [...Array(W).keys()].filter(x => !used.has(x));
     if (freeBot.length && rand() < 0.7) bot[freeBot[rnd(freeBot.length)]] = "#";
