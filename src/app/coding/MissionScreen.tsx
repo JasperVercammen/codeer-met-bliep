@@ -292,7 +292,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   <StopIcon />
                   <span className="lbl">{t(session.running ? "mission.stop" : "mission.start")}</span>
                 </button>
-                <button className="btn" onClick={() => session.hint()}>
+                <button className="btn" id="hint" onClick={() => session.hint()}>
                   <HintIcon />
                   {t("mission.hint")}
                 </button>
@@ -318,6 +318,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                 )}
                 <button
                   className={"btn" + (fix ? " reset" : "")}
+                  id="clear"
                   aria-label={t(fix ? "mission.resetBroken" : "mission.clearAll")}
                   onClick={() => session.clear()}
                 >
