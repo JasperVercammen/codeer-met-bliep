@@ -1,42 +1,3 @@
-.pr-switch {
-  position: fixed;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  background: #fff;
-  color: #111;
-  border-radius: 999px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-  font:
-    600 13px system-ui,
-    sans-serif;
-  white-space: nowrap;
-  opacity: 0.35;
-  transition: opacity 0.2s;
-}
-.pr-switch:hover,
-.pr-switch:focus-within {
-  opacity: 1;
-}
-.pr-switch button,
-.pr-switch select {
-  border: 0;
-  background: #111;
-  color: #fff;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-.pr-switch span {
-  min-width: 230px;
-  text-align: center;
-}
 .pr-small {
   font-size: 0.8rem;
   color: var(--ink-soft);
@@ -87,7 +48,7 @@
   padding: 16px 34px;
   font-size: 1.5rem;
 }
-.pr-btn.ghost {
+.pr-btn.pr-ghost {
   background: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
 }
@@ -98,7 +59,10 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 24px clamp(18px, 4vw, 48px) 40px;
+  padding: 24px clamp(18px, 4vw, 48px) calc(40px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .pr-ghead {
   display: flex;
@@ -326,10 +290,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 20px 26px 74px;
+  padding: 20px 26px calc(24px + env(safe-area-inset-bottom));
   max-width: 1180px;
   margin: 0 auto;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .pr-hhead {
   display: flex;
@@ -353,14 +318,18 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px 24px 72px;
+  padding: 18px 24px calc(24px + env(safe-area-inset-bottom));
   max-width: 1100px;
   margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .pr-lhead {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
 }
 .pr-back {
   width: 48px;
@@ -376,7 +345,7 @@
 .pr-ltitle {
   display: flex;
   flex-direction: column;
-  margin-right: auto;
+  min-width: 0;
 }
 .pr-ltitle .kicker {
   color: var(--ink-soft);
@@ -444,10 +413,21 @@
 }
 .pr-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+/* margin: auto centres a game, and lets it scroll from its top when it is taller than the screen */
+.pr-stage > * {
+  margin: auto;
+}
+.pr-level.fill .pr-stage {
+  flex: 1 1 0;
+  min-height: 340px;
+}
+.pr-status {
+  display: flex;
+  margin-left: auto;
 }
 .pr-finish {
   position: absolute;
@@ -485,6 +465,8 @@
 }
 .pr-finbtns {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 6px;
 }
@@ -689,9 +671,17 @@
   color: #fff;
   animation: pr-pop 0.3s;
 }
+.pr-trackwrap {
+  width: 100%;
+  padding: 0 32px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
 .pr-track {
   position: relative;
-  width: calc(100% - 60px);
+  width: 100%;
+  min-width: calc(var(--stones, 21) * 44px);
   height: 190px;
 }
 .pr-arcs {
@@ -813,7 +803,7 @@
   background: radial-gradient(circle at 35% 30%, #ff9a8a, var(--coral) 70%);
   animation: pr-shake 0.3s;
 }
-.pr-stones button.right {
+.pr-stones button.correct {
   background: radial-gradient(circle at 35% 30%, #7de8ad, var(--green) 70%);
   box-shadow:
     0 4px 0 #136b41,
@@ -1064,6 +1054,7 @@
 .pr-sky {
   position: absolute;
   inset: 0 0 92px;
+  container-type: size;
 }
 .pr-meteor {
   position: absolute;
@@ -1101,7 +1092,7 @@
 }
 .pr-meteor b {
   position: relative;
-  font: 800 2.2rem var(--display);
+  font: 800 clamp(1.1rem, 6.5cqi, 2.2rem) var(--display);
   color: #fff;
   text-shadow:
     0 2px 0 #2a160b,
@@ -1391,9 +1382,16 @@
     transform 0.15s,
     box-shadow 0.15s;
 }
-.pr-mtile:hover {
+.pr-mtile:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.pr-mtile.locked {
+  opacity: 0.45;
+  cursor: default;
+}
+.pr-mtile.locked .pr-mnr {
+  font-size: 0.9rem;
 }
 .pr-mnr {
   display: grid;
@@ -1474,10 +1472,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 22px 26px 74px;
+  padding: 22px 26px calc(24px + env(safe-area-inset-bottom));
   max-width: 1100px;
   margin: 0 auto;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .pr-setgrid {
   display: grid;
@@ -1688,10 +1687,9 @@
   }
 }
 .pr-rowsum {
-  position: absolute;
-  right: -40px;
-  top: 50%;
-  translate: 0 -50%;
+  align-self: center;
+  min-width: 3ch;
+  margin-left: 6px;
   font: 800 0.9rem var(--mono);
   color: rgba(255, 255, 255, 0.25);
 }
@@ -1815,31 +1813,74 @@
   .pr-missions {
     grid-template-columns: 1fr;
   }
+
+  /* Map: the planets scroll sideways, the missions scroll with the page */
+  .pr-map,
+  .pr-settings {
+    padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+  .pr-hhead {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pr-ltitle b {
+    font-size: 1.35rem;
+  }
+  .pr-parent {
+    order: 5;
+    width: 100%;
+  }
+  .pr-mapgrid {
+    flex: none;
+    gap: 14px;
+  }
   .pr-path {
     flex-direction: row;
+    gap: 8px;
+    padding: 20px 4px 8px;
     overflow-x: auto;
+    overflow-y: hidden;
     background: none;
+    scroll-snap-type: x proximity;
+  }
+  .pr-path li {
+    flex: none;
+    scroll-snap-align: center;
   }
   .pr-path li.r .pr-pnode {
     flex-direction: row;
+    padding: 6px 12px 6px 6px;
+    text-align: left;
   }
-  .pr-cargo {
-    flex-direction: column;
+  .pr-detail {
+    overflow: visible;
+    padding: 16px 14px 18px;
+    border-radius: 20px;
   }
-  .pr-fuel,
-  .pr-split {
-    flex-direction: column;
-    gap: 16px;
+  .pr-dhead {
+    gap: 12px;
   }
-  .pr-frame {
-    grid-template-columns: repeat(5, 52px);
+  .pr-dplanet {
+    width: 96px;
   }
-  .pr-cell {
-    height: 70px;
+  .pr-dhead h2 {
+    font-size: 1.5rem;
+  }
+
+  /* Landing */
+  .pr-galaxy {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .pr-ghead {
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .pr-orbit {
+    flex: none;
     grid-template-columns: 1fr;
     gap: 10px;
+    padding-top: 10px;
   }
   .pr-route-lines,
   .pr-glocked {
@@ -1850,9 +1891,246 @@
     translate: none;
   }
   .pr-pwrap {
-    width: 200px;
+    width: min(200px, 52vw);
+  }
+
+  /* Level shell */
+  .pr-level {
+    gap: 10px;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .pr-back {
+    width: 42px;
+    height: 42px;
+  }
+  .pr-steps {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .pr-steps i {
+    width: 14px;
+  }
+  .pr-say {
+    gap: 10px;
+  }
+  .pr-say .bliep {
+    width: 40px;
+    height: 44px;
+  }
+  .pr-say p {
+    padding: 9px 13px;
+    font-size: 1rem;
+  }
+  .pr-fcard {
+    margin: 16px;
+    padding: 24px 20px;
+  }
+
+  /* Number pad: two short rows, kept in reach at the bottom while the picture scrolls */
+  .pr-keys {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: min(100%, 400px);
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .pr-keys button {
+    height: 48px;
+    border-radius: 12px;
+    font-size: 1.4rem;
+  }
+
+  /* Tankstation */
+  .pr-fuel,
+  .pr-split,
+  .pr-cargo {
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+  .pr-rocket {
+    width: 104px;
+  }
+  .pr-rwin {
+    width: 24px;
+  }
+  .pr-rwin .bliep {
+    width: 24px;
+    height: 26px;
+  }
+  .pr-gauge {
+    right: -34px;
+    width: 18px;
+  }
+  .pr-console {
+    width: min(100%, 340px);
+    padding: 14px;
+    gap: 10px;
+  }
+  .pr-frame {
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+  .pr-cell {
+    height: 64px;
+  }
+  .pr-cell i {
+    width: 60%;
+    height: 44px;
+  }
+
+  /* Getallenbaan */
+  .pr-nl {
+    gap: 20px;
   }
   .pr-sumcard {
+    gap: 10px;
+    padding: 10px 18px;
     font-size: 2rem;
+  }
+  .pr-sumcard .ans {
+    min-width: 60px;
+    height: 52px;
+  }
+  .pr-trackwrap {
+    margin: 0 -12px;
+    width: calc(100% + 24px);
+    padding: 0 28px 6px;
+  }
+
+  /* Splitsstation */
+  .pr-tower {
+    width: 210px;
+  }
+  .pr-dome {
+    width: 150px;
+    height: 76px;
+    padding-bottom: 8px;
+  }
+  .pr-beacon {
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+  }
+  .pr-module {
+    width: 190px;
+    padding: 8px 12px;
+  }
+  .pr-module > span:not(.pr-joint) {
+    width: 56px;
+    height: 56px;
+    font-size: 1.6rem;
+  }
+
+  /* Vrachtruim */
+  .pr-sumcard.small {
+    font-size: 1.7rem;
+  }
+  .pr-sumcard.small .ans {
+    height: 48px;
+    min-width: 70px;
+  }
+  .pr-hold,
+  .pr-hold.big {
+    --crate: clamp(14px, calc((100vw - 120px) / 12), 30px);
+    max-width: 100%;
+    padding: 10px;
+  }
+  .pr-hold.divide {
+    justify-content: center;
+    gap: 6px;
+  }
+  .pr-bay {
+    min-height: 0;
+    padding: 22px 5px 5px;
+  }
+  .pr-bayicon {
+    top: 2px;
+    font-size: 0.9rem;
+  }
+
+  /* Meteorietenregen */
+  .pr-hud {
+    gap: 10px;
+  }
+  .pr-sky {
+    bottom: 72px;
+  }
+  .pr-shieldline {
+    bottom: 72px;
+  }
+  .pr-base {
+    height: 72px;
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .pr-base .bliep {
+    width: 40px;
+    height: 44px;
+  }
+  .pr-display {
+    min-width: 0;
+    padding: 4px 14px;
+    font-size: clamp(1.3rem, 6.5vw, 2rem);
+  }
+
+  /* Bliep rekent fout */
+  .pr-sheet {
+    width: 100%;
+    padding: 12px;
+  }
+  .pr-line {
+    padding: 8px 12px;
+    font-size: clamp(1.3rem, 6vw, 2rem);
+  }
+  .pr-fixes .pr-btn {
+    min-width: 70px;
+    font-size: 1.5rem;
+  }
+
+  /* Instellingen */
+  .pr-tables button {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .pr-level.fill .pr-stage {
+    min-height: 280px;
+  }
+  .pr-rocket {
+    width: 80px;
+  }
+  .pr-rwin {
+    width: 18px;
+  }
+  .pr-rwin .bliep {
+    width: 18px;
+    height: 20px;
+  }
+  .pr-cell {
+    height: 52px;
+  }
+  .pr-cell i {
+    height: 36px;
+  }
+  .pr-dome {
+    height: 64px;
+  }
+  .pr-beacon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.6rem;
+  }
+  .pr-module > span:not(.pr-joint) {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Robot } from "../components/Robot.tsx";
 import { SoundButton } from "../components/SoundButton.tsx";
 import { Starfield } from "../components/Starfield.tsx";
@@ -13,14 +13,9 @@ import {
   planetOpen,
   type MathConfig,
 } from "./mathModel.ts";
+import { planetDone, slotStars, slotUnlocked, type MathStars } from "./mathProgress.ts";
 import { Planet, type PlanetLook } from "./Planet.tsx";
 import type { Who } from "./Prototype.tsx";
-
-const FAKE_STARS: Record<number, number[]> = {
-  1: [3, 3, 2, 3, 3, 3, 2, 3, 3, 3],
-  2: [3, 2, 3],
-};
-const CURRENT = 2;
 
 function shade(hex: string, amount: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -51,18 +46,38 @@ const ROLE_CLASS: Record<string, string> = {
 interface Props {
   me: Who;
   config: MathConfig;
+  stars: MathStars;
+  allOpen: boolean;
+  current: number;
+  start: number;
   onBack: () => void;
   onSettings: () => void;
   onMission: (planet: number, slot: number) => void;
 }
 
-export function MathMap({ me, config, onBack, onSettings, onMission }: Props) {
-  const [selected, setSelected] = useState(CURRENT);
+export function MathMap({
+  me,
+  config,
+  stars: all,
+  allOpen,
+  current,
+  start,
+  onBack,
+  onSettings,
+  onMission,
+}: Props) {
+  const [selected, setSelected] = useState(start);
   const planet = PLANETS[selected - 1];
   const open = planetOpen(planet, config);
   const missions = missionsOf(planet, config);
-  const stars = FAKE_STARS[planet.nr] || [];
-  const nextSlot = stars.length < 10 ? stars.length : -1;
+  const stars = missions.map(m => slotStars(all, planet.nr, m.slot));
+  const nextSlot = missions.findIndex((m, i) => !stars[i] && slotUnlocked(all, planet.nr, m.slot, allOpen));
+  const path = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    // On a phone the planets scroll sideways: bring the chosen one into view.
+    const node = path.current?.querySelector<HTMLElement>(".pr-pnode.sel");
+    node?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  }, []);
   const tablePlanet = planet.skill === "times" || planet.skill === "divide";
   const moons = tablePlanet
     ? config.tables.slice(0, 3).map(String)
@@ -104,14 +119,15 @@ export function MathMap({ me, config, onBack, onSettings, onMission }: Props) {
           </header>
 
           <div className="pr-mapgrid">
-            <ol className="pr-path">
+            <ol className="pr-path" ref={path}>
               {PLANETS.map(p => {
                 const pOpen = planetOpen(p, config);
-                const done = (FAKE_STARS[p.nr] || []).length;
+                const done = planetDone(all, p.nr);
                 return (
                   <li key={p.nr} className={p.nr % 2 ? "l" : "r"}>
                     <button
                       className={`pr-pnode${p.nr === selected ? " sel" : ""}${pOpen ? "" : " off"}`}
+                      aria-pressed={p.nr === selected}
                       onClick={() => {
                         click();
                         setSelected(p.nr);
@@ -119,7 +135,7 @@ export function MathMap({ me, config, onBack, onSettings, onMission }: Props) {
                     >
                       <span className="pr-pball" style={{ "--c": p.color } as React.CSSProperties}>
                         {pOpen ? p.nr : "🔒"}
-                        {p.nr === CURRENT && (
+                        {p.nr === current && (
                           <span className="pr-pbliep">
                             <Robot robot={me.robot} />
                           </span>
@@ -159,39 +175,53 @@ export function MathMap({ me, config, onBack, onSettings, onMission }: Props) {
               </div>
               {open ? (
                 <ol className="pr-missions">
-                  {missions.map((m, i) => (
-                    <li key={m.slot}>
-                      <button
-                        className={`pr-mtile ${ROLE_CLASS[m.role] || ""}${i === nextSlot ? " next" : ""}${stars[i] ? " done" : ""}`}
-                        onClick={() => {
-                          click();
-                          onMission(planet.nr, m.slot);
-                        }}
-                      >
-                        <span className="pr-mnr">{m.slot}</span>
-                        <span className="pr-mtext">
-                          <b>{m.name}</b>
-                          <small>
-                            {m.role} · {GAME_NAMES[m.game]}
-                            {m.seconds ? ` · ${m.seconds}s` : ""}
-                          </small>
-                        </span>
-                        {stars[i] ? (
-                          <Stars count={stars[i]} />
-                        ) : i === nextSlot ? (
-                          <span className="pr-go">Speel</span>
-                        ) : null}
-                      </button>
-                    </li>
-                  ))}
+                  {missions.map((m, i) => {
+                    const unlocked = slotUnlocked(all, planet.nr, m.slot, allOpen);
+                    return (
+                      <li key={m.slot}>
+                        <button
+                          className={`pr-mtile ${ROLE_CLASS[m.role] || ""}${i === nextSlot ? " next" : ""}${stars[i] ? " done" : ""}${unlocked ? "" : " locked"}`}
+                          disabled={!unlocked}
+                          onClick={() => {
+                            click();
+                            onMission(planet.nr, m.slot);
+                          }}
+                        >
+                          <span className="pr-mnr">{unlocked ? m.slot : "🔒"}</span>
+                          <span className="pr-mtext">
+                            <b>{m.name}</b>
+                            <small>
+                              {m.role} · {GAME_NAMES[m.game]}
+                              {m.seconds ? ` · ${m.seconds}s` : ""}
+                            </small>
+                          </span>
+                          {stars[i] ? (
+                            <Stars count={stars[i]} />
+                          ) : i === nextSlot ? (
+                            <span className="pr-go">Speel</span>
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ol>
               ) : (
                 <div className="pr-lockedmsg">
-                  <p>
-                    Deze planeet staat uit: <b>{SKILL_NAMES[planet.skill]}</b> heeft {me.name} nog niet
-                    geleerd.
-                  </p>
-                  <button className="pr-btn ghost" onClick={onSettings}>
+                  {planet.nr === MIX_PLANET ? (
+                    <p>Deze planeet mixt alles wat {me.name} kent. Zet eerst een andere planeet aan.</p>
+                  ) : (
+                    <p>
+                      Deze planeet staat uit: <b>{SKILL_NAMES[planet.skill]}</b> heeft {me.name} nog niet
+                      geleerd.
+                    </p>
+                  )}
+                  <button
+                    className="pr-btn pr-ghost"
+                    onClick={() => {
+                      click();
+                      onSettings();
+                    }}
+                  >
                     Aanzetten bij ‘Wat kent {me.name} al?’
                   </button>
                 </div>

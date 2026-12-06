@@ -1,6 +1,8 @@
 # Maths universe: 10 planets × 10 missions (prototype)
 
-Prototype design for the maths universe (`rekenwereld`). Playable behind `?proto=kaart`; the code lives in `src/app/prototype-rekenen/`, with the model in `mathModel.ts`. The `?proto` chunk loads lazily and the service worker does not precache it, so players without `?proto` never download it. Stars and progress on the map are placeholders.
+Prototype design for the maths universe (`rekenwereld`). Playable behind `?proto` (universe choice), `?proto=kaart` (maths map), `?proto=instellingen` or `?proto=missie&missie=3-5` (planet 3, mission 5); the code lives in `src/app/prototype-rekenen/`, with the model in `mathModel.ts` and progress in `mathProgress.ts`. The `?proto` chunk loads lazily and the service worker does not precache it, so players without `?proto` never download it.
+
+Every mission is playable: stars are saved, missions unlock one after another, and the finish card offers the next mission.
 
 ## Planets
 
@@ -79,8 +81,24 @@ The settings screen shows six example sums and which planets are open, both live
 2. which sums every generator makes (the times and division planets pick only from the chosen tables);
 3. what planet 10 mixes.
 
+## Progress
+
+Saved per pilot, like the coding progress (`~<pilotId>` suffix for every pilot except the first):
+
+| Key | Holds |
+|---|---|
+| `bliep-reken` | best stars per mission, keyed `planet-slot` |
+| `bliep-reken-kent` | the `MathConfig` from "Wat kent {name} al?" |
+| `bliep-reken-laatste` | the last planet played, where Bliep waits on the map |
+
+- Every open planet starts open at mission 1; a mission opens once the one before it has a star. "Alle planeten open" in the app settings (`bliep-alles`) opens every mission of every open planet.
+- Stars: ★★★ without mistakes, ★★ for one or two, ★ for more. Timed meteor rounds: 15 hits per minute for ★★★ and 8 for ★★, scaled to the round length, ★ for at least one hit. Losing all three shields earns no stars.
+
+## Phones
+
+Every screen scrolls when it is taller than the screen. On narrow screens the number line scrolls sideways and follows Bliep, the number pad is two rows that stay at the bottom, and meteors scale with the width of the sky.
+
 ## Open questions
 
-- Per pilot, or per device? The prototype keeps one config in memory.
-- Star rules for timed rounds: currently 15 hits per minute for ★★★ and 8 for ★★, scaled to the round length.
+- Star rules for timed rounds: are 15 and 8 hits per minute right for every skill?
 - Daily missions for maths: three meteor rounds drawn from the config, like the coding daily missions?

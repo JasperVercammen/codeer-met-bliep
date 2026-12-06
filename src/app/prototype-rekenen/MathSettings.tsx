@@ -41,7 +41,9 @@ export function MathSettings({ me, config, onChange, onDone }: Props) {
   const allowed = (Object.keys(SKILL_NAMES) as Skill[]).filter(s => skillAllowed(s, config));
   const examples = useMemo(
     () =>
-      Array.from({ length: 6 }, () => sumFor(allowed[Math.floor(Math.random() * allowed.length)], config)),
+      allowed.length
+        ? Array.from({ length: 6 }, () => sumFor(allowed[Math.floor(Math.random() * allowed.length)], config))
+        : [],
     [config],
   );
 
@@ -122,12 +124,18 @@ export function MathSettings({ me, config, onChange, onDone }: Props) {
                 {!tablesOn && (
                   <p className="pr-small">Zet ‘maal’ of ‘gedeeld door’ aan om tafels te kiezen.</p>
                 )}
+                {tablesOn && config.tables.length === 0 && (
+                  <p className="pr-small">Kies minstens één tafel, anders blijven Tafels en Delen dicht.</p>
+                )}
               </section>
             </div>
 
             <div className="pr-setcol">
               <section className="pr-setcard">
                 <h3>Zo zien de sommen eruit</h3>
+                {examples.length === 0 && (
+                  <p className="pr-small">Zet minstens één bewerking aan om sommen te zien.</p>
+                )}
                 <div className="pr-examples">
                   {examples.map((sum, i) => (
                     <span key={i}>{sum.text}</span>

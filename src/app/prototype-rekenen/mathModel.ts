@@ -182,7 +182,11 @@ export function sumFor(skill: Skill, c: MathConfig): Sum {
         : { text: `${roof} − ${a} = ?`, answer: roof - a };
     }
     case "tens100": {
-      const t = cargoTask(skill, c);
+      let t = cargoTask(skill, c);
+      if (!c.plus && c.minus) {
+        while (t.loose === 0) t = cargoTask(skill, c);
+        return { text: `${t.answer} − ${t.loose} = ?`, answer: t.rows * 10 };
+      }
       return { text: `${t.rows * 10} + ${t.loose} = ?`, answer: t.answer };
     }
     case "times":
@@ -361,7 +365,7 @@ export function missionsOf(planet: MathPlanet, c: MathConfig): Mission[] {
       { slot: 2, name: "Bliksemronde", role: "Oefenen", game: "meteor", skills: all, count: 0, seconds: 60 },
       { slot: 3, name: "Nog sneller", role: "Oefenen", game: "meteor", skills: all, count: 0, seconds: 45 },
       { slot: 4, name: "Klopt het?", role: "Twist", game: "oops", skills: all, count: 4 },
-      { slot: 5, name: "Speurneus", role: "Bliep rekent fout", game: "oops", skills: all, count: 6 },
+      { slot: 5, name: "Foutjes zoeken", role: "Speurneus", game: "oops", skills: all, count: 6 },
       { slot: 6, name: "Rustig mixen", role: "Combineren", game: "meteor", skills: all, count: 0, goal: 12 },
       {
         slot: 7,
@@ -456,3 +460,17 @@ export function tasks<T>(count: number, make: () => T, key: (t: T) => string): T
 }
 
 export { pick };
+
+export const MISSIONS_PER_PLANET = 10;
+
+/** The part of the number line a jump is drawn on: 11 stones up to 10, else 21 stones from a ten. */
+export function lineView(task: LineTask, upTo: number) {
+  const answer = task.from + task.by;
+  const low = Math.min(task.from, answer);
+  const high = Math.max(task.from, answer);
+  if (high <= 10) return { lo: 0, span: 10 };
+  let lo = Math.floor(low / 10) * 10;
+  if (high > lo + 20) lo = high - 20;
+  if (lo + 20 > upTo && high <= upTo) lo = Math.max(0, upTo - 20);
+  return { lo, span: 20 };
+}
