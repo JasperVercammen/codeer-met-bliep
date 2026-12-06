@@ -19,7 +19,14 @@ export const MAX_PILOTS = 8;
 const PILOTS_KEY = "bliep-piloten";
 const FIRST_PILOT = "p0";
 const FIRST_PILOT_NAME_KEY = "bliep-naam";
-const PER_PILOT_KEYS = ["bliep-v1", "bliep-laatste", "bliep-uitleg"];
+const PER_PILOT_KEYS = [
+  "bliep-v1",
+  "bliep-laatste",
+  "bliep-uitleg",
+  "bliep-reken",
+  "bliep-reken-kent",
+  "bliep-reken-laatste",
+];
 
 function storedKeys(): string[] {
   try {

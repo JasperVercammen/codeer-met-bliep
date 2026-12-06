@@ -10,13 +10,12 @@ import { useLater } from "./useLater.ts";
 
 interface Props {
   me: Who;
+  maths: { stars: number; planet: string };
   onCoding: () => void;
   onMaths: () => void;
 }
 
-const MATHS = { stars: 14, planet: "Planeet Tien", planetNr: 2 };
-
-function Galaxy({ me, onCoding, onMaths }: Props) {
+export function Landing({ me, maths, onCoding, onMaths }: Props) {
   const later = useLater();
   const [flying, setFlying] = useState<"code" | "math" | null>(null);
   const fly = (to: "code" | "math") => {
@@ -39,7 +38,7 @@ function Galaxy({ me, onCoding, onMaths }: Props) {
             </div>
             <span className="pr-total">
               <Star on />
-              <b>{me.codingStars + MATHS.stars}</b>
+              <b>{me.codingStars + maths.stars}</b>
             </span>
             <SoundButton />
           </header>
@@ -78,9 +77,9 @@ function Galaxy({ me, onCoding, onMaths }: Props) {
                   Reken <em className="pr-new">nieuw</em>
                 </strong>
                 <span className="pr-pmeta">
-                  <Star on /> {MATHS.stars}
+                  <Star on /> {maths.stars}
                   <i />
-                  {MATHS.planet}
+                  {maths.planet}
                 </span>
               </span>
             </button>
@@ -102,5 +101,3 @@ function Galaxy({ me, onCoding, onMaths }: Props) {
     </div>
   );
 }
-
-export const LANDINGS = [{ key: "A", name: "Sterrenstelsel", Component: Galaxy }];

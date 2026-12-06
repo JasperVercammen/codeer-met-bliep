@@ -17,7 +17,7 @@ src/universes/coding engine, program, editing, levels, progress, features, lesso
 
 **`src/core/`**: things every universe shares. Plain TypeScript modules with no React. They own their state, write it to `localStorage` and tell listeners through a small signal (`store.ts`). They also listen to `storage` events, so two open tabs stay in sync.
 
-- `pilots.ts`: the pilots on this device and which one is playing. Per-pilot keys are `bliep-v1`, `bliep-laatste` and `bliep-uitleg`, with a `~<pilotId>` suffix for every pilot except the first.
+- `pilots.ts`: the pilots on this device and which one is playing. Per-pilot keys are `bliep-v1`, `bliep-laatste` and `bliep-uitleg` (and `bliep-reken`, `bliep-reken-kent`, `bliep-reken-laatste` for the maths prototype), with a `~<pilotId>` suffix for every pilot except the first.
 - `settings.ts`: sound (`bliep-geluid`), all planets open (`bliep-alles`) and the language (`bliep-taal`, defaulting to the browser language).
 - `i18n/`: `t(key, params)` with one dictionary per language (`nl.ts`, `en.ts`); entries with `one`/`other` are plurals picked by `Intl.PluralRules`. `nl.ts` defines the keys and `en.ts` must have all of them. See [ADR 0006](docs/adr/0006-internationalisation-with-own-dictionaries.md).
 - `analytics.ts`: opt-in counting via GoatCounter (`bliep-tellen`). See [ADR 0002](docs/adr/0002-opt-in-anonymous-counting.md).

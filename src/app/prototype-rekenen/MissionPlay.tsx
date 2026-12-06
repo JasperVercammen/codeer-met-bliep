@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Cargo, FuelStation, MeteorRain, NumberLine, Oops, SplitHouse } from "./Levels.tsx";
+import type { Props as GameProps } from "./Levels.tsx";
 import {
   cargoTask,
   fuelTask,
@@ -20,9 +21,11 @@ interface Props {
   mission: Mission;
   config: MathConfig;
   onBack: () => void;
+  onResult: (stars: number) => void;
+  onNext?: () => void;
 }
 
-export function MissionPlay({ me, planet, mission, config, onBack }: Props) {
+export function MissionPlay({ me, planet, mission, config, onBack, onResult, onNext }: Props) {
   const { skills, count } = mission;
   const [built] = useState(() => {
     switch (mission.game) {
@@ -55,9 +58,11 @@ export function MissionPlay({ me, planet, mission, config, onBack }: Props) {
     }
   });
   const make = () => sumFrom(skills, config);
-  const common = {
+  const common: GameProps = {
     me,
     onBack,
+    onResult,
+    onNext,
     title: mission.name,
     kicker: `Planeet ${planet.name} · missie ${mission.slot}`,
   };
@@ -65,7 +70,7 @@ export function MissionPlay({ me, planet, mission, config, onBack }: Props) {
     case "fuel":
       return <FuelStation {...common} tasks={built as ReturnType<typeof fuelTask>[]} />;
     case "line":
-      return <NumberLine {...common} tasks={built as ReturnType<typeof lineTask>[]} />;
+      return <NumberLine {...common} upTo={config.upTo} tasks={built as ReturnType<typeof lineTask>[]} />;
     case "house":
       return <SplitHouse {...common} tasks={built as ReturnType<typeof houseTask>[]} />;
     case "cargo":

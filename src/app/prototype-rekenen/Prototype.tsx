@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { activePilot, robotOf } from "../../core/pilots.ts";
 import {
   currentMission,
@@ -8,30 +8,50 @@ import {
   totalStars,
 } from "../../universes/coding/progress.ts";
 import { MISSIONS } from "../../universes/coding/levels/index.ts";
-import { LANDINGS } from "./Landing.tsx";
-import { LEVELS } from "./Levels.tsx";
+import { useSettings } from "../hooks.ts";
+import { Landing } from "./Landing.tsx";
 import { MathMap } from "./MathMap.tsx";
 import { MathSettings } from "./MathSettings.tsx";
-import { DEFAULT_CONFIG, GAME_NAMES, PLANETS, missionsOf, type MathConfig } from "./mathModel.ts";
+import { MISSIONS_PER_PLANET, PLANETS, missionsOf, planetOpen, type MathConfig } from "./mathModel.ts";
+import {
+  currentPlanet,
+  readMathConfig,
+  readMathStars,
+  recordMathStars,
+  saveMathConfig,
+  slotUnlocked,
+  totalMathStars,
+  writeLastPlanet,
+} from "./mathProgress.ts";
 import { MissionPlay } from "./MissionPlay.tsx";
 import "./prototype-rekenen.css";
 
-export type ProtoScreen = "landing" | "kaart" | "instellingen" | "missie" | "level";
-const SCREENS: { key: ProtoScreen; label: string }[] = [
-  { key: "landing", label: "Landing" },
-  { key: "kaart", label: "Rekenkaart" },
-  { key: "instellingen", label: "Wat kent je kind?" },
-  { key: "missie", label: "Missies (10 × 10)" },
-  { key: "level", label: "Spelsoorten" },
-];
+type View =
+  | { name: "landing" }
+  | { name: "kaart"; planet?: number }
+  | { name: "instellingen" }
+  | { name: "missie"; planet: number; slot: number; visit: number };
 
-function readParams() {
+/** `?proto=kaart`, `?proto=instellingen` and `?proto=missie&missie=3-5` open a screen directly. */
+function readView(): View {
   const params = new URLSearchParams(location.search);
-  const screen = (params.get("proto") as ProtoScreen) || "landing";
-  return {
-    screen: SCREENS.some(s => s.key === screen) ? screen : "landing",
-    variant: params.get("variant") || "A",
-  };
+  const screen = params.get("proto");
+  if (screen === "kaart" || screen === "instellingen") return { name: screen };
+  if (screen === "missie") {
+    const [planet, slot] = (params.get("missie") || "").split("-").map(Number);
+    if (planet >= 1 && planet <= PLANETS.length && slot >= 1 && slot <= MISSIONS_PER_PLANET)
+      return { name: "missie", planet, slot, visit: 0 };
+  }
+  return { name: "landing" };
+}
+
+function writeView(view: View) {
+  const params = new URLSearchParams(location.search);
+  params.set("proto", view.name);
+  params.delete("variant");
+  if (view.name === "missie") params.set("missie", `${view.planet}-${view.slot}`);
+  else params.delete("missie");
+  history.replaceState(null, "", `?${params}`);
 }
 
 export interface Who {
@@ -51,7 +71,7 @@ function who(): Who {
   const mission = MISSIONS[current];
   const planet = planets().find(p => p.planet === mission.planet);
   return {
-    name: pilot?.name || "Lien",
+    name: pilot?.name || "Piloot",
     robot: robotOf(pilot),
     codingStars: totalStars(progress),
     codingPlanet: planet?.name || "Planeet Vooruit",
@@ -61,107 +81,83 @@ function who(): Who {
 }
 
 export function RekenenPrototype({ onCoding }: { onCoding: () => void }) {
-  const [{ screen, variant }, setState] = useState(readParams);
+  const [pilotId] = useState(() => activePilot()?.id ?? null);
   const [me] = useState(who);
-  const [config, setConfig] = useState<MathConfig>(DEFAULT_CONFIG);
-  const [visit, setVisit] = useState(0);
+  const [view, setView] = useState<View>(readView);
+  const [config, setConfig] = useState<MathConfig>(() => readMathConfig(pilotId));
+  const [stars, setStars] = useState(() => readMathStars(pilotId));
+  const { allOpen } = useSettings();
+  const current = currentPlanet(pilotId, stars, config);
 
-  const go = (next: ProtoScreen, nextVariant = "A") => {
-    const params = new URLSearchParams(location.search);
-    params.set("proto", next);
-    params.set("variant", nextVariant);
-    history.replaceState(null, "", `?${params}`);
-    setState({ screen: next, variant: nextVariant });
-    setVisit(v => v + 1);
+  const go = (next: View) => {
+    writeView(next);
+    setView(next);
   };
 
-  const missionVariants = PLANETS.flatMap(p =>
-    missionsOf(p, config).map(m => ({
-      key: `${p.nr}-${m.slot}`,
-      name: `${p.name} · ${m.name} (${GAME_NAMES[m.game]})`,
-    })),
-  );
-  const variants: { key: string; name: string }[] =
-    screen === "landing"
-      ? LANDINGS
-      : screen === "level"
-        ? LEVELS
-        : screen === "missie"
-          ? missionVariants
-          : [{ key: "A", name: SCREENS.find(s => s.key === screen)!.label }];
-  const index = Math.max(
-    0,
-    variants.findIndex(v => v.key === variant),
-  );
-  const cycle = (step: number) =>
-    go(screen, variants[(index + step + variants.length) % variants.length].key);
+  const changeConfig = (next: MathConfig) => {
+    saveMathConfig(pilotId, next);
+    setConfig(next);
+  };
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) return;
-      if (event.key === "ArrowLeft") cycle(-1);
-      if (event.key === "ArrowRight") cycle(1);
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  });
+  const openMission = (planet: number, slot: number) => {
+    writeLastPlanet(pilotId, planet);
+    go({ name: "missie", planet, slot, visit: Date.now() });
+  };
 
-  const Landing = LANDINGS[index]?.Component;
-  const Level = LEVELS[index]?.Component;
-  const [planetNr, slot] = (screen === "missie" ? variants[index].key : "1-1").split("-").map(Number);
-  const planet = PLANETS[planetNr - 1];
-  const mission = missionsOf(planet, config)[slot - 1];
+  if (view.name === "landing")
+    return (
+      <Landing
+        me={me}
+        maths={{ stars: totalMathStars(stars), planet: `Planeet ${current.name}` }}
+        onCoding={onCoding}
+        onMaths={() => go({ name: "kaart" })}
+      />
+    );
 
-  return (
-    <>
-      {screen === "landing" && Landing && (
-        <Landing key={variant} me={me} onCoding={onCoding} onMaths={() => go("kaart")} />
-      )}
-      {screen === "kaart" && (
-        <MathMap
-          me={me}
-          config={config}
-          onBack={() => go("landing")}
-          onSettings={() => go("instellingen")}
-          onMission={(p, m) => go("missie", `${p}-${m}`)}
-        />
-      )}
-      {screen === "instellingen" && (
-        <MathSettings me={me} config={config} onChange={setConfig} onDone={() => go("kaart")} />
-      )}
-      {screen === "missie" && planet && mission && (
+  if (view.name === "instellingen")
+    return (
+      <MathSettings me={me} config={config} onChange={changeConfig} onDone={() => go({ name: "kaart" })} />
+    );
+
+  if (view.name === "missie") {
+    const planet = PLANETS[view.planet - 1];
+    const mission = missionsOf(planet, config)[view.slot - 1];
+    const toMap = () => go({ name: "kaart", planet: planet.nr });
+    const nextSlot = view.slot + 1;
+    // A deep link to a planet that is switched off shows the map instead.
+    if (planetOpen(planet, config) && mission)
+      return (
         <MissionPlay
-          key={`${variant}-${visit}`}
+          key={`${view.planet}-${view.slot}-${view.visit}`}
           me={me}
           planet={planet}
           mission={mission}
           config={config}
-          onBack={() => go("kaart")}
+          onBack={toMap}
+          onResult={count => {
+            recordMathStars(pilotId, planet.nr, mission.slot, count);
+            setStars(readMathStars(pilotId));
+          }}
+          onNext={nextSlot <= MISSIONS_PER_PLANET ? () => openMission(planet.nr, nextSlot) : undefined}
         />
-      )}
-      {screen === "level" && Level && <Level key={variant} me={me} onBack={() => go("kaart")} />}
-      <div className="pr-switch" role="toolbar" aria-label="Prototype">
-        <select
-          value={screen}
-          onChange={event => go(event.target.value as ProtoScreen, screen === "missie" ? "1-1" : "A")}
-        >
-          {SCREENS.map(s => (
-            <option key={s.key} value={s.key}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <button onClick={() => cycle(-1)} aria-label="Vorige variant">
-          ←
-        </button>
-        <span>
-          <b>{variants[index].key}</b> {variants[index].name}
-        </span>
-        <button onClick={() => cycle(1)} aria-label="Volgende variant">
-          →
-        </button>
-      </div>
-    </>
+      );
+  }
+
+  const start = view.name === "kaart" ? (view.planet ?? current.nr) : view.planet;
+  return (
+    <MathMap
+      key={start}
+      me={me}
+      config={config}
+      stars={stars}
+      allOpen={allOpen}
+      current={current.nr}
+      start={start}
+      onBack={() => go({ name: "landing" })}
+      onSettings={() => go({ name: "instellingen" })}
+      onMission={(planet, slot) => {
+        if (slotUnlocked(stars, planet, slot, allOpen)) openMission(planet, slot);
+      }}
+    />
   );
 }
