@@ -195,6 +195,7 @@ export const en: Dictionary = {
   "mission.example": "Example",
   "mission.resetBroken": "Put the broken program back",
   "mission.clearAll": "Clear everything",
+  "mission.restartBoard": "Back to start",
 
   "program.otherDirection": "Click for another direction",
   "program.switch": "Click to switch",

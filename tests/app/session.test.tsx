@@ -55,6 +55,22 @@ test("a failed run explains why and marks the block", async () => {
   expect(session.status).toEqual(["fail"]);
 });
 
+test("after a failed run the board can go back to the start, keeping the program", async () => {
+  const session = fresh(1);
+  const engine = await import("../../src/universes/coding/engine.ts");
+  const at = () => ({ x: engine.world.x, y: engine.world.y, dir: engine.world.dir });
+  const start = at();
+  for (let i = 0; i < 6; i++) session.addBlock("right");
+  await runToEnd(session);
+  expect(session.moved).toBe(true);
+  expect(at()).not.toEqual(start);
+  session.restart();
+  expect(session.moved).toBe(false);
+  expect(at()).toEqual(start);
+  expect(session.workspace.program).toHaveLength(6);
+  expect(session.crashId).not.toBeNull();
+});
+
 test("an empty program is not run", async () => {
   const session = fresh(0);
   await session.run();

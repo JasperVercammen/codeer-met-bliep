@@ -75,6 +75,8 @@ export class MissionSession {
   target: Target = null;
   running = false;
   layout = 0;
+  /** True once a run has moved Bliep away from the start position. */
+  moved = false;
   nudges = 0;
   failedRuns = 0;
   boards: Board[] = [];
@@ -154,6 +156,7 @@ export class MissionSession {
 
   resetBoard() {
     this.layout++;
+    this.moved = false;
     resetWorld({
       mode: this.mode,
       mission: this.mission,
@@ -352,6 +355,13 @@ export class MissionSession {
     this.changed();
   }
 
+  /** Put the board back in its start position without touching the program. */
+  restart() {
+    if (this.running) return;
+    this.resetBoard();
+    this.changed();
+  }
+
   stop() {
     this.runId++;
     this.running = false;
@@ -409,6 +419,7 @@ export class MissionSession {
     for (let b = 0; b < count; b++) {
       if (this.mode === "level") this.boardIndex = b;
       this.resetBoard();
+      this.moved = true;
       this.say(
         this.mode === "draw"
           ? t("session.drawing")

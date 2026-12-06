@@ -201,6 +201,12 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
               <p className={"say" + (session.mood ? " " + session.mood : "")} aria-live="polite">
                 {session.message}
               </p>
+              {session.moved && !session.running && (
+                <button className="btn restart" onClick={() => session.restart()}>
+                  <ResetIcon />
+                  {t("mission.restartBoard")}
+                </button>
+              )}
             </div>
           </div>
 
