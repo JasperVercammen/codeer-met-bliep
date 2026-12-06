@@ -90,6 +90,7 @@ test("a mistake costs a star, and Bliep explains", async () => {
 });
 
 test("Bliep's wrong sum is found and fixed", async () => {
+  localStorage.setItem("bliep-reken", JSON.stringify({ "1-4": 1 }));
   await open("?proto=missie&missie=1-5");
   for (let round = 0; round < 4; round++) {
     const lines = [...document.querySelectorAll<HTMLButtonElement>(".pr-line")];
@@ -160,4 +161,26 @@ test("the universe choice shows real maths stars and leads to coding", async () 
   fireEvent.click(screen.getByRole("button", { name: "Codeerwereld" }));
   await wait(800);
   expect(onCoding).toHaveBeenCalled();
+});
+
+test("a locked mission in the address bar shows its planet's map instead", async () => {
+  await open("?proto=missie&missie=2-3");
+  expect(screen.queryByText(/missie 3$/)).toBeNull();
+  expect(screen.getByText("Planeet 2 van 10")).toBeTruthy();
+  expect(location.search).toBe("?proto=kaart&planeet=2");
+});
+
+test("every maths screen is a history entry, so back returns to the one before", async () => {
+  await open("?proto");
+  fireEvent.click(screen.getByRole("button", { name: "Rekenwereld" }));
+  await wait(800);
+  expect(location.search).toBe("?proto=kaart");
+  fireEvent.click(screen.getByText("Eerste kennismaking"));
+  expect(location.search).toBe("?proto=missie&missie=1-1");
+  await act(async () => {
+    history.back();
+    await vi.waitFor(() => expect(location.search).toBe("?proto=kaart"));
+  });
+  expect(screen.queryByText("Planeet Tellen · missie 1")).toBeNull();
+  expect(screen.getByText("Eerste kennismaking")).toBeTruthy();
 });

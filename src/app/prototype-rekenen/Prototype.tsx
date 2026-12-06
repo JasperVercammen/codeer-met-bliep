@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { activePilot, robotOf } from "../../core/pilots.ts";
 import {
   currentMission,
@@ -32,26 +32,39 @@ type View =
   | { name: "instellingen" }
   | { name: "missie"; planet: number; slot: number; visit: number };
 
-/** `?proto=kaart`, `?proto=instellingen` and `?proto=missie&missie=3-5` open a screen directly. */
+const validPlanet = (planet: number) => Number.isInteger(planet) && planet >= 1 && planet <= PLANETS.length;
+
+/**
+ * `?proto=kaart`, `?proto=kaart&planeet=3`, `?proto=instellingen` and `?proto=missie&missie=3-5`
+ * open a screen directly. Every screen gets its own history entry, so the back button works.
+ */
 function readView(): View {
   const params = new URLSearchParams(location.search);
   const screen = params.get("proto");
-  if (screen === "kaart" || screen === "instellingen") return { name: screen };
+  if (screen === "instellingen") return { name: screen };
+  if (screen === "kaart") {
+    const planet = Number(params.get("planeet"));
+    return validPlanet(planet) ? { name: "kaart", planet } : { name: "kaart" };
+  }
   if (screen === "missie") {
     const [planet, slot] = (params.get("missie") || "").split("-").map(Number);
-    if (planet >= 1 && planet <= PLANETS.length && slot >= 1 && slot <= MISSIONS_PER_PLANET)
-      return { name: "missie", planet, slot, visit: 0 };
+    if (validPlanet(planet) && Number.isInteger(slot) && slot >= 1 && slot <= MISSIONS_PER_PLANET)
+      return { name: "missie", planet, slot, visit: Date.now() };
   }
   return { name: "landing" };
 }
 
-function writeView(view: View) {
+function writeView(view: View, mode: "push" | "replace") {
   const params = new URLSearchParams(location.search);
   params.set("proto", view.name);
   params.delete("variant");
   if (view.name === "missie") params.set("missie", `${view.planet}-${view.slot}`);
   else params.delete("missie");
-  history.replaceState(null, "", `?${params}`);
+  if (view.name === "kaart" && view.planet) params.set("planeet", String(view.planet));
+  else params.delete("planeet");
+  const url = `?${params}`;
+  if (mode === "push" && url !== location.search) history.pushState(null, "", url + location.hash);
+  else history.replaceState(history.state, "", url + location.hash);
 }
 
 export interface Who {
@@ -90,9 +103,33 @@ export function RekenenPrototype({ onCoding }: { onCoding: () => void }) {
   const current = currentPlanet(pilotId, stars, config);
 
   const go = (next: View) => {
-    writeView(next);
+    writeView(next, "push");
     setView(next);
   };
+
+  useEffect(() => {
+    const onPop = () => {
+      if (new URLSearchParams(location.search).has("proto")) setView(readView());
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
+  // A mission from the address bar opens only when it is unlocked; otherwise its planet's map.
+  const blocked =
+    view.name === "missie" &&
+    !(
+      planetOpen(PLANETS[view.planet - 1], config) &&
+      missionsOf(PLANETS[view.planet - 1], config)[view.slot - 1] &&
+      slotUnlocked(stars, view.planet, view.slot, allOpen)
+    );
+  useEffect(() => {
+    if (blocked && view.name === "missie") {
+      const map: View = { name: "kaart", planet: view.planet };
+      writeView(map, "replace");
+      setView(map);
+    }
+  }, [blocked, view]);
 
   const changeConfig = (next: MathConfig) => {
     saveMathConfig(pilotId, next);
@@ -124,8 +161,8 @@ export function RekenenPrototype({ onCoding }: { onCoding: () => void }) {
     const mission = missionsOf(planet, config)[view.slot - 1];
     const toMap = () => go({ name: "kaart", planet: planet.nr });
     const nextSlot = view.slot + 1;
-    // A deep link to a planet that is switched off shows the map instead.
-    if (planetOpen(planet, config) && mission)
+    // A deep link to a locked mission, or a planet that is switched off, shows the map instead.
+    if (!blocked)
       return (
         <MissionPlay
           key={`${view.planet}-${view.slot}-${view.visit}`}

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { prototypeRequested } from "./prototype-rekenen/requested.ts";
 import { recordEvent, recordMissionEvent } from "../core/analytics.ts";
 import { activePilot } from "../core/pilots.ts";
 import { MISSIONS } from "../universes/coding/levels/index.ts";
@@ -14,18 +13,13 @@ import { TitleScreen } from "./screens/title/TitleScreen.tsx";
 import { useTypedSecret } from "./extras/secret.ts";
 import { useSettings, useT } from "./hooks.ts";
 import { showLanguage } from "./language.ts";
+import { cameFrom, readScreen, resolve, writeScreen, type Screen } from "./route.ts";
 
 const RekenenPrototype = lazy(() =>
   import("./prototype-rekenen/Prototype.tsx").then(module => ({ default: module.RekenenPrototype })),
 );
 
-export type Screen =
-  | { name: "title"; launching: boolean }
-  | { name: "missionControl" }
-  | { name: "starMap"; start: number; flyTo?: number }
-  | { name: "mission"; index: number | null; visit: number }
-  | { name: "finish"; info: WinInfo }
-  | { name: "prototype" };
+export type { Screen };
 
 const pilotId = () => {
   const pilot = activePilot();
@@ -33,9 +27,36 @@ const pilotId = () => {
 };
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>(
-    prototypeRequested() ? { name: "prototype" } : { name: "title", launching: false },
-  );
+  const [screen, setShown] = useState<Screen>(() => {
+    const first = readScreen();
+    writeScreen(first, "replace");
+    return first;
+  });
+
+  // The browser's back and forward buttons, and links typed into the address bar.
+  useEffect(() => {
+    const onPop = () => {
+      const next = readScreen();
+      writeScreen(next, "replace");
+      setShown(next);
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
+  /** Shows a screen, after checking it may be shown, as a new history entry. */
+  const setScreen = (wanted: Screen, mode: "push" | "replace" = "push") => {
+    const next = resolve(wanted);
+    writeScreen(next, mode);
+    setShown(next);
+  };
+
+  /** A back button in the app: steps back through history when that is where it leads. */
+  const goBack = (wanted: Screen) => {
+    const next = resolve(wanted);
+    if (cameFrom(next)) history.back();
+    else setScreen(next);
+  };
   useTypedSecret();
   const { language } = useSettings();
   const t = useT();
@@ -44,10 +65,13 @@ export function App() {
   }, [language]);
 
   const playMission = (index: number) => {
+    const wanted: Screen = { name: "mission", index, visit: Date.now() };
+    // A locked mission shows the star map instead.
+    if (resolve(wanted).name !== "mission") return setScreen(wanted);
     const mission = MISSIONS[index];
     if (!mission.daily) writeLastMission(pilotId(), index);
     recordMissionEvent(mission, index, "open");
-    setScreen({ name: "mission", index, visit: Date.now() });
+    setScreen(wanted);
   };
 
   const openDrawingBoard = () => {
@@ -56,14 +80,15 @@ export function App() {
   };
 
   const leaveMission = (index: number | null) => {
-    if (index === null || MISSIONS[index].daily) setScreen({ name: "missionControl" });
-    else setScreen({ name: "starMap", start: index });
+    if (index === null || MISSIONS[index].daily) goBack({ name: "missionControl" });
+    else goBack({ name: "starMap", start: index });
   };
 
   const finishMission = (info: WinInfo) => {
     const previous = recordStars(pilotId(), info.mission.id, info.score);
     recordMissionEvent(info.mission, info.index, `gelukt-${info.score}ster`);
-    setScreen({ name: "finish", info: { ...info, previous } });
+    // The finish screen takes the mission's place, so back leads to where the mission was opened from.
+    setScreen({ name: "finish", info: { ...info, previous } }, "replace");
   };
 
   const pilot = activePilot();
@@ -72,18 +97,13 @@ export function App() {
     <>
       {screen.name === "prototype" && (
         <Suspense fallback={null}>
-          <RekenenPrototype
-            onCoding={() => {
-              history.replaceState(null, "", location.pathname);
-              setScreen({ name: "missionControl" });
-            }}
-          />
+          <RekenenPrototype onCoding={() => setScreen({ name: "missionControl" })} />
         </Suspense>
       )}
       {screen.name === "title" && (
         <TitleScreen
           launching={screen.launching}
-          onLaunch={() => setScreen({ name: "title", launching: true })}
+          onLaunch={() => setScreen({ name: "title", launching: true }, "replace")}
           onLaunched={() => setScreen({ name: "missionControl" })}
         />
       )}
@@ -92,7 +112,7 @@ export function App() {
           onStarMap={start => setScreen({ name: "starMap", start })}
           onMission={playMission}
           onDrawingBoard={openDrawingBoard}
-          onSwitchPilot={() => setScreen({ name: "title", launching: false })}
+          onSwitchPilot={() => goBack({ name: "title", launching: false })}
         />
       )}
       {screen.name === "starMap" && (
@@ -100,7 +120,7 @@ export function App() {
           key={`${screen.start}-${screen.flyTo}`}
           start={screen.start}
           flyTo={screen.flyTo}
-          onBack={() => setScreen({ name: "missionControl" })}
+          onBack={() => goBack({ name: "missionControl" })}
           onMission={playMission}
         />
       )}
