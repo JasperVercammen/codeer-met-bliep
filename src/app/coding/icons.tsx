@@ -54,6 +54,13 @@ export const ResetIcon = () => (
   </svg>
 );
 
+export const ToStartIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+    <path d="M6 5v14" />
+    <path d="M18 6l-8 6 8 6z" />
+  </svg>
+);
+
 export const BinIcon = () => (
   <svg className="i-bin" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
     <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" />

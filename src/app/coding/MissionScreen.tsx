@@ -30,6 +30,7 @@ import {
   PenIcon,
   PlayIcon,
   ResetIcon,
+  ToStartIcon,
   SpeedIcon,
   StopIcon,
   UndoIcon,
@@ -203,7 +204,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
               </p>
               {session.moved && !session.running && (
                 <button className="btn restart" onClick={() => session.restart()}>
-                  <ResetIcon />
+                  <ToStartIcon />
                   {t("mission.restartBoard")}
                 </button>
               )}
