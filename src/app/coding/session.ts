@@ -381,6 +381,7 @@ export class MissionSession {
         if (value !== "win") failSound(value, beep);
         return value;
       }
+      this.moved = true;
       if (value.result) stepSounds(value.result.events, beep);
       this.current = [value.step.node.id, ...value.step.chain];
       if (value.result && !value.result.ok) this.lastBump = value.step.node.id;
@@ -419,7 +420,6 @@ export class MissionSession {
     for (let b = 0; b < count; b++) {
       if (this.mode === "level") this.boardIndex = b;
       this.resetBoard();
-      this.moved = true;
       this.say(
         this.mode === "draw"
           ? t("session.drawing")
@@ -480,6 +480,8 @@ export class MissionSession {
     const loose = hasLooseRepeat(index, this.workspace.program, this.workspace.magic, this.boards);
     const blocks = this.blocks;
     const changes = this.changes;
+    // The win screen opens shortly; don't offer a board reset in the meantime.
+    this.moved = false;
     const score = mission.start
       ? Math.max(1, fixScore(mission, changes as number) - (loose ? 1 : 0))
       : scoreFor(mission, blocks, loose);

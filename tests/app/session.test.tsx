@@ -71,6 +71,22 @@ test("after a failed run the board can go back to the start, keeping the program
   expect(session.crashId).not.toBeNull();
 });
 
+test("a won run does not offer a board reset before the win screen", async () => {
+  const session = fresh(1);
+  MISSIONS[1].solution.forEach(type => session.addBlock(type as "down"));
+  await runToEnd(session);
+  expect(session.moved).toBe(false);
+});
+
+test("stopping before Bliep's first step does not offer a board reset", async () => {
+  const session = fresh(1);
+  session.addBlock("right");
+  void session.run();
+  void session.run();
+  await vi.runAllTimersAsync();
+  expect(session.moved).toBe(false);
+});
+
 test("an empty program is not run", async () => {
   const session = fresh(0);
   await session.run();

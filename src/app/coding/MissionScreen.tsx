@@ -30,9 +30,9 @@ import {
   PenIcon,
   PlayIcon,
   ResetIcon,
-  ToStartIcon,
   SpeedIcon,
   StopIcon,
+  ToStartIcon,
   UndoIcon,
 } from "./icons.tsx";
 import { secretCodeMessage } from "./messages.ts";
@@ -202,7 +202,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
               <p className={"say" + (session.mood ? " " + session.mood : "")} aria-live="polite">
                 {session.message}
               </p>
-              {session.moved && !session.running && (
+              {mission && session.moved && !session.running && (
                 <button className="btn restart" onClick={() => session.restart()}>
                   <ToStartIcon />
                   {t("mission.restartBoard")}
