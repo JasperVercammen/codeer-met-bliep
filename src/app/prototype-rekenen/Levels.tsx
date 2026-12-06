@@ -604,8 +604,8 @@ function MeteorRain(props: Props & { make: () => Sum; seconds?: number; goal?: n
   });
   const sky = useRef<HTMLDivElement>(null);
 
+  // The finish card's 'Nog eens' already plays the click; the Start! button adds its own.
   const start = () => {
-    click();
     world.current = {
       ...world.current,
       meteors: [],
@@ -813,7 +813,13 @@ function MeteorRain(props: Props & { make: () => Sum; seconds?: number; goal?: n
         {phase === "ready" && (
           <div className="pr-ready">
             <p>{timed ? `${limit} seconden · 3 schilden` : `Schiet er ${goal} · 3 schilden`}</p>
-            <button className="pr-btn big" onClick={start}>
+            <button
+              className="pr-btn big"
+              onClick={() => {
+                click();
+                start();
+              }}
+            >
               Start!
             </button>
           </div>
@@ -986,11 +992,9 @@ function makeOopsRound(make: () => Sum): OopsRound {
   item.shown = item.answer + offsets[Math.floor(Math.random() * offsets.length)];
   // Three choices around the right answer, so it is not always the smallest or the middle one.
   const options = new Set([item.answer, item.shown]);
-  const near = [-2, -1, 1, 2, 3]
-    .map(d => item.answer + d)
-    .filter(n => n >= 0 && !options.has(n))
-    .sort(() => Math.random() - 0.5);
-  while (options.size < 3 && near.length) options.add(near.pop()!);
+  const near = [-2, -1, 1, 2, 3].map(d => item.answer + d).filter(n => n >= 0 && !options.has(n));
+  while (options.size < 3 && near.length)
+    options.add(near.splice(Math.floor(Math.random() * near.length), 1)[0]);
   return { items, wrong, options: [...options].sort((a, b) => a - b) };
 }
 
