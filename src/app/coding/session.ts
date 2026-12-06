@@ -75,6 +75,8 @@ export class MissionSession {
   target: Target = null;
   running = false;
   layout = 0;
+  /** True once a run has moved Bliep away from the start position. */
+  moved = false;
   nudges = 0;
   failedRuns = 0;
   boards: Board[] = [];
@@ -154,6 +156,7 @@ export class MissionSession {
 
   resetBoard() {
     this.layout++;
+    this.moved = false;
     resetWorld({
       mode: this.mode,
       mission: this.mission,
@@ -352,6 +355,13 @@ export class MissionSession {
     this.changed();
   }
 
+  /** Put the board back in its start position without touching the program. */
+  restart() {
+    if (this.running) return;
+    this.resetBoard();
+    this.changed();
+  }
+
   stop() {
     this.runId++;
     this.running = false;
@@ -371,6 +381,7 @@ export class MissionSession {
         if (value !== "win") failSound(value, beep);
         return value;
       }
+      this.moved = true;
       if (value.result) stepSounds(value.result.events, beep);
       this.current = [value.step.node.id, ...value.step.chain];
       if (value.result && !value.result.ok) this.lastBump = value.step.node.id;
@@ -469,6 +480,8 @@ export class MissionSession {
     const loose = hasLooseRepeat(index, this.workspace.program, this.workspace.magic, this.boards);
     const blocks = this.blocks;
     const changes = this.changes;
+    // The win screen opens shortly; don't offer a board reset in the meantime.
+    this.moved = false;
     const score = mission.start
       ? Math.max(1, fixScore(mission, changes as number) - (loose ? 1 : 0))
       : scoreFor(mission, blocks, loose);

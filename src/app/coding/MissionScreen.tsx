@@ -32,6 +32,7 @@ import {
   ResetIcon,
   SpeedIcon,
   StopIcon,
+  ToStartIcon,
   UndoIcon,
 } from "./icons.tsx";
 import { secretCodeMessage } from "./messages.ts";
@@ -201,6 +202,12 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
               <p className={"say" + (session.mood ? " " + session.mood : "")} aria-live="polite">
                 {session.message}
               </p>
+              {mission && session.moved && !session.running && (
+                <button className="btn restart" onClick={() => session.restart()}>
+                  <ToStartIcon />
+                  {t("mission.restartBoard")}
+                </button>
+              )}
             </div>
           </div>
 
@@ -286,7 +293,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                   <StopIcon />
                   <span className="lbl">{t(session.running ? "mission.stop" : "mission.start")}</span>
                 </button>
-                <button className="btn" onClick={() => session.hint()}>
+                <button className="btn" id="hint" onClick={() => session.hint()}>
                   <HintIcon />
                   {t("mission.hint")}
                 </button>
@@ -312,6 +319,7 @@ export function MissionScreen({ index, backLabel, onBack, onWin }: Props) {
                 )}
                 <button
                   className={"btn" + (fix ? " reset" : "")}
+                  id="clear"
                   aria-label={t(fix ? "mission.resetBroken" : "mission.clearAll")}
                   onClick={() => session.clear()}
                 >

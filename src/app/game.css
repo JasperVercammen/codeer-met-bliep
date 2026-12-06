@@ -277,6 +277,18 @@ body.playing .mute {
 .bubble svg {
   flex: none;
 }
+.bubble .restart {
+  flex: none;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.bubble .restart svg {
+  width: 20px;
+  height: 20px;
+}
 .say {
   position: relative;
   flex: 1;

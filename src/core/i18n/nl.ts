@@ -195,6 +195,7 @@ export const nl = {
   "mission.example": "Voorbeeld",
   "mission.resetBroken": "Kapot programma terugzetten",
   "mission.clearAll": "Alles wissen",
+  "mission.restartBoard": "Terug naar start",
 
   "program.otherDirection": "Klik voor een andere richting",
   "program.switch": "Klik om te wisselen",
