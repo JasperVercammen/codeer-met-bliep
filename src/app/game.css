@@ -270,6 +270,7 @@ body.playing .mute {
 }
 .bubble {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: flex-start;
   margin-top: 14px;
@@ -280,6 +281,8 @@ body.playing .mute {
 .bubble .restart {
   flex: none;
   align-self: center;
+  /* When there's no room beside the message it wraps to its own row, right-aligned. */
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -291,7 +294,8 @@ body.playing .mute {
 }
 .say {
   position: relative;
-  flex: 1;
+  /* Never narrower than ~16rem, so on phones the reset button wraps below instead of squeezing the text. */
+  flex: 1 1 min(16rem, calc(100% - 56px));
   min-width: 0;
   background: var(--deep);
   color: var(--term);
